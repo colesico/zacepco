@@ -21,11 +21,16 @@ metainfo:
   # A brief crime summary without spoilers
   # and version information
   annotation: |
-    Demonstrates script document model
+    Demonstrates script document model.
+
+    Morning at Maryino came too quietly. Someone did not come down
+    to breakfast. On the grounds fresh earth showed dark, and on
+    the table a glass still stood untouched. The estate remembers
+    more than its residents will say.
   
   # Authors list
   authors:
-  - Vladlen V. Ларионов
+  - Vladlen V. Larionov
   
   # License under which the script is distributed
   licence: CC BY 4.0
@@ -54,15 +59,19 @@ metainfo:
 
 # 
 # Crime phase specification
-# Describes objective crime world
-# and initial state for investigation
+# Describes objective crime world,
+# initial state for investigation
+# and answer verification data
 # 
 crime:
   
   # Full crime fabula
   # Used to verify the investigation's findings (answers)
   fabula: |
-    The Gardener killed the Butler, buried the body under a birch tree in the garden,  and burned the evidence in the fireplace in the library.
+    Solid (PSLD) met Transparent (PTRN) in the castle (LCST),
+    killed him, carried the body across the sunny beach (LBCH)
+    to the hill (LMNT) and buried it there, then disposed of
+    the remaining evidence at the camping (LCMP).
   
   # Crime timeline. Defines all possible ticks
   # Example: T1: 10:00 or with date  T2: 2025-01-02T20:00
@@ -70,12 +79,15 @@ crime:
   timeline:
     T1: '10:00'
     T2: '10:30'
-    T3: 2025-01-02T11:15
-    T4: 2025-01-03T10:15
-    T5: 2025-01-04T04:44
+    T3: '11:15'
+    T4: '12:45'
+    T5: '14:00'
+    T6: '15:30'
+    T7: '17:00'
   
   # 
   # Character definitions
+  # 
   # Defines all characters involved in the crime,
   # their initial investigation state, and answer data
   # Character ID - unique within the script
@@ -97,7 +109,7 @@ crime:
       ref: ZACEPCO
       
       # Personage related clues
-      clues: [CFPR, CSGT]
+      clues: [CFPR, CPEN]
       
       # Personage log for each tick
       # Used to verify the investigation's findings (answers)
@@ -108,17 +120,61 @@ crime:
           # Initial character location not specified - it refers to the previous tick
           location: LCST
           
-          # Clue linked to this personage during the tick
-          clue: CFPR
+          # Clues linked to this personage during the tick
+          clues: [CFPR]
         T2:
-          location: L3
+          location: LCST
+          clues: [CPEN]
+        T3:
+          location: LBCH
+        T4:
+          location: LHSE
+        T5:
+          location: LHSE
+        T6:
+          location: LHSE
+        T7:
+          location: LHSE
     PJOY:
       name: Joyful man
-      description: |
-        Joyful personage
+      description: Joyful personage
+      clues: [CKEY]
+      log:
+        T1:
+          location: LBCH
+        T2:
+          location: LBCH
+        T3:
+          location: LBCH
+        T4:
+          location: LBCH
+        T5:
+          location: LHSE
+          clues: [CKEY]
+        T6:
+          location: LHSE
+        T7:
+          location: LHSE
     PTRN:
       name: Transparent
-      description: "Transparent personage \n"
+      description: Transparent personage
+      clues: [CGUN]
+      log:
+        T1:
+          location: LCMP
+          clues: [CGUN]
+        T2:
+          location: LRIV
+        T3:
+          location: LBCH
+        T4:
+          location: LCST
+        T5:
+          location: LBCH
+        T6:
+          location: LMNT
+        T7:
+          location: LMNT
     PSLD:
       name: Solid
       description: Solid round personage
@@ -126,6 +182,21 @@ crime:
       # Initially hidden personage or not
       # Default: false
       hidden: true
+      log:
+        T1:
+          location: LCST
+        T2:
+          location: LCST
+        T3:
+          location: LCST
+        T4:
+          location: LCST
+        T5:
+          location: LBCH
+        T6:
+          location: LMNT
+        T7:
+          location: LCMP
   
   # 
   # Crime scene definition
@@ -142,6 +213,7 @@ crime:
     
     # 
     # Locations dictionary
+    # 
     # Defines all crime locations,
     # their initial investigation state, and answer data
     # Location ID - unique within script
@@ -159,31 +231,53 @@ crime:
         pos: {col: 2, row: 1}
         
         # Location related clues
-        clues: [CHMR, CSGT]
+        clues: [CSGT, CHMR, CGLS]
         
         # Location log
         # Each element corresponds to a time tick
         # Used to verify the investigation's findings (answers)
         log:
-          T3:
-            
-            # Time tick id
-            tick: T3
+          T1:
             
             # Personages whose destination is this location for the given tick
-            personages: [PFCE, PJOY]
+            personages: [PFCE, PSLD]
             
             # Clues linked to this location during the tick
-            clues: [CFPR, CSGT]
+            clues: [CSGT]
+          T2:
+            personages: [PFCE, PSLD]
+          T3:
+            personages: [PJOY, PSLD]
+          T4:
+            personages: [PSLD, PTRN]
+            clues: [CHMR, CGLS]
       LBCH:
         name: Sunny beach
         description: |
           Three sun loungers and a beach umbrella
         pos: {col: 2, row: 2}
+        log:
+          T1:
+            personages: [PJOY]
+          T2:
+            personages: [PJOY]
+          T3:
+            personages: [PFCE, PTRN]
+          T4:
+            personages: [PJOY]
+          T5:
+            personages: [PSLD, PTRN]
       LCMP:
         name: Camping
-        description: "Two camping tents and a campfire pit \nwith smoldering embers\n"
+        description: |
+          Two camping tents and a campfire pit
+          with smoldering embers
         pos: {col: 3, row: 3}
+        log:
+          T1:
+            personages: [PTRN]
+          T7:
+            personages: [PSLD]
       LWOD:
         name: Pine woods
         description: |
@@ -194,18 +288,41 @@ crime:
         description: |
           People say there are ghosts here
         pos: {col: 1, row: 2}
+        clues: [CCLK]
+        log:
+          T1:
+            clues: [CCLK]
+          T4:
+            personages: [PFCE]
+          T5:
+            personages: [PFCE, PJOY]
+          T6:
+            personages: [PFCE, PJOY]
+          T7:
+            personages: [PFCE, PJOY]
       LRIV:
         name: River
         description: |
           Fast current, deep bottom
         pos: {col: 3, row: 2}
+        log:
+          T2:
+            personages: [PTRN]
       LMNT:
         name: Hill
+        description: Green hill
         pos: {col: 2, row: 3}
         
         # Initially hidden location or not
         # Default: false
         hidden: true
+        clues: [CBRY]
+        log:
+          T6:
+            personages: [PSLD, PTRN]
+            clues: [CBRY]
+          T7:
+            personages: [PTRN]
     
     # Ways between two locations
     # Always connects only two locations, direction does not matter
@@ -238,8 +355,13 @@ crime:
   
   # 
   # Clues dictionary
+  # 
   # Defines all clues involved in the crime
   # their initial investigation state, and answer data
+  # Each clue must be discoverable via search, interrogation, examination, or auto-discovery
+  # The same clue can be linked by the script to different discovery sources
+  # and, accordingly, to different entities
+  # 
   # Clue ID - unique within script
   # ID format: C[A-Z0-9]{1,3}
   # 
@@ -250,51 +372,69 @@ crime:
         Left on a spoon
       ref: ZACEPCO
       
+      # Initially discovered clue or not
+      # (i.e. visible to detectives at investigation start)
+      # Default: false
+      discovered: true
+      
       # False clue or not
       # Default: false
       # Used as answers to verify the investigation's findings
       falsity: true
     CSGT:
       name: Cigarette butt
-      
-      # Initially revealed clue or not
-      # Default: false
       discovered: true
-      
-      # Entities that this clue reveals (characters, locations, other clues)
-      reveals: [LMNT]
-      
-      # Target entities that this clue leads to
-      # Used as answers to verify the investigation results
-      leadsTo: [PJOY]
     CHMR:
       name: Hammer
       description: A fingerprint on the handle
+      
+      # Entities opened when this clue becomes discovered:
+      # characters, locations, ways, other clues
+      uncovers: [LMNT, WBM, WMC]
+      
+      # Target entities this clue logically points to
+      # Used as answers to verify the investigation results
+      leadsTo: [LMNT, PSLD]
     CCLK:
       name: Clock
       description: The clock hands stopped at 5:15
+      leadsTo: [LHSE]
     CKEY:
       name: Key
       description: An old rusty key
+      leadsTo: [PJOY, LHSE]
     CGLS:
       name: Glass
       description: A full martini glass
+      leadsTo: [PTRN, LCST]
     CPEN:
       name: Yellow pen
       description: A metal body
+      uncovers: [PSLD]
+      leadsTo: [PSLD]
     CGUN:
       name: Gun
       description: Calibre .25
+      falsity: true
+      leadsTo: [PTRN]
+    CBRY:
+      name: Buried body
+      description: A hand protrudes from the fresh earth
+      asset: CEXP
+      uncovers: [CGUN]
+      leadsTo: [PTRN, LMNT, PSLD]
     CEXP:
-      name: Заключение экспертизы
-      description: Улики совпадают
+      name: Expert report
+      description: The evidence matches
+      leadsTo: [CFPR, CGLS]
     CEXN:
-      name: Заключение экспертизы
-      description: Улики не совпадают
+      name: Expert report
+      description: The evidence does not match
       
       # To use an image from another entity, specify the ID of that entity.
       # Omit this field if the entity uses its own individual image.
       asset: CEXP
+      leadsTo: [CGUN, CKEY]
 
 # 
 # Investigation phase specification
@@ -304,44 +444,61 @@ investigation:
   
   # Investigation budget in resource units
   # Default: 2147483647
-  budget: 9
+  budget: 16
   
   # Planned crime solving strategy.
-  # Specify field:
-  # 'location' for search;
-  # 'personage' for interrogation;
-  # nothing for expertise
-  # 
   # Example for location search:
-  # - location: L2
+  # - inspection: SEARCH
+  # target: L2
   # focus: [T4,C2]
   # result: C5
   strategy:
   - 
-    # Location ID to search
-    location: L2
+    # Inspection type
+    # Possible values: SEARCH, INTERROGATION, EXAMINATION
+    inspection: INTERROGATION
+    
+    # Entity ID to inspect
+    target: PFCE
     
     # Detective focus
-    focus: [T4, C1]
+    focus: [T2, LCST]
     
     # Clue obtained
-    result: C8
+    result: CPEN
+  - inspection: SEARCH
+    target: LCST
+    focus: [T4, PSLD]
+    result: CHMR
+  - inspection: SEARCH
+    target: LMNT
+    focus: [T6, PSLD]
+    result: CBRY
+  - inspection: INTERROGATION
+    target: PJOY
+    focus: [T5, LHSE]
+    result: CKEY
+  - inspection: SEARCH
+    target: LHSE
+    focus: [T1, LHSE]
+    result: CCLK
   
   # 
-  # Location search specification
+  # Search specification
+  # for location or personage
   # 
   search:
     
-    # Cost in resource units of investigation action on subject (int)
+    # Cost in resource units of inspection on subject (int)
     cost: 3
     
-    # Base points for investigation action (int)
-    points: 1
+    # Base points for inspection (int)
+    points: 3
     
     # Maximum number of elements in detective focus
-    focusLimit: 1
+    focusLimit: 2
     
-    # Cost of obtaining investigation subject statistics
+    # Cost of obtaining inspection subject statistics
     # (-1) - statistics is prohibited
     # (0) - free statistics
     # Default:  0
@@ -352,11 +509,23 @@ investigation:
       CHMR:
         
         # Entities on which investigation action is focused
-        focus: [C3, P2, T2]
+        focus: [T4, PSLD, PTRN]
         
         # Clue uncover threshold
         # Default: 0.0
-        threshold: 8.1
+        threshold: 6.5
+      CGLS:
+        focus: [T4, PTRN]
+        threshold: 3.5
+      CCLK:
+        focus: [T1, LHSE]
+        threshold: 4.0
+      CBRY:
+        focus: [T6, PSLD, PTRN]
+        threshold: 7.0
+      CGUN:
+        focus: [T1, LCMP, PTRN]
+        threshold: 2.0
   
   # 
   # Personage interrogation specification
@@ -365,28 +534,34 @@ investigation:
     cost: 2
     points: 2
     focusLimit: 2
-    statCost: -1
+    statCost: 0
     
     # Personage clues to be uncovered
     clues:
-      C2:
-        focus: [T2, P1, L3]
-        threshold: 7.0
+      CPEN:
+        focus: [T2, LCST]
+        threshold: 4.5
+      CKEY:
+        focus: [T5, PJOY, LHSE]
+        threshold: 3.5
   
   # 
-  # Criminal expertise specification
+  # Criminal examination specification
   # 
-  expertise:
-    cost: 1
-    points: 3
-    focusLimit: 3
-    statCost: -1
+  examination:
+    cost: 2
+    points: 2
+    focusLimit: 2
+    statCost: 1
     
-    # Examined clues
+    # Examination clues spec
     clues:
-      C6:
-        focus: [C1, C2, P3, L2]
-        threshold: 3.0
+      CEXP:
+        focus: [CFPR, CGLS]
+        threshold: 4.0
+      CEXN:
+        focus: [CGUN, CKEY]
+        threshold: 5.0
   
   # 
   # Detectives dictionary

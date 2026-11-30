@@ -28,6 +28,12 @@ public class ScriptSummary {
     public String title;
 
     /**
+     * Script title
+     */
+    @Column
+    public String annotation;
+
+    /**
      * Script authors
      */
     @Column(mediator = ListStringTextMediator.class)
@@ -55,6 +61,14 @@ public class ScriptSummary {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getAnnotation() {
+        return annotation;
+    }
+
+    public void setAnnotation(String annotation) {
+        this.annotation = annotation;
     }
 
     public List<String> getAuthors() {

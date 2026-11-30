@@ -1,7 +1,6 @@
 package colesico.zacepco.script.model.scriptdoc;
 
 import colesico.zacepco.script.yaml.YamlComment;
-import colesico.zacepco.script.yaml.YamlCompact;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,13 +23,9 @@ public final class InvestigationSpec {
 
     @YamlComment(text = {
             "Planned crime solving strategy. ",
-            " Specify field: ",
-            " 'location' for search; ",
-            " 'personage' for interrogation; ",
-            " nothing for expertise",
-            "",
             "Example for location search: ",
-            "   - location: L2",
+            "   - inspection: SEARCH",
+            "   target: L2",
             "   focus: [T4,C2]",
             "   result: C5"
     })
@@ -41,7 +36,8 @@ public final class InvestigationSpec {
      */
     @YamlComment(text = {
             "",
-            "Location search specification",
+            "Search specification",
+            "for location or personage",
             ""
     })
     public SearchSpec search = new SearchSpec();
@@ -59,10 +55,10 @@ public final class InvestigationSpec {
 
     @YamlComment(text = {
             "",
-            "Criminal expertise specification",
+            "Criminal examination specification",
             ""
     })
-    public ExpertiseSpec expertise = new ExpertiseSpec();
+    public ExaminationSpec examination = new ExaminationSpec();
 
     @YamlComment(text = {
             "",

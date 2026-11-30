@@ -5,7 +5,7 @@
   import ScriptOverview from './page/ScriptOverview';
   import InvestigationStart from './page/InvestigationStart';
   import Investigation from './page/Investigation';
-  import LocationSearch from './page/LocationSearch';
+  import EntityInspection from './page/EntityInspection';
 
   
   const routes = {
@@ -14,13 +14,13 @@
 	'/script/:id': ScriptOverview,
 	'/investigation/start/:id': InvestigationStart,
 	'/investigation/:id': Investigation,
-	'/investigation/:invId/location/:locId': LocationSearch,
+	'/investigation/:investigationId/inspection/:entityId': EntityInspection,
 	'/': ScriptList
   };
   
 </script>
 
-<Router {routes}/>
+<Router {routes}  restoreScrollState={true} />
 
 <style>
 </style>

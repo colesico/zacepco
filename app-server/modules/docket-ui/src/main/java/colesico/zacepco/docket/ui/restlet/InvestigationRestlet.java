@@ -7,17 +7,18 @@ import colesico.framework.jjwt.WebJwt;
 import colesico.framework.restlet.Restlet;
 import colesico.framework.security.authentication.Authentication;
 import colesico.framework.service.BeanField;
+import colesico.framework.telehttp.ParamName;
 import colesico.framework.telehttp.ParamOrigin;
 import colesico.framework.telehttp.origin.Origin;
 import colesico.framework.telehttp.result.ValueResult;
-import colesico.zacepco.docket.srv.dto.CreateInvestigationRequest;
+import colesico.zacepco.docket.srv.model.dto.CreateInvestigationRequest;
 import colesico.zacepco.docket.srv.model.Investigation;
 import colesico.zacepco.docket.srv.service.InvestigationService;
 import colesico.zacepco.docket.srv.service.ScriptService;
 import colesico.zacepco.docket.ui.dto.InvestigationContext;
-import colesico.zacepco.docket.ui.dto.LocationSearchResponse;
-import colesico.zacepco.investigation.dto.DetectiveFocus;
-import colesico.zacepco.script.model.scriptdoc.LocationSpec;
+import colesico.zacepco.docket.ui.dto.InspectionResponse;
+import colesico.zacepco.investigation.model.DetectiveFocus;
+import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.TId;
 
 @Restlet
@@ -32,14 +33,21 @@ public class InvestigationRestlet {
         this.scriptService = scriptService;
     }
 
+    @Authentication(WebJwt.class)
+    @Route("./personal")
+    public Investigation findPersonalInvestigation(@ParamOrigin(Origin.QUERY) @ParamName("script") Long scriptId) {
+        var invOpt = investigationService.findPersonalInvestigation(scriptId);
+        return invOpt.orElse(null);
+    }
+
     @RequestMethod(HttpMethod.POST)
-    @Route("./")
+    @Route("./new")
     @Authentication(WebJwt.class)
     public Investigation createInvestigation(@ParamOrigin(Origin.BODY) CreateInvestigationRequest request) {
         return investigationService.createInvestigation(request);
     }
 
-    @Route("./:id")
+    @Route("./:id/context")
     public ValueResult<InvestigationContext> findInvestigationContext(@ParamOrigin(Origin.ROUTE) Long id) {
         var invOpt = investigationService.findInvestigationById(id);
 
@@ -54,19 +62,37 @@ public class InvestigationRestlet {
         }
     }
 
-    @Route("./:investigationId/location/:locationId")
+    @Authentication(WebJwt.class)
+    @Route("./:investigationId/search/:entityId")
     @RequestMethod(HttpMethod.PUT)
-    public LocationSearchResponse locationSearch(
+    public InspectionResponse searchEntity(
             @ParamOrigin(Origin.ROUTE) Long investigationId,
-            @ParamOrigin(Origin.ROUTE) String locationId,
+            @ParamOrigin(Origin.ROUTE) String entityId,
             @BeanField String focus,
             @BeanField Integer d12) {
 
         var detectiveFocus = DetectiveFocus.parse(focus);
-        LocationSpec.Id lid = TId.parse(locationId);
+        TId tId = TId.parse(entityId);
         var result = investigationService
-                .locationSearch(investigationId, lid, detectiveFocus, d12);
+                .search(investigationId, tId, detectiveFocus, d12);
 
-        return new LocationSearchResponse(detectiveFocus, d12, result, 0);
+        return new InspectionResponse(result);
+    }
+
+    @Authentication(WebJwt.class)
+    @Route("./:investigationId/interrogation/:personageId")
+    @RequestMethod(HttpMethod.PUT)
+    public InspectionResponse interrogatePersonage(
+            @ParamOrigin(Origin.ROUTE) Long investigationId,
+            @ParamOrigin(Origin.ROUTE) String personageId,
+            @BeanField String focus,
+            @BeanField Integer d12) {
+
+        var detectiveFocus = DetectiveFocus.parse(focus);
+        PersonageSpec.Id tId = TId.parse(personageId);
+        var result = investigationService
+                .interrogate(investigationId, tId, detectiveFocus, d12);
+
+        return new InspectionResponse(result);
     }
 }

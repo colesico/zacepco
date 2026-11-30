@@ -14,6 +14,10 @@
     context.investigation?.state?.scene?.locations ?? {}
   );
 
+  const investigationWays = $derived(
+    context.investigation?.state?.scene?.ways ?? {}
+  );
+
   const investigationClues = $derived(
     context.investigation?.state?.clues ?? {}
   );
@@ -61,8 +65,10 @@
   const waysToDraw = $derived.by(() => {
     const ways = scene.ways ?? {};
     const result = [];
-    for (const [wayKey, way] of Object.entries(ways)) {
-      if (way.hidden) continue;
+    for (const way of Object.values(ways)) {
+      const isHidden = (investigationWays[way.id]?.hidden ?? way.hidden) === true;
+      if (isHidden) continue;
+
       const [aId, bId] = way.locations ?? [];
       if (!aId || !bId) continue;
 
@@ -92,12 +98,12 @@
 
       const description = way.description ?? '';
       result.push({
-        way,
-        wayKey,
-        key: way.id?.key ?? '',
+        id: way.id,
         description,
         clickable: description.trim().length > 0,
-        mx, my, vertical
+        mx,
+        my,
+        vertical
       });
     }
     return result;
@@ -150,9 +156,13 @@
     Math.floor((CLUES_AVAILABLE_HEIGHT - CLUE_PILL_H) / CLUE_STEP_Y) + 1
   );
 
-  // ——— search-availability dot ———
-  const BADGE_RADIUS = 0.030;
-  const BADGE_GAP = 0.020;
+  // ——— search-availability magnifier icon (Font Awesome fa-magnifying-glass) ———
+  const BADGE_SIZE = 0.082;
+  const BADGE_PAD = 0.014;
+  const BADGE_BOX_SIZE = BADGE_SIZE + BADGE_PAD * 2;
+  const BADGE_GAP = 0.012;
+  const MAGNIFYING_GLASS_PATH =
+    'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z';
 
   // ——— точный расчёт ширины текста через Canvas ———
   let _measureCtx = null;
@@ -162,7 +172,6 @@
     if (!text) return 0;
 
     if (typeof document === 'undefined') {
-      // SSR fallback: приблизительно
       let w = 0;
       for (const ch of text) {
         if (ch >= 'A' && ch <= 'Z') w += 0.68;
@@ -199,7 +208,6 @@
     if (measureTextWidth(text, FONT_SIZE, FONT_WEIGHT_NAME) <= available) {
       return text;
     }
-    const ellipsisW = measureTextWidth('…', FONT_SIZE, FONT_WEIGHT_NAME);
     let lo = 0, hi = text.length;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
@@ -225,7 +233,6 @@
     if (measureTextWidth(name, CLUE_FONT_SIZE, FONT_WEIGHT_NAME) <= available) {
       return name;
     }
-    const ellipsisW = measureTextWidth('…', CLUE_FONT_SIZE, FONT_WEIGHT_NAME);
     let lo = 0, hi = name.length;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
@@ -259,8 +266,8 @@
     return activeSelection.type === 'location' && activeSelection.id === locId;
   }
 
-  function isWaySelected(wayKey) {
-    return activeSelection.type === 'way' && activeSelection.id === wayKey;
+  function isWaySelected(wayId) {
+    return activeSelection.type === 'way' && activeSelection.id === wayId;
   }
 
   function handleLocationClick(locId) {
@@ -276,16 +283,16 @@
     }
   }
 
-  function handleWayClick(wayKey, way) {
-    internalSelection = { type: 'way', id: wayKey };
-    onWayClick?.(way);
+  function handleWayClick(wayId) {
+    internalSelection = { type: 'way', id: wayId };
+    onWayClick?.(wayId);
   }
 
-  function handleWayKeydown(e, wayKey, way) {
+  function handleWayKeydown(e, wayId) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      internalSelection = { type: 'way', id: wayKey };
-      onWayClick?.(way);
+      internalSelection = { type: 'way', id: wayId };
+      onWayClick?.(wayId);
     }
   }
 
@@ -433,16 +440,16 @@
         {/if}
       {/each}
 
-      {#each waysToDraw as w}
+      {#each waysToDraw as w (w.id)}
         <g
           class={w.clickable ? 'way-clickable' : 'way-static'}
           transform={`translate(${w.mx} ${w.my}) rotate(${w.vertical ? 90 : 0})`}
           role={w.clickable ? 'button' : undefined}
           tabindex={w.clickable ? '0' : undefined}
-          onclick={w.clickable ? () => handleWayClick(w.wayKey, w.way) : undefined}
-          onkeydown={w.clickable ? (e) => handleWayKeydown(e, w.wayKey, w.way) : undefined}
+          onclick={w.clickable ? () => handleWayClick(w.id) : undefined}
+          onkeydown={w.clickable ? (e) => handleWayKeydown(e, w.id) : undefined}
         >
-          <title>{w.key}{w.description ? ' — ' + w.description : ''}</title>
+          <title>{w.id}{w.description ? ' — ' + w.description : ''}</title>
           <rect
             x={-WAY_HALF_X}
             y={-WAY_HALF_Y}
@@ -462,7 +469,7 @@
             stroke="none"
             pointer-events="none"
           />
-          {#if isWaySelected(w.wayKey)}
+          {#if isWaySelected(w.id)}
             <rect
               x={-WAY_HALF_X}
               y={-WAY_HALF_Y}
@@ -512,19 +519,29 @@
               >{loc.id}</text>
             </g>
 
-            <!-- search-availability dot -->
+            <!-- search-availability magnifier badge -->
             {#if loc.searchAvailable !== undefined}
-              {@const dotCx = idX + idW / 2}
-              {@const dotCy = r + LABEL_OFFSET + PILL_H + BADGE_GAP + BADGE_RADIUS}
+              {@const boxX = idX + (idW - BADGE_BOX_SIZE) / 2}
+              {@const boxY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
+              {@const iconX = boxX + BADGE_PAD}
+              {@const iconY = boxY + BADGE_PAD}
+              {@const scale = BADGE_SIZE / 512}
               <g pointer-events="none">
-                <circle
-                  cx={dotCx}
-                  cy={dotCy}
-                  r={BADGE_RADIUS}
-                  fill={loc.searchAvailable ? SEARCH_AVAILABLE_COLOR : NOT_SEARCHABLE_COLOR}
-                  stroke="#ffffff"
-                  stroke-width="0.006"
+                <rect
+                  x={boxX}
+                  y={boxY}
+                  width={BADGE_BOX_SIZE}
+                  height={BADGE_BOX_SIZE}
+                  rx="0.015"
+                  fill="#1a1a1a"
+                  fill-opacity="0.7"
                 />
+                <g transform={`translate(${iconX} ${iconY}) scale(${scale})`}>
+                  <path
+                    d={MAGNIFYING_GLASS_PATH}
+                    fill={loc.searchAvailable ? SEARCH_AVAILABLE_COLOR : NOT_SEARCHABLE_COLOR}
+                  />
+                </g>
               </g>
             {/if}
 

@@ -5,18 +5,16 @@ import colesico.framework.security.authorization.RequireIdentity;
 import colesico.framework.service.Service;
 import colesico.framework.transaction.Transactional;
 import colesico.zacepco.docket.srv.dao.InvestigationDao;
-import colesico.zacepco.docket.srv.dto.CreateInvestigationRequest;
 import colesico.zacepco.docket.srv.model.Investigation;
 import colesico.zacepco.docket.srv.model.InvestigationStatus;
 import colesico.zacepco.docket.srv.model.ScriptStatus;
-import colesico.zacepco.investigation.dto.DetectiveFocus;
-import colesico.zacepco.investigation.dto.action.ClueUncover;
-import colesico.zacepco.investigation.dto.action.CluesExhausted;
-import colesico.zacepco.investigation.dto.action.LocationSearchResult;
+import colesico.zacepco.docket.srv.model.dto.CreateInvestigationRequest;
 import colesico.zacepco.investigation.manager.InvestigationManager;
 import colesico.zacepco.investigation.manager.InvestigationStateBuilder;
 import colesico.zacepco.investigation.manager.InvestigationStateEnricher;
-import colesico.zacepco.script.model.scriptdoc.LocationSpec;
+import colesico.zacepco.investigation.model.DetectiveFocus;
+import colesico.zacepco.investigation.model.results.*;
+import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.TId;
 import jakarta.inject.Provider;
 
@@ -57,7 +55,7 @@ public class InvestigationService {
             throw new RuntimeException("Script is archived");
         }
 
-        var prevInvEntry = investigationDao.findUserInvestigation(userId, request.scriptId);
+        var prevInvEntry = investigationDao.findPersonalInvestigation(userId, request.scriptId);
         if (prevInvEntry.isPresent()) {
             throw new RuntimeException("Investigation on script already started by user. Id: " + request.scriptId);
         }
@@ -85,8 +83,14 @@ public class InvestigationService {
 
     }
 
-    public Optional<Investigation> findUserInvestigation(Long userId, Long scriptEntryId) {
-        return investigationDao.findUserInvestigation(userId, scriptEntryId);
+    @RequireIdentity
+    public Optional<Investigation> findPersonalInvestigation(Long scriptEntryId) {
+        Long userId = identity.get().longId();
+        return investigationDao.findPersonalInvestigation(userId, scriptEntryId);
+    }
+
+    public Optional<Investigation> findPersonalInvestigation(Long userId, Long scriptEntryId) {
+        return investigationDao.findPersonalInvestigation(userId, scriptEntryId);
     }
 
     public Optional<Investigation> findInvestigationById(Long id) {
@@ -105,18 +109,37 @@ public class InvestigationService {
         return inv;
     }
 
-    public LocationSearchResult locationSearch(Long investigationId, LocationSpec.Id locationId, DetectiveFocus detectiveFocus, Integer d12) {
+    @RequireIdentity
+    public InspectionResult search(Long investigationId, TId entityId, DetectiveFocus detectiveFocus, Integer d12) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
         var invManager = new InvestigationManager(script, investigation.state);
 
+        var result = invManager.searchManager().search(entityId, detectiveFocus, d12);
 
-        var result = invManager.locationSearchManager(locationId)
-                .search(detectiveFocus, d12);
+        if (result instanceof SearchClue
+                || result instanceof CluesExhausted) {
+            investigationDao.updateInvestigationState(investigationId, invManager.state);
+        }
 
-        if (result instanceof ClueUncover
+        return result;
+    }
+
+    @RequireIdentity
+    public InspectionResult interrogate(Long investigationId, PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
+
+        var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
+
+        var invManager = new InvestigationManager(script, investigation.state);
+
+        var result = invManager.interrogationManager().interrogate(personageId, detectiveFocus, d12);
+
+        if (result instanceof InterrogationClue
+                || result instanceof InterrogationIgnorance
+                || result instanceof InterrogationRefusal
                 || result instanceof CluesExhausted) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
         }

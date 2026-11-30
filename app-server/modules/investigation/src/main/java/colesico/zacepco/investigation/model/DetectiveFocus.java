@@ -1,8 +1,7 @@
-package colesico.zacepco.investigation.dto;
+package colesico.zacepco.investigation.model;
 
 import colesico.zacepco.script.model.scriptdoc.TId;
 
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -15,6 +14,10 @@ public record DetectiveFocus(
 
     public boolean isEmpty() {
         return ids.isEmpty() && types.isEmpty();
+    }
+
+    public int size() {
+        return ids.size() + types.size();
     }
 
     @Override
@@ -46,14 +49,13 @@ public record DetectiveFocus(
         var types = new LinkedHashSet<TId.Type>();
         for (var token : tokens) {
             try {
-                var t = token.toUpperCase();
-                if (t.length() == 1) {
-                    t = t + '?';
+                if (token.length() == 1) {
+                    token = token + '?';
                 }
-                if (t.charAt(1) == '?') {
-                    types.add(TId.Type.of(t.charAt(0)));
+                if (token.charAt(1) == '?') {
+                    types.add(TId.Type.of(token.charAt(0)));
                 } else {
-                    ids.add(TId.parse(t));
+                    ids.add(TId.parse(token));
                 }
             } catch (Exception e) {
                 throw new DetectiveFocusParseException(token);

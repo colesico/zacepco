@@ -2,7 +2,9 @@ package colesico.zacepco.investigation.manager;
 
 import colesico.zacepco.investigation.model.state.InvestigationState;
 import colesico.zacepco.script.model.scriptdoc.LocationSpec;
+import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
+import colesico.zacepco.script.model.scriptdoc.TId;
 
 public class InvestigationManager {
 
@@ -24,11 +26,12 @@ public class InvestigationManager {
         this.state = stateBuilder.build();
     }
 
-    public LocationSearchManager locationSearchManager(LocationSpec.Id locationId) {
-        if (!state.scene.locations.containsKey(locationId)) {
-            throw new IllegalArgumentException("Location for investigation not found. Id: " + locationId);
-        }
-        return new LocationSearchManager(this, locationId);
+    public SearchManager searchManager() {
+        return new SearchManager(this);
+    }
+
+    public InterrogationManager interrogationManager() {
+        return new InterrogationManager(this);
     }
 
     public InvestigationState state() {
