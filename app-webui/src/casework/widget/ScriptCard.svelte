@@ -11,7 +11,7 @@
 >
   <div class="script-row-img">
     <img
-      src="/docket/script/images/thumb/{script.id}/S"
+      src="/casework/script/images/thumb/{script.id}/S"
       alt={script.summary.title}
       loading="lazy"
     />

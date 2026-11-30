@@ -226,7 +226,7 @@
 <div class="d-flex flex-wrap align-items-center gap-2 small text-muted mb-2">
   <span class="d-inline-flex align-items-center gap-2 text-body">
     <img
-      src="/docket/script/images/thumb/{context.investigation.scriptId}/{activeDetectiveId}"
+      src="/casework/script/images/thumb/{context.investigation.scriptId}/{activeDetectiveId}"
       alt={activeDetective.name}
       class="rounded border text-muted flex-shrink-0"
       style="width: 32px; height: 32px; object-fit: cover;"

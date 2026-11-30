@@ -191,7 +191,7 @@
             <span class="d-inline-flex align-items-center gap-2">
               {#if scriptId}
                 <img
-                  src="/docket/script/images/thumb/{scriptId}/{detectiveId}"
+                  src="/casework/script/images/thumb/{scriptId}/{detectiveId}"
                   alt={detective?.name ?? detectiveId}
                   class="rounded border text-muted flex-shrink-0"
                   style="width: 32px; height: 32px; object-fit: cover;"
@@ -307,7 +307,7 @@
                 style="width: 64px; height: 64px;"
               >
                 <img
-                  src="/docket/script/images/thumb/{scriptId}/{assetId}"
+                  src="/casework/script/images/thumb/{scriptId}/{assetId}"
                   alt={clue.name ?? clue.id}
                   class="w-100 h-100 rounded border object-fit-cover d-block"
                 />
@@ -350,7 +350,7 @@
                         >
                           {#if scriptId && item.assetId}
                             <img
-                              src="/docket/script/images/thumb/{scriptId}/{item.assetId}"
+                              src="/casework/script/images/thumb/{scriptId}/{item.assetId}"
                               alt={item.name}
                               class="w-100 h-100 rounded border object-fit-cover d-block"
                             />

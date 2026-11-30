@@ -278,7 +278,7 @@
           >?</text>
         {:else}
           <image
-            href="/docket/script/images/thumb/{context.investigation.scriptId}/{personage.id}"
+            href="/casework/script/images/thumb/{context.investigation.scriptId}/{personage.id}"
             x={c + CARD_INSET}
             y={r + CARD_INSET}
             width={1 - CARD_INSET * 2}

@@ -161,7 +161,7 @@
             title={`${det.name} (Очки: ${det.points})`}
           >
             <img
-              src="/docket/script/images/thumb/{context.investigation.scriptId}/{det.id}"
+              src="/casework/script/images/thumb/{context.investigation.scriptId}/{det.id}"
               alt={det.name}
               class="rounded object-fit-cover {isActive
                 ? 'border border-3 border-warning shadow-sm'

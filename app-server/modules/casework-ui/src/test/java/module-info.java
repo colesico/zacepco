@@ -1,4 +1,4 @@
-module colesico.zacepco.docket.ui.test {
+module colesico.zacepco.casework.ui.test {
 
     requires org.testng;
     requires colesico.framework.ioc;

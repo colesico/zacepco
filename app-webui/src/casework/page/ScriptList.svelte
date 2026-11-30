@@ -10,7 +10,7 @@
   import UiLocalMenuItem from "@core/widget/UiLocalMenuItem.svelte";
   
   
-  import ScriptScroll from "@docket/widget/ScriptScroll"
+  import ScriptScroll from "@casework/widget/ScriptScroll"
 
   let error = $state(null);
   let loading = $state(true);

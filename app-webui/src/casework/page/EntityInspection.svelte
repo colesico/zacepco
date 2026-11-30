@@ -174,7 +174,7 @@
         style="width: 35%; max-width: 120px; min-width: 0;"
       >
         <img
-          src="/docket/script/images/thumb/{context.investigation.scriptId}/{entityId}"
+          src="/casework/script/images/thumb/{context.investigation.scriptId}/{entityId}"
           alt={entity.name}
           class="img-fluid rounded border text-muted w-100"
           style="object-fit: cover; display: block;"
@@ -279,7 +279,7 @@
             <div class="card h-100 border-0 bg-light shadow-sm position-relative">
               <div class="ratio ratio-1x1 card-img-top overflow-hidden rounded-top">
                 <img
-                  src="/docket/script/images/thumb/{context.investigation.scriptId}/{assetId}"
+                  src="/casework/script/images/thumb/{context.investigation.scriptId}/{assetId}"
                   alt={clue?.name ?? clueId}
                   class="object-fit-cover"
                   loading="lazy"
