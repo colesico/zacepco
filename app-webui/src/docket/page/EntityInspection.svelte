@@ -310,7 +310,7 @@
     {/if}
 
     <button class="btn btn-outline-secondary mb-3" onclick={goBack}>
-      ← Вернуться к карте
+      ← Вернуться
     </button>
   {/if}
 

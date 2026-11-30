@@ -310,9 +310,7 @@
                       — {item.name}
                     </span>
                   </span>
-                  <span class="badge {idx === selectedIndex ? 'bg-light text-dark' : 'bg-secondary'}">
-                    {item.type}
-                  </span>
+          
                 </button>
               </li>
             {/each}
