@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS scripts (
     script_uid TEXT NOT NULL,
     script_version INTEGER NOT NULL,
     script_title TEXT NOT NULL,
+    script_annotation TEXT NOT NULL,
     script_authors TEXT NOT NULL,
     UNIQUE (script_uid, script_version)
 ) STRICT;

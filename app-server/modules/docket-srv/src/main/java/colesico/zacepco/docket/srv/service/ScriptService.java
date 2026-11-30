@@ -93,6 +93,7 @@ public class ScriptService {
         summary.setUid(scriptDoc.metainfo.uid);
         summary.setVersion(scriptDoc.metainfo.version);
         summary.setTitle(scriptDoc.metainfo.title);
+        summary.setAnnotation(scriptDoc.metainfo.annotation);
         summary.setAuthors(Arrays.asList(scriptDoc.metainfo.authors));
 
         try {

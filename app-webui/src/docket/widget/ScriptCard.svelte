@@ -1,53 +1,111 @@
 <script>
   import { link } from 'svelte-spa-router';
-  import { isEmpty } from '@core/assist/CommonUtils';
 
-  let { script = {}, 
-        target = '_self' 
-	  } = $props();
-	  
+  let { script } = $props();
 </script>
 
-<div class="dir-card">
-  <a href="/script/{script.id}" use:link  target={target}>
-    <div class="dir-card-img">
-      <img src="/docket/script/images/thumb/{script.id}/S" alt={script.summary.title || ''} />
-    </div>
-    <div class="dir-card-title">
-      {script.summary.title} 
-    </div>
-  </a>
-</div>
+<a
+  class="script-row"
+  href={`/script/${script.id}`}
+  use:link
+>
+  <div class="script-row-img">
+    <img
+      src="/docket/script/images/thumb/{script.id}/S"
+      alt={script.summary.title}
+      loading="lazy"
+    />
+  </div>
+
+  <div class="script-row-body">
+    <h3 class="script-row-title">
+      {script.summary.title}
+      <span class="badge text-bg-secondary script-row-badge">{script.summary.uid}</span>
+    </h3>
+
+    <p class="script-row-annotation">{script.summary.annotation}</p>
+  </div>
+</a>
 
 <style>
-
-.dir-card {
-  margin:5px;
-  padding:10px;
-  cursor:pointer;
-  border:1px solid lightgray;
-  border-radius:8px;
-  background-color: white;
-}
-
-.dir-card-img{
-  display:flex;
-  margin:4px;
-  min-width:255px;
-  min-height:255px;
-  justify-content:center;
-  align-items:center;
-  /* background-color:gray; */
-}
-
-.dir-card-title{
-    display:flex;
-    max-width:240px;
-    padding: 4px;
+  .script-row {
     display: flex;
-    justify-content:center;
-    text-align: center;
-    overflow-wrap: anywhere;
+    flex-direction: row !important; /* Принудительно строка, чтобы перебить старые глобальные стили */
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    border: 1px solid lightgray;
+    border-radius: 8px;
+    background-color: white;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
 
-}
+  .script-row:hover {
+    border-color: #bdbdbd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .script-row-img {
+    flex: 0 0 auto;
+    width: 200px;
+    max-width: 40%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: #f2f2f2;
+  }
+
+  .script-row-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .script-row-body {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .script-row-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .script-row-badge {
+    font-size: 0.6em;
+    vertical-align: middle;
+    margin-left: 0.4em;
+  }
+
+  .script-row-annotation {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #6c757d;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Перелом на 400px, как вы просили */
+  @media (max-width: 400px) {
+    .script-row {
+      flex-direction: column !important;
+      align-items: stretch; /* Обязательно, чтобы текст занял всю ширину */
+    }
+
+    .script-row-img {
+      flex: 0 0 auto;
+      width: min(200px, 60%);
+      max-width: 200px;
+    }
+  }
 </style>
