@@ -6,25 +6,24 @@
       title: 'Обыск',
       buttonLabel: 'Обыскать',
       icon: 'fa-magnifying-glass',
-	  config: context.script.investigation.search
+      config: context.script.investigation.search
     },
     INTERROGATION: {
       title: 'Допрос',
       buttonLabel: 'Допросить',
       icon: 'fa-comment',
-	  config: context.script.investigation.interrogation
+      config: context.script.investigation.interrogation
     },
     EXAMINATION: {
       title: 'Экспертиза',
       buttonLabel: 'Провести экспертизу',
       icon: 'fa-microscope',
-	  config: context.script.investigation.examination
+      config: context.script.investigation.examination
     }
   };
 
   const currentMeta = $derived(INSPECTION_META[inspectionType]);
-
-  const inspectionConfig =  $derived(INSPECTION_META[inspectionType].config);
+  const inspectionConfig = $derived(INSPECTION_META[inspectionType].config);
 
   const activeDetectiveId = $derived(
     context.investigation.state.activeDetectiveId
@@ -37,8 +36,54 @@
   const focusLimit = $derived(inspectionConfig.focusLimit);
   const actionCost = $derived(inspectionConfig.cost);
   const actionPoints = $derived(inspectionConfig.points);
-
   const budget = $derived(context.investigation.state.budget);
+
+  const availableEntities = $derived.by(() => {
+    const list = [];
+    const invState = context.investigation.state;
+    const crime = context.script.crime;
+
+    for (const [id, pState] of Object.entries(invState.personages ?? {})) {
+      if (!pState.hidden) {
+        list.push({
+          id,
+          name: crime.personages?.[id]?.name ?? id,
+          type: 'Персонаж'
+        });
+      }
+    }
+
+    for (const [id, lState] of Object.entries(invState.scene?.locations ?? {})) {
+      if (!lState.hidden) {
+        list.push({
+          id,
+          name: crime.scene?.locations?.[id]?.name ?? id,
+          type: 'Локация'
+        });
+      }
+    }
+
+    for (const [id, cState] of Object.entries(invState.clues ?? {})) {
+      if (cState.discovered) {
+        list.push({
+          id,
+          name: crime.clues?.[id]?.name ?? id,
+          type: 'Улика'
+        });
+      }
+    }
+
+    for (const [id, tData] of Object.entries(crime.timeline ?? {})) {
+      const timePart = tData.timestamp ? tData.timestamp.split('T')[1]?.slice(0, 5) : '';
+      list.push({
+        id,
+        name: timePart || id,
+        type: 'Время'
+      });
+    }
+
+    return list;
+  });
 
   const FOCUS_TOKEN = /^(?:[CcLlPp](?:\?|[a-zA-Z0-9]{1,3})?|[Tt](?:\?|\d{1,3})?)$/;
 
@@ -48,23 +93,50 @@
   let focusError = $state(false);
   let d12Error = $state(false);
 
+  let focusInputEl = $state(null);
+  let cursorPosition = $state(0);
+  let isDropdownOpen = $state(false);
+  let selectedIndex = $state(0);
+
   const focusTokens = $derived(
     focus.split(/[ ,]+/).filter(Boolean)
   );
 
   const focusValid = $derived(
-    focusTokens.length > 0 
-      && focusTokens.every((t) => FOCUS_TOKEN.test(t))
+    focusTokens.length > 0 &&
+      focusTokens.every((t) => FOCUS_TOKEN.test(t))
   );
 
   const d12Valid = $derived(
     Number.isInteger(d12) && d12 >= 1 && d12 <= 12
   );
 
+  const currentWordInfo = $derived.by(() => {
+    const textBeforeCursor = focus.slice(0, cursorPosition);
+    const match = textBeforeCursor.match(/([^\s,]*)$/);
+    const word = match ? match[1] : '';
+    const start = cursorPosition - word.length;
+    return { word, start, end: cursorPosition };
+  });
+
+  const suggestions = $derived.by(() => {
+    const prefix = currentWordInfo.word.toUpperCase();
+    if (!prefix) return [];
+
+    return availableEntities.filter((item) =>
+      item.id.toUpperCase().startsWith(prefix)
+    );
+  });
+
+  $effect(() => {
+    suggestions;
+    selectedIndex = 0;
+  });
+
   function rollD12() {
     d12 = Math.floor(Math.random() * 12) + 1;
   }
-  
+
   function handleFocusInput(e) {
     const target = e.currentTarget;
     const raw = target.value;
@@ -82,11 +154,57 @@
     focus = formatted;
     target.value = formatted;
     target.setSelectionRange(newCursor, newCursor);
+
+    cursorPosition = newCursor;
+    isDropdownOpen = true;
+  }
+
+  function handleFocusKeydown(e) {
+    if (!isDropdownOpen || suggestions.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedIndex = (selectedIndex + 1) % suggestions.length;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedIndex = (selectedIndex - 1 + suggestions.length) % suggestions.length;
+    } else if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault();
+      selectSuggestion(suggestions[selectedIndex]);
+    } else if (e.key === 'Escape') {
+      isDropdownOpen = false;
+    }
+  }
+
+  function selectSuggestion(item) {
+    const { start, end } = currentWordInfo;
+    const before = focus.slice(0, start);
+    const after = focus.slice(end);
+
+    const needsSpace = !after.startsWith(' ') && !after.startsWith(',');
+    const inserted = item.id + (needsSpace ? ' ' : '');
+
+    focus = before + inserted + after;
+    const newCursor = before.length + inserted.length;
+
+    isDropdownOpen = false;
+
+    requestAnimationFrame(() => {
+      if (focusInputEl) {
+        focusInputEl.focus();
+        focusInputEl.setSelectionRange(newCursor, newCursor);
+        cursorPosition = newCursor;
+      }
+    });
+  }
+
+  function syncCursor(e) {
+    cursorPosition = e.currentTarget.selectionStart ?? 0;
   }
 
   function handleSubmit(e) {
     console.log("Handle submit");
-	
+
     e.preventDefault();
 
     focusError = !focusValid;
@@ -94,6 +212,7 @@
 
     if (focusError || d12Error) return;
 
+    isDropdownOpen = false;
     onInspect?.(focus, Number(d12));
   }
 </script>
@@ -146,8 +265,10 @@
           </button>
         </span>
       </label>
-      <div class="col-8">
+
+      <div class="col-8 position-relative">
         <input
+          bind:this={focusInputEl}
           id="inspect-focus-{inspectionType}"
           type="text"
           class="form-control {focusError ? 'is-invalid' : ''}"
@@ -157,7 +278,43 @@
           spellcheck="false"
           value={focus}
           oninput={handleFocusInput}
+          onkeydown={handleFocusKeydown}
+          onclick={syncCursor}
+          onkeyup={syncCursor}
+          onfocus={() => (isDropdownOpen = true)}
+          onblur={() => setTimeout(() => (isDropdownOpen = false), 150)}
         />
+
+        {#if isDropdownOpen && suggestions.length > 0}
+          <ul
+            class="dropdown-menu show w-100 shadow-sm py-1"
+            style="max-height: 210px; overflow-y: auto; z-index: 1050; font-size: 0.875rem;"
+          >
+            {#each suggestions as item, idx (item.id)}
+              <li>
+                <button
+                  type="button"
+                  class="dropdown-item d-flex justify-content-between align-items-center px-2 py-1 {idx === selectedIndex ? 'active' : ''}"
+                  onmousedown={(e) => {
+                    e.preventDefault();
+                    selectSuggestion(item);
+                  }}
+                >
+                  <span class="text-truncate me-2">
+                    <strong>{item.id}</strong>
+                    <span class={idx === selectedIndex ? 'text-white-50' : 'text-muted'}>
+                      — {item.name}
+                    </span>
+                  </span>
+                  <span class="badge {idx === selectedIndex ? 'bg-light text-dark' : 'bg-secondary'}">
+                    {item.type}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+
         {#if focusError}
           <div class="invalid-feedback">
             Неверный формат
