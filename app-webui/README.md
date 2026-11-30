@@ -1,21 +1,20 @@
-## Install npm modules:
+## Install dependencies (cached globally without `node_modules`):
 
 ```sh
-npm install
+yarn install
 ```
- 
+
 ## Start a development server:
 
 ```sh
-npm run dev
+yarn dev
 
-# or to expose port 
-npm run dev -- --port 3000 --host
+# or to expose port
+yarn dev --port 3000 --host
 ```
 
-## Build production assets
-
+## Build production assets:
 
 ```sh
-npm run build
+yarn build
 ```
