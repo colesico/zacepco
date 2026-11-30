@@ -43,7 +43,7 @@
       if (e.target === e.currentTarget) close();
     }}
   >
-    <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content shadow">
         <div class="modal-header">
           <h5 class="modal-title d-flex align-items-center gap-2" id="wayInfoModalLabel">
@@ -63,13 +63,10 @@
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
               {#each locations as loc, i (loc.id)}
                 {#if i > 0}
-                  <span class="text-muted">↔</span>
+                  <span class="text-muted"> <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i></span>
                 {/if}
                 <div class="d-inline-flex align-items-center gap-1">
-                  <span class="badge text-bg-dark">{loc.id}</span>
-                  {#if loc.name}
-                    <span class="fw-medium">{loc.name}</span>
-                  {/if}
+                  <span class="fw-medium">{loc.name} ({loc.id})</span>
                 </div>
               {/each}
             </div>

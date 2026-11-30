@@ -254,7 +254,7 @@
                 <i class="fas fa-route text-danger me-3 mt-1"></i>
                 <div class="d-flex flex-column">
                   <div class="fw-medium">
-                    {way.labels[0]} <i class="fa-solid fa-arrows-left-right mx-1 text-muted"></i> {way.labels[1]}
+                    {way.labels[0]} <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i> {way.labels[1]}
                   </div>
                   {#if way.description}
                     <div class="text-muted small mt-1">{way.description}</div>

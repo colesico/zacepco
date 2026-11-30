@@ -6,19 +6,22 @@
       title: 'Обыск',
       buttonLabel: 'Обыскать',
       icon: 'fa-magnifying-glass',
-      config: context.script.investigation.search
+      config: context.script.investigation.search,
+	  focusMin: 1
     },
     INTERROGATION: {
       title: 'Допрос',
       buttonLabel: 'Допросить',
       icon: 'fa-comment',
-      config: context.script.investigation.interrogation
-    },
+      config: context.script.investigation.interrogation,
+	  focusMin: 1	
+	},
     EXAMINATION: {
       title: 'Экспертиза',
       buttonLabel: 'Провести экспертизу',
       icon: 'fa-microscope',
-      config: context.script.investigation.examination
+      config: context.script.investigation.examination,
+	  focusMin: 2
     }
   };
 
@@ -34,6 +37,7 @@
   );
 
   const focusLimit = $derived(inspectionConfig.focusLimit);
+  const focusMin = $derived(currentMeta.focusMin);
   const actionCost = $derived(inspectionConfig.cost);
   const actionPoints = $derived(inspectionConfig.points);
   const budget = $derived(context.investigation.state.budget);
@@ -236,7 +240,7 @@
   <span>·</span>
   <span title="Текущий бюджет расследования">Бюджет: <strong>{budget}</strong></span>
   <span>·</span>
-  <span title="Лимит фокуса детектива">Фокус: <strong>{focusLimit}</strong></span>
+  <span title="Лимит фокуса детектива">Фокус: <strong>{focusMin}-{focusLimit}</strong></span>
 </div>
 
 <div
