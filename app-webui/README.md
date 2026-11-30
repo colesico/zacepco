@@ -1,20 +1,54 @@
-## Install dependencies (cached globally without `node_modules`):
+# Project Setup & Development
+
+## Prerequisites (Install pnpm)
+
+### Windows
+Run in PowerShell (as Administrator):
+
+```powershell
+corepack enable pnpm
+```
+
+Or via standalone PowerShell script:
+
+```powershell
+Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+```
+
+### Linux
+Run in terminal:
 
 ```sh
-yarn install
+corepack enable pnpm
+```
+
+Or via standalone curl script (if Corepack is not available):
+
+```sh
+curl -fsSL https://get.pnpm.io/install.sh | sh -
+source ~/.bashrc
+```
+*(Note: If you use Zsh, run `source ~/.zshrc` instead).*
+
+---
+
+## Install dependencies (linked from global store):
+
+```sh
+pnpm install
 ```
 
 ## Start a development server:
 
 ```sh
-yarn dev
+pnpm dev
 
 # or to expose port
-yarn dev --port 3000 --host
+pnpm dev --port 3000 --host
 ```
 
 ## Build production assets:
 
 ```sh
-yarn build
+pnpm build
 ```
