@@ -35,6 +35,9 @@ app-webui/dist
 .pnp.*
 yarn.lock
 
+#Pnpm
+pnpm-lock.yaml
+
 # Output
 .output
 .vercel
