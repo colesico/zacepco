@@ -70,7 +70,8 @@
         const name2 = locations[id2]?.name ?? id2;
         return {
           id: way.id,
-          labels: [`${name1} (${id1})`,`${name2} (${id2})`],
+          // Используем неразрывный пробел (\u00A0), чтобы имя и ID не разрывались
+          labels: [`${name1}\u00A0(${id1})`, `${name2}\u00A0(${id2})`],
           description: way.description
         };
       });
@@ -248,9 +249,9 @@
         {#if availableWays.length > 0}
           <div class="mb-4">
             {#each availableWays as way}
-              <!-- Изменено: align-items-start, mb-4 для отступа, добавлен flex-column для текста -->
               <div class="d-flex align-items-start mb-4">
-                <i class="fas fa-route text-muted me-3 mt-1"></i>
+                <!-- Иконка пути теперь красная (text-danger) -->
+                <i class="fas fa-route text-danger me-3 mt-1"></i>
                 <div class="d-flex flex-column">
                   <div class="fw-medium">
                     {way.labels[0]} <i class="fa-solid fa-arrows-left-right mx-1 text-muted"></i> {way.labels[1]}

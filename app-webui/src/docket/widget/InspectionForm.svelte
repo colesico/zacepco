@@ -1,5 +1,5 @@
 <script>
-  let { context, inspectionType = 'SEARCH', onInspect } = $props();
+  let { context, inspectionType, onInspect } = $props();
 
   const INSPECTION_META = {
     SEARCH: {
@@ -228,7 +228,7 @@
       </div>
       <div class="modal-body">
         <p class="mb-2">
-          Укажите через запятую или пробел id сущностей или их типы (L,P,C,T):
+          Укажите через пробел id сущностей или их типы (L,P,C,T):
         </p>
         <ul>
           <li>
