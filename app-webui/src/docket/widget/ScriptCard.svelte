@@ -23,6 +23,11 @@
       <span class="badge text-bg-secondary script-row-badge">{script.summary.uid}</span>
     </h3>
 
+    <div class="script-row-authors">
+        <i class="fas fa-user-edit text-muted me-1"></i>
+        {script.summary.authors.join(', ')}
+    </div>
+
     <p class="script-row-annotation">{script.summary.annotation}</p>
   </div>
 </a>
@@ -30,7 +35,7 @@
 <style>
   .script-row {
     display: flex;
-    flex-direction: row !important; /* Принудительно строка, чтобы перебить старые глобальные стили */
+    flex-direction: row !important;
     align-items: flex-start;
     gap: 1rem;
     width: 100%;
@@ -75,7 +80,7 @@
   }
 
   .script-row-title {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.25rem;
     font-size: 1.1rem;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -87,6 +92,13 @@
     margin-left: 0.4em;
   }
 
+  .script-row-authors {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+    overflow-wrap: anywhere;
+  }
+
   .script-row-annotation {
     margin: 0;
     font-size: 0.9rem;
@@ -95,11 +107,10 @@
     overflow-wrap: anywhere;
   }
 
-  /* Перелом на 400px, как вы просили */
   @media (max-width: 400px) {
     .script-row {
       flex-direction: column !important;
-      align-items: stretch; /* Обязательно, чтобы текст занял всю ширину */
+      align-items: stretch;
     }
 
     .script-row-img {
