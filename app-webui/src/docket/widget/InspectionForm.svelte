@@ -217,7 +217,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="focusHelpModalLabel-{inspectionType}">
-          Формат поля «Фокус» детектива
+          Фокус детектива
         </h5>
         <button
           type="button"

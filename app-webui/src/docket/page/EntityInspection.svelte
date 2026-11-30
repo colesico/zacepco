@@ -49,13 +49,40 @@
     )
   );
 
+  // Available ways for the current location
+  const availableWays = $derived.by(() => {
+    if (entityType !== 'L' || !context) return [];
+
+    const ways = context.script?.crime?.scene?.ways ?? {};
+    const waysState = context.investigation?.state?.scene?.ways ?? {};
+    const locations = context.script?.crime?.scene?.locations ?? {};
+
+    return Object.values(ways)
+      .filter((way) => way.locations?.includes(entityId))
+      .filter((way) => {
+        // Check if the way is hidden in the investigation state, fallback to script default
+        const isHidden = waysState[way.id]?.hidden ?? way.hidden;
+        return !isHidden;
+      })
+      .map((way) => {
+        const [id1, id2] = way.locations;
+        const name1 = locations[id1]?.name ?? id1;
+        const name2 = locations[id2]?.name ?? id2;
+        return {
+          id: way.id,
+          labels: [`${name1} (${id1})`,`${name2} (${id2})`],
+          description: way.description
+        };
+      });
+  });
+
   // Result codes that trigger navigation back to the map on modal close
   const RESULT_ON_CLOSE_CODES = new Set([
     'INSUFFICIENT_BUDGET',
     'CLUES_EXHAUSTED',
     'INTERROGATION_IGNORANCE',
     'INTERROGATION_REFUSAL',
-	'INTERROGATION_CLUE',
+    'INTERROGATION_CLUE',
     'SEARCH_CLUE',
     'SEARCH_FOCUSED_CLUE'
   ]);
@@ -125,8 +152,8 @@
   function onCloseResult(res) {
     console.log('[InspectionResult] closed:', res);
     if (RESULT_ON_CLOSE_CODES.has(res?.code)) {
-	   resetInvestigationScroll();
-       push(`/investigation/${investigationId}`);
+      resetInvestigationScroll();
+      push(`/investigation/${investigationId}`);
     }
   }
 </script>
@@ -218,6 +245,26 @@
 	
 	{#if entityType == 'L'}
 		<h2 class="mt-4">Пути</h2>
+        {#if availableWays.length > 0}
+          <div class="mb-4">
+            {#each availableWays as way}
+              <!-- Изменено: align-items-start, mb-4 для отступа, добавлен flex-column для текста -->
+              <div class="d-flex align-items-start mb-4">
+                <i class="fas fa-route text-muted me-3 mt-1"></i>
+                <div class="d-flex flex-column">
+                  <div class="fw-medium">
+                    {way.labels[0]} <i class="fa-solid fa-arrows-left-right mx-1 text-muted"></i> {way.labels[1]}
+                  </div>
+                  {#if way.description}
+                    <div class="text-muted small mt-1">{way.description}</div>
+                  {/if}
+                </div>
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <p class="text-muted fst-italic mb-4">Открытых путей нет</p>
+        {/if}
 	{/if}
 
     {#if exposedClues.length}
