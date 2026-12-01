@@ -41,7 +41,7 @@ public class InterrogationManager {
                 Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                         .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                         .thenComparingLong(FocusedClueMatch::ne)
-                        .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().threshold)
+                        .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().importance)
         );
 
         // Target row — first after ordering
@@ -59,7 +59,7 @@ public class InterrogationManager {
         double rf = state.randFactor;
 
         // EQ > 0: personage knows about the focus; D12 vs threshold decides if the clue opens
-        if (d12 >= selectedMatch.focusedClue().threshold * rf) {
+        if (d12 >= selectedMatch.focusedClue().importance * rf) {
             var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
             return new InterrogationClue(
                     clue,

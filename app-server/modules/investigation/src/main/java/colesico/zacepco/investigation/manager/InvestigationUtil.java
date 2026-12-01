@@ -153,7 +153,7 @@ public class InvestigationUtil {
 
     public static Set<FocusedClueSpec> findUndiscoveredFocusedClues(InvestigationState state, Set<ClueSpec.Id> entityClues, Map<ClueSpec.Id, FocusedClueSpec> focusedClues) {
 
-        Set<FocusedClueSpec> result = new HashSet<>();
+        Set<FocusedClueSpec> result = new LinkedHashSet<>();
         for (var clueId : entityClues) {
             var clueState = state.clues.get(clueId);
             if (clueState.discovered) {

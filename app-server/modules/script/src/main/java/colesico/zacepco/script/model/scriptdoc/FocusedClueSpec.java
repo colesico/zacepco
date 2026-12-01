@@ -22,13 +22,13 @@ public final class FocusedClueSpec {
     public Set<TId> focus = new LinkedHashSet<>();
 
     /**
-     * Clue uncover threshold
+     * Clue importance
      */
     @YamlComment(text = {
-            "Clue uncover threshold",
+            "Clue importance",
             "Default: 0.0"
     })
-    public Double threshold = 0.0;
+    public Double importance = 0.0;
 
     @Override
     public boolean equals(Object o) {

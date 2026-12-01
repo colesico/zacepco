@@ -22,52 +22,59 @@ public class SearchManager {
 
     private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer d12) {
 
+        // 2. Find undiscovered clues for the entity (preserving script order)
         Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(state, entityClues, script.investigation.search.clues);
 
         if (cluesToSearch.isEmpty()) {
             return CluesExhausted.of();
         }
 
-        var matchedClues = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
+        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
 
-        // Order: EQ desc, EQT desc, NE asc, threshold desc
-        matchedClues.sort(
+        // 4. Build set F where EQ > 0 or EQT > 0
+        List<FocusedClueMatch> focusedSet = allMatches.stream()
+                .filter(mc -> mc.eq() > 0 || mc.eqt() > 0)
+                .collect(java.util.stream.Collectors.toList());
+
+        // 6. If set F is empty -> Accidental discovery (lowest importance among undiscovered clues)
+        if (focusedSet.isEmpty()) {
+            var accidentalMatch = allMatches.stream()
+                    .min(Comparator.comparingDouble(fw -> fw.focusedClue().importance))
+                    .orElseThrow();
+
+            var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);
+            return SearchAccidentalClue.of(clue);
+        }
+
+        // 4 (cont.). Order set F: EQ desc, EQT desc, NE asc, threshold desc.
+        // Script order is preserved automatically because List.sort() is stable.
+        focusedSet.sort(
                 Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                         .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                         .thenComparingLong(FocusedClueMatch::ne)
                         .thenComparing(Comparator.comparingDouble(
-                                (FocusedClueMatch fw) -> fw.focusedClue().threshold).reversed())
+                                (FocusedClueMatch fw) -> fw.focusedClue().importance).reversed())
         );
 
         double rf = state.randFactor;
 
-        // Find first accepted
-        FocusedClueMatch selectedMatch = null;
-        for (var mc : matchedClues) {
-            if ((mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().threshold * rf)) {
-                selectedMatch = mc;
-                break;
-            }
-        }
+        // 5. Select the first row where D12 >= threshold, otherwise fallback to the last row in F
+        FocusedClueMatch selectedMatch = focusedSet.stream()
+                .filter(mc -> d12 >= mc.focusedClue().importance * rf)
+                .findFirst()
+                .orElseGet(() -> focusedSet.get(focusedSet.size() - 1));
 
-        if (selectedMatch == null) {
-            // Accidental discovery: lowest threshold among undiscovered clues.
-            var accidentalMatch = matchedClues.stream()
-                    .min(Comparator.comparingDouble(fw -> fw.focusedClue().threshold))
-                    .orElseThrow();
-            var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);
-            return SearchAccidentalClue.of(clue);
-        } else {
-            // Focus matched discovery
-            var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
-            return SearchFocusedClue.of(
-                    clue,
-                    selectedMatch.matchedIds(),
-                    selectedMatch.matchedTypes(),
-                    selectedMatch.unmatchedTypes()
-            );
-        }
+        // Focused discovery
+        var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+        return SearchFocusedClue.of(
+                clue,
+                selectedMatch.matchedIds(),
+                selectedMatch.matchedTypes(),
+                selectedMatch.unmatchedTypes()
+        );
     }
+
 
     /**
      * Search on entity
