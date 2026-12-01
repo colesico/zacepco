@@ -38,21 +38,16 @@ public class InterrogationManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
 
-        // 4. Build subset F where EQ > 0
+        // 4. Build subset F where EQ > 0 or EQT > 0
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> mc.eq() > 0)
+                .filter(mc -> mc.eq() > 0 || mc.eqt() > 0)
                 .collect(java.util.stream.Collectors.toList());
 
-        // 5. If F is empty -> personage knows nothing about the focus IDs
+        // 5. If F is empty -> personage knows nothing about the detective's focus (IDs and types)
         if (focusedSet.isEmpty()) {
-            // Find row with max EQT (preserves script order on ties)
-            var bestTypeMatch = allMatches.stream()
-                    .max(Comparator.comparingLong(FocusedClueMatch::eqt))
-                    .orElseThrow();
-
             return new InterrogationUnproductive(
                     detectiveFocus.ids(),
-                    bestTypeMatch.matchedTypes()
+                    detectiveFocus.types()
             );
         }
 
@@ -74,7 +69,16 @@ public class InterrogationManager {
                 .findFirst()
                 .orElseGet(focusedSet::getLast);
 
-        // Reveal the target clue
+        // 7. If selected row has EQ == 0 -> personage refuses to share details (reports matched types only)
+        if (selectedMatch.eq() == 0) {
+            return new InterrogationRefusal(
+                    detectiveFocus.ids(),
+                    detectiveFocus.types(),
+                    selectedMatch.matchedTypes()
+            );
+        }
+
+        // 8. If selected row has EQ > 0 -> interrogation succeeded, reveal the target clue
         var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
         return new InterrogationClue(
                 clue,

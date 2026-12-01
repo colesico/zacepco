@@ -11,17 +11,17 @@ import java.util.Set;
 public class InterrogationUnproductive extends InspectionResult {
 
     /**
-     * Entities from detective focus not matched with table focus.
+     * DETECTIVE focus entities NOT matched with table focus.
      */
     public final Set<TId> unmatchedIds;
 
     /**
-     * Entity types matched between the detective and inspection table focus.
+     * DETECTIVE focus entity types NOT matched with table focus.
      */
-    public final Set<TId.Type> matchedTypes;
+    public final Set<TId.Type> unmatchedTypes;
 
-    public InterrogationUnproductive(Set<TId> unmatchedIds, Set<TId.Type> matchedTypes) {
+    public InterrogationUnproductive(Set<TId> unmatchedIds, Set<TId.Type> unmatchedTypes) {
         this.unmatchedIds = unmatchedIds;
-        this.matchedTypes = matchedTypes;
+        this.unmatchedTypes = unmatchedTypes;
     }
 }

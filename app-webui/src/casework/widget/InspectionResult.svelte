@@ -259,17 +259,23 @@
             <div class="mb-2 d-flex align-items-start gap-2">
               <i class="fa-solid fa-xmark text-danger mt-1"></i>
               <span>
-                Персонаж не знает о: <strong class="text-danger">{unmatchedIdsText}</strong>
+                Персонаж не знает о: <strong class="text-danger">{unmatchedIdsText} {matchedTypesText}</strong>
               </span>
             </div>
           {/if}
 
-          {#if matchedTypesText}
+  
+        {:else if code === 'INTERROGATION_REFUSAL'}
+          <p class="mb-2 alert alert-warning">
+            Новая улика не выявлена. Персонаж отказался делиться подробностями.
+          </p>
+
+          {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
             <div class="mb-2 d-flex align-items-start gap-2">
               <i class="fa-solid fa-check text-success mt-1"></i>
               <span>
-                Персонаж упомянул:
-                <strong class="text-success">{matchedTypesText}</strong>
+                Персонаж знает о:
+                <strong class="text-success">{matchedIdsText} {matchedTypesText} <span class="text-secondary">{unmatchedTypesText}</span></strong>
               </span>
             </div>
           {/if}
