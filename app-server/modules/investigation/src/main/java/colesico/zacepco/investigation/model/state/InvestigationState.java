@@ -28,6 +28,7 @@ public class InvestigationState {
 
     public final Map<PersonageSpec.Id, PersonageState> personages = new LinkedHashMap<>();
     public SceneState scene = new SceneState();
+    public ExaminationState examination = new ExaminationState();
     public final Map<ClueSpec.Id, ClueState> clues = new LinkedHashMap<>();
     public final Map<DetectiveSpec.Id, DetectiveState> detectives = new LinkedHashMap<>();
 

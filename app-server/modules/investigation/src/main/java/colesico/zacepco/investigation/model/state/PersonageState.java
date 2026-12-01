@@ -44,11 +44,11 @@ public class PersonageState implements Searchable {
     }
 
     @Override
-    public void makeUnsearchable() {
+    public void disableSearch() {
         searchAvailable = false;
     }
 
-    public void makeUninterrogatable() {
+    public void disableInterrogation() {
         interrogationAvailable = false;
     }
 }

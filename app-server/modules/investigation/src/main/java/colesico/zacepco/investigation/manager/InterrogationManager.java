@@ -80,8 +80,6 @@ public class InterrogationManager {
     public InspectionResult interrogate(PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
         PersonageState personage = state.personages.get(personageId);
 
-        Set<ClueSpec.Id> personageClues = script.crime.personages.get(personageId).clues;
-
         if (!personage.interrogationAvailable()) {
             throw new IllegalArgumentException("Interrogation not available for personage: " + personageId);
         }
@@ -110,7 +108,7 @@ public class InterrogationManager {
         if (checkParamsResult != null) return checkParamsResult.assign(baseValues);
 
         // Try to spend budget
-        var cost = script.investigation.search.cost;
+        var cost = script.investigation.interrogation.cost;
         if (!state.spendBudget(cost)) {
             return InsufficientBudget.of().assign(baseValues);
         }
@@ -119,26 +117,27 @@ public class InterrogationManager {
         baseValues.currentBudget = state.budget;
 
         // Perform interrogation
+        Set<ClueSpec.Id> personageClues = script.crime.personages.get(personageId).clues;
         var result = performInterrogation(personageClues, detectiveFocus, d12);
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {
-            personage.makeUninterrogatable();
+            personage.disableInterrogation();
             state.nextDetective();
             return result;
         }
 
-        if (result instanceof InterrogationClue icdResult) {
-            state.clues.get(icdResult.clue.id).discovered = true;
+        if (result instanceof InterrogationClue icResult) {
+            state.clues.get(icResult.clue.id).discovered = true;
 
             // Auto uncover entities
-            InvestigationUtil.uncoverEntitiesByClue(icdResult.clue, state);
+            InvestigationUtil.uncoverEntitiesByClue(icResult.clue, state);
 
-            // Detective avarded
+            // Detective award
             var awardedPoints = script.investigation.search.points;
-            awardedPoints = awardedPoints + icdResult.matchedIds.size();
+            awardedPoints = awardedPoints + icResult.matchedIds.size();
             detective.addPoints(awardedPoints);
-            icdResult.awardedPoints = awardedPoints;
+            icResult.awardedPoints = awardedPoints;
 
             // Shift to next detective
             state.nextDetective();

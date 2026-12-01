@@ -132,24 +132,24 @@ public class SearchManager {
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {
-            entity.makeUnsearchable();
+            entity.disableSearch();
             state.nextDetective();
             return result;
         }
 
-        if (result instanceof SearchClue scdResult) {
+        if (result instanceof SearchClue scResult) {
 
-            state.clues.get(scdResult.clue.id).discovered = true;
+            state.clues.get(scResult.clue.id).discovered = true;
 
             // Auto uncover entities
-            InvestigationUtil.uncoverEntitiesByClue(scdResult.clue, state);
+            InvestigationUtil.uncoverEntitiesByClue(scResult.clue, state);
 
             // Detective awarded points
-            if (result instanceof SearchFocusedClue sfcdResult) {
+            if (result instanceof SearchFocusedClue sfcResult) {
                 var awardedPoints = script.investigation.search.points;
-                awardedPoints = awardedPoints + sfcdResult.matchedIds.size();
+                awardedPoints = awardedPoints + sfcResult.matchedIds.size();
                 detective.addPoints(awardedPoints);
-                sfcdResult.awardedPoints = awardedPoints;
+                sfcResult.awardedPoints = awardedPoints;
             }
 
             // Shift to next detective

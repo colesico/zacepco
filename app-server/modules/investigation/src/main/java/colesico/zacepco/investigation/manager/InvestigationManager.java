@@ -34,6 +34,11 @@ public class InvestigationManager {
         return new InterrogationManager(this);
     }
 
+    public ExaminationManager examinationManager() {
+        return new ExaminationManager(this);
+    }
+
+
     public InvestigationState state() {
         return state;
     }
