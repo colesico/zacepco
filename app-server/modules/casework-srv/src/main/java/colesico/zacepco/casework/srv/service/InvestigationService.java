@@ -138,8 +138,7 @@ public class InvestigationService {
         var result = invManager.interrogationManager().interrogate(personageId, detectiveFocus, d12);
 
         if (result instanceof InterrogationClue
-                || result instanceof InterrogationIgnorance
-                || result instanceof InterrogationRefusal
+                || result instanceof InterrogationUnproductive
                 || result instanceof CluesExhausted) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
         }

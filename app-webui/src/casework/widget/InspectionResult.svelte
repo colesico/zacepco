@@ -250,7 +250,7 @@
           <p class="mb-0 alert alert-info">
             Этот источник улик исчерпан
           </p>
-        {:else if code === 'INTERROGATION_IGNORANCE'}
+        {:else if code === 'INTERROGATION_UNPRODUCTIVE'}
           <p class="mb-2 alert alert-warning">
             Новая улика не выявлена. У персонажа нет нужной информации.
           </p>
@@ -270,21 +270,6 @@
               <span>
                 Персонаж упомянул:
                 <strong class="text-success">{matchedTypesText}</strong>
-              </span>
-            </div>
-          {/if}
-
-        {:else if code === 'INTERROGATION_REFUSAL'}
-          <p class="mb-2 alert alert-warning">
-            Новая улика не выявлена. Персонаж отказался делиться подробностями.
-          </p>
-
-          {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
-            <div class="mb-2 d-flex align-items-start gap-2">
-              <i class="fa-solid fa-check text-success mt-1"></i>
-              <span>
-                Персонаж знает о:
-                <strong class="text-success">{matchedIdsText} {matchedTypesText} <span class="text-secondary">{unmatchedTypesText}</span></strong>
               </span>
             </div>
           {/if}

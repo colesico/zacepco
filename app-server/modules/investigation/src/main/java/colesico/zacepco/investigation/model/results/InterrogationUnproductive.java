@@ -8,7 +8,7 @@ import java.util.Set;
  * Represents an interrogation result indicating that the subject
  * has no knowledge or awareness of the interrogation subject matter.
  */
-public class InterrogationIgnorance extends InspectionResult {
+public class InterrogationUnproductive extends InspectionResult {
 
     /**
      * Entities from detective focus not matched with table focus.
@@ -20,7 +20,7 @@ public class InterrogationIgnorance extends InspectionResult {
      */
     public final Set<TId.Type> matchedTypes;
 
-    public InterrogationIgnorance(Set<TId> unmatchedIds, Set<TId.Type> matchedTypes) {
+    public InterrogationUnproductive(Set<TId> unmatchedIds, Set<TId.Type> matchedTypes) {
         this.unmatchedIds = unmatchedIds;
         this.matchedTypes = matchedTypes;
     }

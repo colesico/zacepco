@@ -8,7 +8,6 @@ import colesico.zacepco.investigation.model.state.PersonageState;
 import colesico.zacepco.script.model.scriptdoc.*;
 
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -51,7 +50,7 @@ public class InterrogationManager {
                     .max(Comparator.comparingLong(FocusedClueMatch::eqt))
                     .orElseThrow();
 
-            return new InterrogationIgnorance(
+            return new InterrogationUnproductive(
                     detectiveFocus.ids(),
                     bestTypeMatch.matchedTypes()
             );
