@@ -5,7 +5,7 @@ import colesico.zacepco.script.model.scriptdoc.TId;
 
 import java.util.Set;
 
-public class InterrogationClue extends ClueResult{
+public class InterrogationClue extends ClueResult {
 
     /**
      * Entities matched between the detective and inspection table focus.

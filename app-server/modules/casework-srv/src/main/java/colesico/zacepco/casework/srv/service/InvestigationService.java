@@ -119,7 +119,7 @@ public class InvestigationService {
 
         var result = invManager.searchManager().search(entityId, detectiveFocus, d12);
 
-        if (result instanceof SearchClue
+        if (result instanceof SearchAccidentalClue
                 || result instanceof CluesExhausted) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
         }

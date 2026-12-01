@@ -289,9 +289,9 @@
             </div>
           {/if}
 
-        {:else if code === 'SEARCH_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE'}
+        {:else if code === 'SEARCH_ACCIDENTIAL_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE'}
           <p class="mb-2 alert alert-success">
-            {#if code === 'SEARCH_CLUE'}
+            {#if code === 'SEARCH_ACCIDENTIAL_CLUE'}
               Случайно обнаружена подозрительная улика
             {:else if code === 'SEARCH_FOCUSED_CLUE'}
               Целенаправленно обнаружена улика

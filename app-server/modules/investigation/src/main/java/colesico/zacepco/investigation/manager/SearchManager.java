@@ -56,7 +56,7 @@ public class SearchManager {
                     .min(Comparator.comparingDouble(fw -> fw.focusedClue().threshold))
                     .orElseThrow();
             var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);
-            return SearchClue.of(clue);
+            return SearchAccidentalClue.of(clue);
         } else {
             // Focus matched discovery
             var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
@@ -137,12 +137,12 @@ public class SearchManager {
             return result;
         }
 
-        if (result instanceof SearchClue scResult) {
+        if (result instanceof ClueResult cResult) {
 
-            state.clues.get(scResult.clue.id).discovered = true;
+            state.clues.get(cResult.clue.id).discovered = true;
 
             // Auto uncover entities
-            InvestigationUtil.uncoverEntitiesByClue(scResult.clue, state);
+            InvestigationUtil.uncoverEntitiesByClue(cResult.clue, state);
 
             // Detective awarded points
             if (result instanceof SearchFocusedClue sfcResult) {
