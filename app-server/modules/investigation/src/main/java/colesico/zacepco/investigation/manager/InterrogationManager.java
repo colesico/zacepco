@@ -8,6 +8,8 @@ import colesico.zacepco.investigation.model.state.PersonageState;
 import colesico.zacepco.script.model.scriptdoc.*;
 
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class InterrogationManager {
@@ -22,7 +24,7 @@ public class InterrogationManager {
 
     private InspectionResult performInterrogation(Set<ClueSpec.Id> personageClues, DetectiveFocus detectiveFocus, Integer d12) {
 
-        // Undiscovered focused clues for this personage
+        // 2. Undiscovered focused clues for this personage (preserving script order)
         Set<FocusedClueSpec> cluesToInterrogate = InvestigationUtil.findUndiscoveredFocusedClues(
                 state,
                 personageClues,
@@ -34,48 +36,55 @@ public class InterrogationManager {
             return CluesExhausted.of();
         }
 
-        var matchedClues = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
+        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
 
-        // Order: EQ desc, EQT desc, NE asc, threshold asc
-        matchedClues.sort(
+        // 4. Build subset F where EQ > 0
+        List<FocusedClueMatch> focusedSet = allMatches.stream()
+                .filter(mc -> mc.eq() > 0)
+                .collect(java.util.stream.Collectors.toList());
+
+        // 5. If F is empty -> personage knows nothing about the focus IDs
+        if (focusedSet.isEmpty()) {
+            // Find row with max EQT (preserves script order on ties)
+            var bestTypeMatch = allMatches.stream()
+                    .max(Comparator.comparingLong(FocusedClueMatch::eqt))
+                    .orElseThrow();
+
+            return new InterrogationIgnorance(
+                    detectiveFocus.ids(),
+                    bestTypeMatch.matchedTypes()
+            );
+        }
+
+        // 6. If F is not empty -> order F: EQ desc, EQT desc, NE asc, threshold desc.
+        // Script order is preserved automatically because List.sort() is stable.
+        focusedSet.sort(
                 Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                         .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                         .thenComparingLong(FocusedClueMatch::ne)
-                        .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().importance)
+                        .thenComparing(Comparator.comparingDouble(
+                                (FocusedClueMatch m) -> m.focusedClue().importance).reversed())
         );
-
-        // Target row — first after ordering
-        var selectedMatch = matchedClues.getFirst();
-
-        // EQ = 0: personage knows nothing about what the detective is asking about.
-        // All detective IDs are reported as unmatched.
-        if (selectedMatch.eq() == 0) {
-            return new InterrogationIgnorance(
-                    detectiveFocus.ids(),
-                    selectedMatch.matchedTypes()
-            );
-        }
 
         double rf = state.randFactor;
 
-        // EQ > 0: personage knows about the focus; D12 vs threshold decides if the clue opens
-        if (d12 >= selectedMatch.focusedClue().importance * rf) {
-            var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
-            return new InterrogationClue(
-                    clue,
-                    selectedMatch.matchedIds(),
-                    selectedMatch.matchedTypes(),
-                    selectedMatch.unmatchedTypes()
-            );
-        }
+        // Select first row with D12 >= threshold, otherwise fallback to the last row in F
+        FocusedClueMatch selectedMatch = focusedSet.stream()
+                .filter(mc -> d12 >= mc.focusedClue().importance * rf)
+                .findFirst()
+                .orElseGet(focusedSet::getLast);
 
-        // EQ > 0 but D12 < threshold — personage knows but won't reveal details
-        return new InterrogationRefusal(
+        // Reveal the target clue
+        var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+        return new InterrogationClue(
+                clue,
                 selectedMatch.matchedIds(),
                 selectedMatch.matchedTypes(),
                 selectedMatch.unmatchedTypes()
         );
     }
+
 
     public InspectionResult interrogate(PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
         PersonageState personage = state.personages.get(personageId);
@@ -134,7 +143,7 @@ public class InterrogationManager {
             InvestigationUtil.uncoverEntitiesByClue(icResult.clue, state);
 
             // Detective award
-            var awardedPoints = script.investigation.search.points;
+            var awardedPoints = script.investigation.interrogation.points;
             awardedPoints = awardedPoints + icResult.matchedIds.size();
             detective.addPoints(awardedPoints);
             icResult.awardedPoints = awardedPoints;

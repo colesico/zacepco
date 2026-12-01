@@ -19,11 +19,14 @@ public class SearchManager {
         this.state = invManager.state;
     }
 
-
     private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer d12) {
 
         // 2. Find undiscovered clues for the entity (preserving script order)
-        Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(state, entityClues, script.investigation.search.clues);
+        Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(
+                state,
+                entityClues,
+                script.investigation.search.clues
+        );
 
         if (cluesToSearch.isEmpty()) {
             return CluesExhausted.of();
@@ -37,7 +40,7 @@ public class SearchManager {
                 .filter(mc -> mc.eq() > 0 || mc.eqt() > 0)
                 .collect(java.util.stream.Collectors.toList());
 
-        // 6. If set F is empty -> Accidental discovery (lowest importance among undiscovered clues)
+        // 5. If set F is empty -> Accidental discovery (lowest importance among undiscovered clues)
         if (focusedSet.isEmpty()) {
             var accidentalMatch = allMatches.stream()
                     .min(Comparator.comparingDouble(fw -> fw.focusedClue().importance))
@@ -47,7 +50,7 @@ public class SearchManager {
             return SearchAccidentalClue.of(clue);
         }
 
-        // 4 (cont.). Order set F: EQ desc, EQT desc, NE asc, threshold desc.
+        // 6. If F is not empty -> order F: EQ desc, EQT desc, NE asc, threshold desc.
         // Script order is preserved automatically because List.sort() is stable.
         focusedSet.sort(
                 Comparator.comparingLong(FocusedClueMatch::eq).reversed()
@@ -59,11 +62,11 @@ public class SearchManager {
 
         double rf = state.randFactor;
 
-        // 5. Select the first row where D12 >= threshold, otherwise fallback to the last row in F
+        // Select first row with D12 >= threshold, otherwise fallback to the last row in F
         FocusedClueMatch selectedMatch = focusedSet.stream()
                 .filter(mc -> d12 >= mc.focusedClue().importance * rf)
                 .findFirst()
-                .orElseGet(() -> focusedSet.get(focusedSet.size() - 1));
+                .orElseGet(focusedSet::getLast);
 
         // Focused discovery
         var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
