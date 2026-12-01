@@ -16,19 +16,12 @@ public class InterrogationRefusal extends InspectionResult {
     public final Set<TId> matchedIds;
 
     /**
-     * Entity types matched between the detective and inspection table focus.
+     * DETECTIVE focus entity types NOT matched with detective focus
      */
     public final Set<TId.Type> matchedTypes;
 
-    /**
-     * Detective focus unmatched entity types.
-     */
-    public final Set<TId.Type> unmatchedTypes;
-
-
-    public InterrogationRefusal(Set<TId> unmatchedIds, Set<TId.Type> unmatchedTypes, Set<TId.Type> matchedTypes) {
-        this.unmatchedIds = unmatchedIds;
-        this.unmatchedTypes = unmatchedTypes;
+    public InterrogationRefusal(Set<TId> matchedIds, Set<TId.Type> matchedTypes) {
+        this.matchedIds = matchedIds;
         this.matchedTypes = matchedTypes;
     }
 }

@@ -1,27 +1,11 @@
 package colesico.zacepco.investigation.model.results;
 
-import colesico.zacepco.script.model.scriptdoc.TId;
-
-import java.util.Set;
-
 /**
  * Represents an interrogation result indicating that the subject
  * has no knowledge or awareness of the interrogation subject matter.
+ * I.e. detective focus not matched by id or types with table focus
  */
 public class InterrogationUnproductive extends InspectionResult {
-
-    /**
-     * DETECTIVE focus entities NOT matched with table focus.
-     */
-    public final Set<TId> unmatchedIds;
-
-    /**
-     * DETECTIVE focus entity types NOT matched with table focus.
-     */
-    public final Set<TId.Type> unmatchedTypes;
-
-    public InterrogationUnproductive(Set<TId> unmatchedIds, Set<TId.Type> unmatchedTypes) {
-        this.unmatchedIds = unmatchedIds;
-        this.unmatchedTypes = unmatchedTypes;
+    public InterrogationUnproductive() {
     }
 }

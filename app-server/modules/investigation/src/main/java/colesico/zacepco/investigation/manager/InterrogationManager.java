@@ -45,10 +45,7 @@ public class InterrogationManager {
 
         // 5. If F is empty -> personage knows nothing about the detective's focus (IDs and types)
         if (focusedSet.isEmpty()) {
-            return new InterrogationUnproductive(
-                    detectiveFocus.ids(),
-                    detectiveFocus.types()
-            );
+            return new InterrogationUnproductive();
         }
 
         // 6. If F is not empty -> order F: EQ desc, EQT desc, NE asc, threshold desc.
@@ -69,23 +66,20 @@ public class InterrogationManager {
                 .findFirst()
                 .orElseGet(focusedSet::getLast);
 
-        // 7. If selected row has EQ == 0 -> personage refuses to share details (reports matched types only)
-        if (selectedMatch.eq() == 0) {
-            return new InterrogationRefusal(
-                    detectiveFocus.ids(),
-                    detectiveFocus.types(),
-                    selectedMatch.matchedTypes()
+        // 7.  If selected row has EQ > 0 -> interrogation succeeded, reveal the target clue
+        if (selectedMatch.eq() > 0) {
+            var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+            return new InterrogationClue(
+                    clue,
+                    selectedMatch.matchedIds(),
+                    selectedMatch.matchedTypes(),
+                    selectedMatch.unmatchedTypes()
             );
         }
 
-        // 8. If selected row has EQ > 0 -> interrogation succeeded, reveal the target clue
-        var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
-        return new InterrogationClue(
-                clue,
-                selectedMatch.matchedIds(),
-                selectedMatch.matchedTypes(),
-                selectedMatch.unmatchedTypes()
-        );
+        // 8.If selected row has EQ == 0 -> personage refuses to share details (reports matched types only)
+        return new InterrogationRefusal();
+
     }
 
 
