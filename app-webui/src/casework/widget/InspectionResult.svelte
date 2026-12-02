@@ -181,7 +181,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="inspectionResultModalLabel">
-          {inspectionLabel}{targetName ? `: ${targetName}` : ''}
+          {inspectionLabel}{targetName ? ` ${targetName}` : ''}
         </h5>
       </div>
 
@@ -274,9 +274,9 @@
             {#if code === 'SEARCH_ACCIDENTAL_CLUE'}
               Случайно обнаружена подозрительная улика
             {:else if code === 'SEARCH_FOCUSED_CLUE'}
-              Целенаправленно обнаружена улика
+              При обыске целенаправленно обнаружена улика
             {:else if code === 'INTERROGATION_CLUE'}
-              Выявлена улика при допросе
+              При допросе выявлена улика
             {/if}
           </p>
 
@@ -376,7 +376,7 @@
                         </div>
 
                         <div class="min-w-0">
-                          <div class="text-break">{item.fromName}</div>
+                          <div class="text-break">{item.fromName}  <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i></div>
                           <div class="text-break">{item.toName}</div>
                           {#if item.description}
                             <div class="small text-muted text-break">{item.description}</div>

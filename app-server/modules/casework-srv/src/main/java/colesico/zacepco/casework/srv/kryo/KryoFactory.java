@@ -32,12 +32,13 @@ public class KryoFactory {
 
         registerBeanClasses(kryo,
                 InvestigationState.class,
+                ClueState.class,
                 PersonageState.class,
+                SceneState.class,
                 LocationState.class,
                 WayState.class,
-                ClueState.class,
+                ExaminationState.class,
                 DetectiveState.class,
-                SceneState.class,
                 ScriptRef.class
         );
 

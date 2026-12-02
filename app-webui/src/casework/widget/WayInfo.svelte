@@ -63,7 +63,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
               {#each locations as loc, i (loc.id)}
                 {#if i > 0}
-                  <span class="text-muted"> <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i></span>
+                  <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i>
                 {/if}
                 <div class="d-inline-flex align-items-center gap-1">
                   <span class="fw-medium">{loc.name} ({loc.id})</span>
