@@ -256,8 +256,11 @@
           </p>
         {:else if code === 'INTERROGATION_UNPRODUCTIVE'}
           <p class="mb-0 alert alert-warning">
-            Персонаж заявил, что у него нет нужной информации{#if detectiveFocusText} о <strong>{detectiveFocusText}</strong>{/if}.
+            Допрос не продуктивен 
           </p>
+		  <p>
+			Персонаж заявил, что у него нет нужной информации о <strong>{detectiveFocusText}</strong>.
+		  </p>
         {:else if code === 'INTERROGATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">
             Персонаж сообщил только общую информацию
@@ -268,18 +271,21 @@
               <i class="fa-solid fa-check text-success mt-1"></i>
               <span>
                 Персонаж знает о:
-                {#if matchedTypesText}<strong class="text-success">{matchedTypesText}</strong>{/if}
-                {#if unmatchedTypesText}<span class="text-secondary">{unmatchedTypesText}</span>{/if}
+                <strong class="text-success">{matchedTypesText}</strong>
+                <span class="text-secondary">{unmatchedTypesText}</span>
               </span>
             </div>
           {/if}
         {:else if code === 'EXAMINATION_UNPRODUCTIVE'}
           <p class="mb-0 alert alert-warning">
-            Экспертиза не выявила связи
+            Экспертиза не продуктивна
           </p>
+		  <p>
+		    Персонаж заявил, что у него нет нужной информации{#if detectiveFocusText} о <strong>{detectiveFocusText}</strong>{/if}.
+		  </p>
         {:else if code === 'EXAMINATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">
-            Экспертиза выполнена поверхностно и позволила определить только общие связи
+            Экспертиза позволила определить только общие связи
           </p>
 
           {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
@@ -287,12 +293,8 @@
               <i class="fa-solid fa-link text-info mt-1"></i>
               <span>
                 Выявлена связь:
-                {#if matchedIdsText || matchedTypesText}
-                  <strong class="text-success">{[matchedIdsText, matchedTypesText].filter(Boolean).join(' ')}</strong>
-                {/if}
-                {#if unmatchedTypesText}
-                  <span class="text-secondary">{unmatchedTypesText}</span>
-                {/if}
+                <strong class="text-success">{matchedIdsText} {matchedTypesText}</strong>
+                <span class="text-secondary">{unmatchedTypesText}</span>
               </span>
             </div>
           {/if}
@@ -340,7 +342,7 @@
               <div class="mt-3 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-link text-info"></i>
                 <span>
-                  Определяется связь с: <strong class="text-success">{[matchedIdsText, matchedTypesText].filter(Boolean).join(' ')}</strong>
+                  Определяется связь с: <strong class="text-success">{matchedIdsText} {matchedTypesText}</strong>
                 </span>
               </div>
             {/if}
