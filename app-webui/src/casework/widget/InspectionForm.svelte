@@ -7,21 +7,21 @@
       buttonLabel: 'Обыскать',
       icon: 'fa-magnifying-glass',
       config: context.script.investigation.search,
-	  focusMin: 1
+      focusMin: 1
     },
     INTERROGATION: {
       title: 'Допрос',
       buttonLabel: 'Допросить',
       icon: 'fa-comment',
       config: context.script.investigation.interrogation,
-	  focusMin: 1	
-	},
+      focusMin: 1
+    },
     EXAMINATION: {
       title: 'Экспертиза',
       buttonLabel: 'Провести экспертизу',
       icon: 'fa-microscope',
       config: context.script.investigation.examination,
-	  focusMin: 2
+      focusMin: 2
     }
   };
 
@@ -41,6 +41,8 @@
   const actionCost = $derived(inspectionConfig.cost);
   const actionPoints = $derived(inspectionConfig.points);
   const budget = $derived(context.investigation.state.budget);
+  const randFactor = $derived(context.investigation.state.randFactor ?? 1);
+  const isD12Fixed = $derived(randFactor < 1 / 12);
 
   const availableEntities = $derived.by(() => {
     const list = [];
@@ -102,6 +104,13 @@
   let isDropdownOpen = $state(false);
   let selectedIndex = $state(0);
 
+  $effect(() => {
+    if (isD12Fixed) {
+      d12 = 12;
+      d12Error = false;
+    }
+  });
+
   const focusTokens = $derived(
     focus.split(/[ ,]+/).filter(Boolean)
   );
@@ -138,6 +147,7 @@
   });
 
   function rollD12() {
+    if (isD12Fixed) return;
     d12 = Math.floor(Math.random() * 12) + 1;
   }
 
@@ -310,7 +320,6 @@
                       — {item.name}
                     </span>
                   </span>
-          
                 </button>
               </li>
             {/each}
@@ -332,8 +341,9 @@
           <button
             type="button"
             class="btn btn-outline-secondary"
-            title="Бросить D12"
+            title={isD12Fixed ? 'Случайность отключена (randFactor < 1/12)' : 'Бросить D12'}
             aria-label="Бросить D12"
+            disabled={isD12Fixed}
             onclick={rollD12}
           >
             <i class="fas fa-dice"></i>
@@ -345,6 +355,7 @@
             placeholder="?"
             min="1"
             max="12"
+            disabled={isD12Fixed}
             bind:value={d12}
           />
         </div>
