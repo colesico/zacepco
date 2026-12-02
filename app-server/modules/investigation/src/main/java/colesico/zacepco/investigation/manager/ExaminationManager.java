@@ -1,15 +1,17 @@
 package colesico.zacepco.investigation.manager;
 
 import colesico.zacepco.investigation.model.DetectiveFocus;
+import colesico.zacepco.investigation.model.dto.FocusedClueMatch;
 import colesico.zacepco.investigation.model.results.*;
 import colesico.zacepco.investigation.model.state.InvestigationState;
-import colesico.zacepco.investigation.model.state.PersonageState;
-import colesico.zacepco.script.model.scriptdoc.ClueSpec;
+import colesico.zacepco.script.model.scriptdoc.FocusedClueSpec;
 import colesico.zacepco.script.model.scriptdoc.InspectionTypeSpec;
-import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ExaminationManager {
     private final ScriptDocument script;
@@ -20,10 +22,65 @@ public class ExaminationManager {
         this.state = invManager.state;
     }
 
-
     private InspectionResult performExamination(DetectiveFocus detectiveFocus, Integer d12) {
-        return null;
+
+        // 2. Find undiscovered clues in the examination table (preserving script order)
+        Set<FocusedClueSpec> cluesToExamine = InvestigationUtil.findUndiscoveredFocusedClues(
+                state,
+                script.investigation.examination.clues.keySet(),
+                script.investigation.examination.clues
+        );
+
+        // Examination table exhausted
+        if (cluesToExamine.isEmpty()) {
+            return CluesExhausted.of();
+        }
+
+        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(cluesToExamine, detectiveFocus);
+
+        double rf = state.randFactor;
+
+        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= importance)
+        List<FocusedClueMatch> focusedSet = allMatches.stream()
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().importance * rf))
+                .collect(Collectors.toList());
+
+        // 5-7. If F is not empty -> order F and evaluate the first row
+        if (!focusedSet.isEmpty()) {
+            // 5. Order: EQ desc, EQT desc, NE asc, importance asc.
+            // Script order is preserved automatically because List.sort() is stable.
+            focusedSet.sort(
+                    Comparator.comparingLong(FocusedClueMatch::eq).reversed()
+                            .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
+                            .thenComparingLong(FocusedClueMatch::ne)
+                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().importance)
+            );
+
+            var selectedMatch = focusedSet.getFirst();
+
+            // 6. If EQ > 1 -> examination succeeded, reveal the target clue
+            if (selectedMatch.eq() > 1) {
+                var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+                return new ExaminationClue(
+                        clue,
+                        selectedMatch.matchedIds(),
+                        selectedMatch.matchedTypes()
+                );
+            }
+
+            // 7. If EQ < 2 -> superficial examination, reveals matched IDs/types and unmatched table types
+            return new ExaminationSuperficial(
+                    selectedMatch.matchedIds(),
+                    selectedMatch.matchedTypes(),
+                    selectedMatch.unmatchedTypes()
+            );
+        }
+
+        // 8. If F is empty -> unproductive examination, no connections found
+        return new ExaminationUnproductive();
     }
+
 
     public InspectionResult examine(DetectiveFocus detectiveFocus, Integer d12) {
 
@@ -65,7 +122,7 @@ public class ExaminationManager {
         baseValues.budgetSpend = cost;
         baseValues.currentBudget = state.budget;
 
-        // Perform interrogation
+        // Perform examination
         var result = performExamination(detectiveFocus, d12);
         result.assign(baseValues);
 
@@ -82,16 +139,15 @@ public class ExaminationManager {
             InvestigationUtil.uncoverEntitiesByClue(ecResult.clue, state);
 
             // Detective award
-            var awardedPoints = script.investigation.search.points;
+            var awardedPoints = script.investigation.examination.points;
             awardedPoints = awardedPoints + ecResult.matchedIds.size();
             detective.addPoints(awardedPoints);
             ecResult.awardedPoints = awardedPoints;
-
-            // Shift to next detective
-            state.nextDetective();
         }
+
+        // Shift to next detective
+        state.nextDetective();
 
         return result;
     }
-
 }

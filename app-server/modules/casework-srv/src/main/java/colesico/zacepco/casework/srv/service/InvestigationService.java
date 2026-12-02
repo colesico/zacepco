@@ -139,7 +139,7 @@ public class InvestigationService {
 
         if (result instanceof InterrogationClue
                 || result instanceof InterrogationUnproductive
-                || result instanceof InterrogationRefusal
+                || result instanceof InterrogationSuperficial
                 || result instanceof CluesExhausted) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
         }

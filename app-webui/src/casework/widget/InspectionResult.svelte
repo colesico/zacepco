@@ -52,11 +52,6 @@
     return types.join(' ');
   });
 
-  const unmatchedIdsText = $derived.by(() => {
-    const ids = Array.isArray(result?.unmatchedIds) ? result.unmatchedIds : [];
-    return ids.join(' ');
-  });
-
   const unmatchedTypesText = $derived.by(() => {
     const types = Array.isArray(result?.unmatchedTypes) ? result.unmatchedTypes : [];
     return types.join(' ');
@@ -72,9 +67,18 @@
   function resolveEntityName(id) {
     const crime = context?.script?.crime;
     if (!id || !crime) return id;
-    if (id.startsWith('L')) return crime.scene?.locations?.[id]?.name + ' (' + id + ')';
-    if (id.startsWith('P')) return crime.personages?.[id]?.name + ' (' + id + ')';
-    if (id.startsWith('C')) return crime.clues?.[id]?.name + ' (' + id + ')';
+    if (id.startsWith('L')) {
+      const name = crime.scene?.locations?.[id]?.name;
+      return name ? `${name} (${id})` : id;
+    }
+    if (id.startsWith('P')) {
+      const name = crime.personages?.[id]?.name;
+      return name ? `${name} (${id})` : id;
+    }
+    if (id.startsWith('C')) {
+      const name = crime.clues?.[id]?.name;
+      return name ? `${name} (${id})` : id;
+    }
     return id;
   }
 
@@ -251,10 +255,10 @@
             Этот источник улик исчерпан
           </p>
         {:else if code === 'INTERROGATION_UNPRODUCTIVE'}
-          <p class="mb-2 alert alert-warning">
-            Персонаж заявил что у него нет нужной информации
+          <p class="mb-0 alert alert-warning">
+            Персонаж заявил, что у него нет нужной информации{#if detectiveFocusText} о <strong>{detectiveFocusText}</strong>{/if}.
           </p>
-        {:else if code === 'INTERROGATION_REFUSAL'}
+        {:else if code === 'INTERROGATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">
             Персонаж сообщил только общую информацию
           </p>
@@ -264,12 +268,35 @@
               <i class="fa-solid fa-check text-success mt-1"></i>
               <span>
                 Персонаж знает о:
-                <strong class="text-success">{matchedTypesText} <span class="text-secondary">{unmatchedTypesText}</span></strong>
+                {#if matchedTypesText}<strong class="text-success">{matchedTypesText}</strong>{/if}
+                {#if unmatchedTypesText}<span class="text-secondary">{unmatchedTypesText}</span>{/if}
               </span>
             </div>
           {/if}
+        {:else if code === 'EXAMINATION_UNPRODUCTIVE'}
+          <p class="mb-0 alert alert-warning">
+            Экспертиза не выявила связи
+          </p>
+        {:else if code === 'EXAMINATION_SUPERFICIAL'}
+          <p class="mb-2 alert alert-warning">
+            Экспертиза выполнена поверхностно и позволила определить только общие связи
+          </p>
 
-        {:else if code === 'SEARCH_ACCIDENTAL_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE'}
+          {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
+            <div class="mb-2 d-flex align-items-start gap-2">
+              <i class="fa-solid fa-link text-info mt-1"></i>
+              <span>
+                Выявлена связь:
+                {#if matchedIdsText || matchedTypesText}
+                  <strong class="text-success">{[matchedIdsText, matchedTypesText].filter(Boolean).join(' ')}</strong>
+                {/if}
+                {#if unmatchedTypesText}
+                  <span class="text-secondary">{unmatchedTypesText}</span>
+                {/if}
+              </span>
+            </div>
+          {/if}
+        {:else if code === 'SEARCH_ACCIDENTAL_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE' || code === 'EXAMINATION_CLUE'}
           <p class="mb-2 alert alert-success">
             {#if code === 'SEARCH_ACCIDENTAL_CLUE'}
               Случайно обнаружена подозрительная улика
@@ -277,6 +304,8 @@
               При обыске целенаправленно обнаружена улика
             {:else if code === 'INTERROGATION_CLUE'}
               При допросе выявлена улика
+            {:else if code === 'EXAMINATION_CLUE'}
+              При экспертизе выявлена улика
             {/if}
           </p>
 
@@ -311,7 +340,7 @@
               <div class="mt-3 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-link text-info"></i>
                 <span>
-                  Определяется связь с: <strong class="text-success">{matchedIdsText} {matchedTypesText} </strong>
+                  Определяется связь с: <strong class="text-success">{[matchedIdsText, matchedTypesText].filter(Boolean).join(' ')}</strong>
                 </span>
               </div>
             {/if}
@@ -376,7 +405,7 @@
                         </div>
 
                         <div class="min-w-0">
-                          <div class="text-break">{item.fromName}  <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i></div>
+                          <div class="text-break">{item.fromName} <i class="fa-solid fa-arrows-left-right mx-1 text-danger"></i></div>
                           <div class="text-break">{item.toName}</div>
                           {#if item.description}
                             <div class="small text-muted text-break">{item.description}</div>

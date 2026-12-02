@@ -69,7 +69,7 @@ public class InterrogationManager {
             }
 
             // 7. If EQ == 0 -> personage refuses to share details (reports matched types and unmatched table types)
-            return new InterrogationRefusal(
+            return new InterrogationSuperficial(
                     selectedMatch.matchedTypes(),
                     selectedMatch.unmatchedTypes()
             );
