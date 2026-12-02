@@ -38,50 +38,47 @@ public class InterrogationManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
 
-        // 4. Build subset F where EQ > 0 or EQT > 0
-        List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> mc.eq() > 0 || mc.eqt() > 0)
-                .collect(java.util.stream.Collectors.toList());
-
-        // 5. If F is empty -> personage knows nothing about the detective's focus (IDs and types)
-        if (focusedSet.isEmpty()) {
-            return new InterrogationUnproductive();
-        }
-
-        // 6. If F is not empty -> order F: EQ desc, EQT desc, NE asc, threshold desc.
-        // Script order is preserved automatically because List.sort() is stable.
-        focusedSet.sort(
-                Comparator.comparingLong(FocusedClueMatch::eq).reversed()
-                        .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
-                        .thenComparingLong(FocusedClueMatch::ne)
-                        .thenComparing(Comparator.comparingDouble(
-                                (FocusedClueMatch m) -> m.focusedClue().importance).reversed())
-        );
-
         double rf = state.randFactor;
 
-        // Select first row with D12 >= threshold, otherwise fallback to the last row in F
-        FocusedClueMatch selectedMatch = focusedSet.stream()
-                .filter(mc -> d12 >= mc.focusedClue().importance * rf)
-                .findFirst()
-                .orElseGet(focusedSet::getLast);
+        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= importance)
+        List<FocusedClueMatch> focusedSet = allMatches.stream()
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().importance * rf))
+                .collect(java.util.stream.Collectors.toList());
 
-        // 7.  If selected row has EQ > 0 -> interrogation succeeded, reveal the target clue
-        if (selectedMatch.eq() > 0) {
-            var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
-            return new InterrogationClue(
-                    clue,
-                    selectedMatch.matchedIds(),
+        // 5-7. If F is not empty -> order F and evaluate the first row
+        if (!focusedSet.isEmpty()) {
+            // 5. Order: EQ desc, EQT desc, NE asc, importance asc.
+            // Script order is preserved automatically because List.sort() is stable.
+            focusedSet.sort(
+                    Comparator.comparingLong(FocusedClueMatch::eq).reversed()
+                            .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
+                            .thenComparingLong(FocusedClueMatch::ne)
+                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().importance)
+            );
+
+            var selectedMatch = focusedSet.getFirst();
+
+            // 6. If EQ > 0 -> interrogation succeeded, reveal the target clue
+            if (selectedMatch.eq() > 0) {
+                var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+                return new InterrogationClue(
+                        clue,
+                        selectedMatch.matchedIds(),
+                        selectedMatch.matchedTypes()
+                );
+            }
+
+            // 7. If EQ == 0 -> personage refuses to share details (reports matched types and unmatched table types)
+            return new InterrogationRefusal(
                     selectedMatch.matchedTypes(),
                     selectedMatch.unmatchedTypes()
             );
         }
 
-        // 8.If selected row has EQ == 0 -> personage refuses to share details (reports matched types only)
-        return new InterrogationRefusal();
+        // 8. If F is empty -> unproductive interrogation, personage say nothing about the focus
+        return new InterrogationUnproductive();
 
     }
-
 
     public InspectionResult interrogate(PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
         PersonageState personage = state.personages.get(personageId);

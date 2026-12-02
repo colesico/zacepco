@@ -11,17 +11,17 @@ import java.util.Set;
 public class InterrogationRefusal extends InspectionResult {
 
     /**
-     * Entities matched between the detective and inspection table focus.
-     */
-    public final Set<TId> matchedIds;
-
-    /**
      * DETECTIVE focus entity types NOT matched with detective focus
      */
     public final Set<TId.Type> matchedTypes;
 
-    public InterrogationRefusal(Set<TId> matchedIds, Set<TId.Type> matchedTypes) {
-        this.matchedIds = matchedIds;
+    /**
+     * TABLE focus entity types NOT matched with detective focus
+     */
+    public final Set<TId.Type> unmatchedTypes;
+
+    public InterrogationRefusal(Set<TId.Type> matchedTypes, Set<TId.Type> unmatchedTypes) {
         this.matchedTypes = matchedTypes;
+        this.unmatchedTypes = unmatchedTypes;
     }
 }

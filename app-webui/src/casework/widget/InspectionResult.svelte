@@ -235,7 +235,7 @@
         {:else if code === 'FOCUS_IDS_REQUIRED'}
           <p class="mb-0 alert alert-danger">
             Требуется указать минимум
-            <strong>{result?.minItems}</strong>
+            <strong>{result.minItems}</strong>
             ID в фокусе детектива.
           </p>
         {:else if code === 'UNDISCOVERED_FOCUS'}
@@ -252,37 +252,26 @@
           </p>
         {:else if code === 'INTERROGATION_UNPRODUCTIVE'}
           <p class="mb-2 alert alert-warning">
-            Новая улика не выявлена. У персонажа нет нужной информации.
+            Персонаж заявил что у него нет нужной информации
           </p>
-
-          {#if unmatchedIdsText}
-            <div class="mb-2 d-flex align-items-start gap-2">
-              <i class="fa-solid fa-xmark text-danger mt-1"></i>
-              <span>
-                Персонаж не знает о: <strong class="text-danger">{unmatchedIdsText} {matchedTypesText}</strong>
-              </span>
-            </div>
-          {/if}
-
-  
         {:else if code === 'INTERROGATION_REFUSAL'}
           <p class="mb-2 alert alert-warning">
-            Новая улика не выявлена. Персонаж отказался делиться подробностями.
+            Персонаж сообщил только общую информацию
           </p>
 
-          {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
+          {#if matchedTypesText || unmatchedTypesText}
             <div class="mb-2 d-flex align-items-start gap-2">
               <i class="fa-solid fa-check text-success mt-1"></i>
               <span>
                 Персонаж знает о:
-                <strong class="text-success">{matchedIdsText} {matchedTypesText} <span class="text-secondary">{unmatchedTypesText}</span></strong>
+                <strong class="text-success">{matchedTypesText} <span class="text-secondary">{unmatchedTypesText}</span></strong>
               </span>
             </div>
           {/if}
 
-        {:else if code === 'SEARCH_ACCIDENTIAL_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE'}
+        {:else if code === 'SEARCH_ACCIDENTAL_CLUE' || code === 'SEARCH_FOCUSED_CLUE' || code === 'INTERROGATION_CLUE'}
           <p class="mb-2 alert alert-success">
-            {#if code === 'SEARCH_ACCIDENTIAL_CLUE'}
+            {#if code === 'SEARCH_ACCIDENTAL_CLUE'}
               Случайно обнаружена подозрительная улика
             {:else if code === 'SEARCH_FOCUSED_CLUE'}
               Целенаправленно обнаружена улика
@@ -318,12 +307,11 @@
               </div>
             </div>
 
-            {#if matchedIdsText || matchedTypesText || unmatchedTypesText}
+            {#if matchedIdsText || matchedTypesText}
               <div class="mt-3 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-link text-info"></i>
                 <span>
-                  Определяется связь с: <strong class="text-success">{matchedIdsText} {matchedTypesText} 
-				  <span class="text-secondary">{unmatchedTypesText}</span></strong>
+                  Определяется связь с: <strong class="text-success">{matchedIdsText} {matchedTypesText} </strong>
                 </span>
               </div>
             {/if}

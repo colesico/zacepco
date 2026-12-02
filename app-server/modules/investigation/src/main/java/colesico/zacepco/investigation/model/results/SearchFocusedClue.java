@@ -17,19 +17,13 @@ public final class SearchFocusedClue extends ClueResult {
      */
     public final Set<TId.Type> matchedTypes;
 
-    /**
-     * Inspection TABLE entity types NOT matched with detective focus
-     */
-    public final Set<TId.Type> unmatchedTypes;
-
-    private SearchFocusedClue(ClueSpec clue, Set<TId> matchedIds, Set<TId.Type> matchedTypes, Set<TId.Type> unmatchedTypes) {
+    private SearchFocusedClue(ClueSpec clue, Set<TId> matchedIds, Set<TId.Type> matchedTypes) {
         super(clue);
         this.matchedIds = matchedIds;
         this.matchedTypes = matchedTypes;
-        this.unmatchedTypes = unmatchedTypes;
     }
 
-    public static SearchFocusedClue of(ClueSpec clue, Set<TId> matchedIds, Set<TId.Type> matchedTypes, Set<TId.Type> unmatchedTypes) {
-        return new SearchFocusedClue(clue, matchedIds, matchedTypes, unmatchedTypes);
+    public static SearchFocusedClue of(ClueSpec clue, Set<TId> matchedIds, Set<TId.Type> matchedTypes) {
+        return new SearchFocusedClue(clue, matchedIds, matchedTypes);
     }
 }

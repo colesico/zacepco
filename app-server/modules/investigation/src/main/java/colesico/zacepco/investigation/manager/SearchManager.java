@@ -35,45 +35,35 @@ public class SearchManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
 
-        // 4. Build set F where EQ > 0 or EQT > 0
+        double rf = state.randFactor;
+
+        // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= importance)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> mc.eq() > 0 || mc.eqt() > 0)
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().importance * rf))
                 .collect(java.util.stream.Collectors.toList());
 
-        // 5-7. If F is not empty -> order F and try to find the first row with D12 >= importance
+        // 5-6. If F is not empty -> order F and select the first row (successful focused search)
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, importance desc.
+            // 5. Order: EQ desc, EQT desc, NE asc, importance asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparing(Comparator.comparingDouble(
-                                    (FocusedClueMatch fw) -> fw.focusedClue().importance).reversed())
+                            .thenComparingDouble((FocusedClueMatch fw) -> fw.focusedClue().importance)
             );
 
-            double rf = state.randFactor;
-
-            // 6. Select the first row where D12 >= importance
-            Optional<FocusedClueMatch> selectedMatchOpt = focusedSet.stream()
-                    .filter(mc -> d12 >= mc.focusedClue().importance * rf)
-                    .findFirst();
-
-            // 7. If such a row is found -> successful focused search
-            if (selectedMatchOpt.isPresent()) {
-                var selectedMatch = selectedMatchOpt.get();
-                var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
-                return SearchFocusedClue.of(
-                        clue,
-                        selectedMatch.matchedIds(),
-                        selectedMatch.matchedTypes(),
-                        selectedMatch.unmatchedTypes()
-                );
-            }
+            // 6. Select the first row
+            var selectedMatch = focusedSet.getFirst();
+            var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
+            return SearchFocusedClue.of(
+                    clue,
+                    selectedMatch.matchedIds(),
+                    selectedMatch.matchedTypes()
+            );
         }
 
-        // 8. Otherwise (F is empty or no row passed D12 check) -> Accidental discovery
-        // Open the clue with the lowest importance among all undiscovered clues
+        // 7. If F is empty -> Accidental discovery (lowest importance among all undiscovered clues)
         var accidentalMatch = allMatches.stream()
                 .min(Comparator.comparingDouble(fw -> fw.focusedClue().importance))
                 .orElseThrow();
