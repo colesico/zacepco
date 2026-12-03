@@ -85,6 +85,11 @@
     Math.floor((CLUES_AVAILABLE_HEIGHT - CLUE_PILL_H) / CLUE_STEP_Y) + 1
   );
 
+  // ——— hidden card icon (Font Awesome fa-circle-question) ———
+  const CIRCLE_QUESTION_SIZE = 0.36;
+  const CIRCLE_QUESTION_PATH =
+    'M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3l58.3 0c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24l0-13.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1l-58.3 0c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z';
+
   // ——— availability icons (magnifying glass & speech bubble) ———
   const BADGE_SIZE = 0.088;
   const BADGE_PAD = 0.014;
@@ -94,11 +99,6 @@
     'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z';
   const SPEECH_BUBBLE_PATH =
     'M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z';
-
-  // ——— lock icon (Font Awesome fa-lock, viewBox 0 0 448 512) ———
-  const LOCK_ICON_SIZE = 0.34;
-  const LOCK_PATH =
-    'M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z';
 
   // ——— точный расчёт ширины текста через Canvas ———
   let _measureCtx = null;
@@ -270,13 +270,14 @@
         {@const r = Math.floor(idx / cols)}
         {@const c = idx % cols}
         {#if personage.hidden}
-          {@const lockScale = LOCK_ICON_SIZE / 512}
-          {@const lockW = 448 * lockScale}
-          {@const lockH = 512 * lockScale}
-          {@const lockX = c + 0.5 - lockW / 2}
-          {@const lockY = r + 0.5 - lockH / 2}
-          <g transform={`translate(${lockX} ${lockY}) scale(${lockScale})`} pointer-events="none">
-            <path d={LOCK_PATH} fill={HIDDEN_ICON_COLOR} />
+          {@const iconScale = CIRCLE_QUESTION_SIZE / 512}
+          {@const iconX = c + (1 - CIRCLE_QUESTION_SIZE) / 2}
+          {@const iconY = r + (1 - CIRCLE_QUESTION_SIZE) / 2}
+          <g
+            transform={`translate(${iconX} ${iconY}) scale(${iconScale})`}
+            pointer-events="none"
+          >
+            <path d={CIRCLE_QUESTION_PATH} fill={HIDDEN_ICON_COLOR} />
           </g>
         {:else}
           <image
@@ -353,7 +354,7 @@
         {@const idW = labelWidth(personage.id)}
         {@const idX = c + 1 - LABEL_OFFSET - idW}
 
-        <!-- ID персонажа (правый верхний угол, в т.ч. для скрытых) -->
+        <!-- ID персонажа (правый верхний угол) -->
         <g pointer-events="none">
           <rect
             x={idX}

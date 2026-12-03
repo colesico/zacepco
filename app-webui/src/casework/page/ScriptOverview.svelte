@@ -143,7 +143,7 @@
             <!-- Скрытый персонаж: серая клетка с замком по центру -->
             <div class="card h-100 border-0 bg-light text-center shadow-sm">
               <div class="ratio ratio-1x1 card-img-top overflow-hidden rounded-top">
-                <div class="hidden-cell"><i class="fas fa-lock"></i></div>
+                <div class="hidden-cell"><i class="fa-solid fa-circle-question"></i></div>
               </div>
               <!-- Пустой card-body, чтобы высота карточки совпадала с открытыми -->
               <div class="card-body p-2 d-flex align-items-center justify-content-center">
@@ -187,7 +187,7 @@
             {#if location}
               {#if location.hidden}
                 <!-- Скрытая локация: серая клетка с замком -->
-                <div class="hidden-cell"><i class="fas fa-lock"></i></div>
+                <div class="hidden-cell"><i class="fa-solid fa-circle-question"></i></div>
               {:else}
                 <img
                   src="/casework/script/images/thumb/{id}/{location.id}"
