@@ -43,7 +43,7 @@ public class ExaminationManager {
 
         // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= importance)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().importance * rf))
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
                 .collect(Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
@@ -54,7 +54,7 @@ public class ExaminationManager {
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().importance)
+                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().rate)
             );
 
             var selectedMatch = focusedSet.getFirst();

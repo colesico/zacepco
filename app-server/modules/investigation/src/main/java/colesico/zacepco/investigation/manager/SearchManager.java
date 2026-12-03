@@ -39,7 +39,7 @@ public class SearchManager {
 
         // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= importance)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().importance * rf))
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-6. If F is not empty -> order F and select the first row (successful focused search)
@@ -50,7 +50,7 @@ public class SearchManager {
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparingDouble((FocusedClueMatch fw) -> fw.focusedClue().importance)
+                            .thenComparingDouble((FocusedClueMatch fw) -> fw.focusedClue().rate)
             );
 
             // 6. Select the first row
@@ -65,7 +65,7 @@ public class SearchManager {
 
         // 7. If F is empty -> Accidental discovery (lowest importance among all undiscovered clues)
         var accidentalMatch = allMatches.stream()
-                .min(Comparator.comparingDouble(fw -> fw.focusedClue().importance))
+                .min(Comparator.comparingDouble(fw -> fw.focusedClue().rate))
                 .orElseThrow();
 
         var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);

@@ -511,21 +511,23 @@ investigation:
         # Entities on which investigation action is focused
         focus: [T4, PSLD, PTRN]
         
-        # Clue importance
+        # Clue rate (real number from 0.0 to 12.0) compared against the D12 dice roll to model discovery probability.
+        # Higher values mean the clue is harder to discover; values below 1.0 eliminate randomness.
+        # 
         # Default: 0.0
-        importance: 6.5
+        rate: 6.5
       CGLS:
         focus: [T4, PTRN]
-        importance: 3.5
+        rate: 3.5
       CCLK:
         focus: [T1, LHSE]
-        importance: 4.0
+        rate: 4.0
       CBRY:
         focus: [T6, PSLD, PTRN]
-        importance: 7.0
+        rate: 7.0
       CGUN:
         focus: [T1, LCMP, PTRN]
-        importance: 2.0
+        rate: 2.0
   
   # 
   # Personage interrogation specification
@@ -540,10 +542,10 @@ investigation:
     clues:
       CPEN:
         focus: [T2, LCST]
-        importance: 4.5
+        rate: 4.5
       CKEY:
         focus: [T5, PJOY, LHSE]
-        importance: 3.5
+        rate: 3.5
   
   # 
   # Criminal examination specification
@@ -558,10 +560,10 @@ investigation:
     clues:
       CEXP:
         focus: [CFPR, CGLS]
-        importance: 4.0
+        rate: 4.0
       CEXN:
         focus: [CGUN, CKEY]
-        importance: 5.0
+        rate: 5.0
   
   # 
   # Detectives dictionary

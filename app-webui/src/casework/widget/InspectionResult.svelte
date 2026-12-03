@@ -259,7 +259,7 @@
             Допрос не продуктивен 
           </p>
 		  <p>
-			Персонаж заявил, что у него нет нужной информации о <strong>{detectiveFocusText}</strong>.
+			Персонаж не выдал сведений о <strong>{detectiveFocusText}</strong>.
 		  </p>
         {:else if code === 'INTERROGATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">
@@ -281,11 +281,11 @@
             Экспертиза не продуктивна
           </p>
 		  <p>
-		    Персонаж заявил, что у него нет нужной информации{#if detectiveFocusText} о <strong>{detectiveFocusText}</strong>{/if}.
+		    Не выявлено сведений о <strong>{detectiveFocusText}</strong>{/if}.
 		  </p>
         {:else if code === 'EXAMINATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">
-            Экспертиза позволила определить только общие связи
+            Экспертиза определила только общие связи
           </p>
 
           {#if matchedIdsText || matchedTypesText || unmatchedTypesText}

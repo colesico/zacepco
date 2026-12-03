@@ -146,4 +146,16 @@ public class InvestigationService {
 
         return result;
     }
+
+    @RequireIdentity
+    public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer d12){
+        var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
+
+        var invManager = new InvestigationManager(script, investigation.state);
+
+        var result = invManager.examinationManager().examine(detectiveFocus, d12);
+
+        return null;
+    }
 }
