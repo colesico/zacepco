@@ -37,14 +37,14 @@ public class SearchManager {
 
         double rf = state.randFactor;
 
-        // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= importance)
+        // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-6. If F is not empty -> order F and select the first row (successful focused search)
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, importance asc.
+            // 5. Order: EQ desc, EQT desc, NE asc, rate asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
@@ -63,7 +63,7 @@ public class SearchManager {
             );
         }
 
-        // 7. If F is empty -> Accidental discovery (lowest importance among all undiscovered clues)
+        // 7. If F is empty -> Accidental discovery (lowest rate among all undiscovered clues)
         var accidentalMatch = allMatches.stream()
                 .min(Comparator.comparingDouble(fw -> fw.focusedClue().rate))
                 .orElseThrow();

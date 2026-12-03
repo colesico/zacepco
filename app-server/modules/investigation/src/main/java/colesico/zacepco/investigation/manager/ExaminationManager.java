@@ -41,14 +41,14 @@ public class ExaminationManager {
 
         double rf = state.randFactor;
 
-        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= importance)
+        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
                 .collect(Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, importance asc.
+            // 5. Order: EQ desc, EQT desc, NE asc, rate asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
@@ -59,8 +59,9 @@ public class ExaminationManager {
 
             var selectedMatch = focusedSet.getFirst();
 
-            // 6. If EQ > 1 -> examination succeeded, reveal the target clue
-            if (selectedMatch.eq() > 1) {
+            // 6. If EQ == count of IDs in table focus -> examination succeeded, reveal the target clue
+            int tableFocusIdsCount = selectedMatch.focusedClue().focus.size();
+            if (selectedMatch.eq() == tableFocusIdsCount) {
                 var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
                 return new ExaminationClue(
                         clue,
@@ -69,7 +70,7 @@ public class ExaminationManager {
                 );
             }
 
-            // 7. If EQ <= 1 -> superficial examination
+            // 7. If EQ < count of IDs in table focus -> superficial examination
             return new ExaminationSuperficial(
                     selectedMatch.matchedIds(),
                     selectedMatch.matchedTypes(),
