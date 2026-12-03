@@ -59,9 +59,8 @@ public class ExaminationManager {
 
             var selectedMatch = focusedSet.getFirst();
 
-            // 6. If EQ >= count of IDs in detective focus -> examination succeeded, reveal the target clue
-            long focusIdsCount = detectiveFocus.ids().size();
-            if (selectedMatch.eq() >= focusIdsCount) {
+            // 6. If EQ > 1 -> examination succeeded, reveal the target clue
+            if (selectedMatch.eq() > 1) {
                 var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
                 return new ExaminationClue(
                         clue,
@@ -70,7 +69,7 @@ public class ExaminationManager {
                 );
             }
 
-            // 7. If EQ < count of IDs in detective focus -> superficial examination
+            // 7. If EQ <= 1 -> superficial examination
             return new ExaminationSuperficial(
                     selectedMatch.matchedIds(),
                     selectedMatch.matchedTypes(),

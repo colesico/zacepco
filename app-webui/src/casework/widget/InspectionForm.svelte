@@ -21,7 +21,7 @@
       buttonLabel: 'Провести экспертизу',
       icon: 'fa-microscope',
       config: context.script.investigation.examination,
-      focusMin: 1
+      focusMin: 2
     }
   };
 
