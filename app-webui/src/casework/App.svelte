@@ -6,6 +6,7 @@
   import InvestigationStart from './page/InvestigationStart';
   import Investigation from './page/Investigation';
   import EntityInspection from './page/EntityInspection';
+  import Examination from './page/Examination';
 
   
   const routes = {
@@ -15,6 +16,7 @@
 	'/investigation/start/:id': InvestigationStart,
 	'/investigation/:id': Investigation,
 	'/investigation/:investigationId/inspection/:entityId': EntityInspection,
+	'/investigation/:investigationId/examination': Examination,
 	'/': ScriptList
   };
   
