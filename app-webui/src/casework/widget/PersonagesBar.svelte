@@ -1,11 +1,16 @@
 <script>
   let {
     context,
-    cols = 4,
-    rows = 1,
+    cols = null,
+    rows = null,
     onPersonageClick,
     selectedId = null
   } = $props();
+
+  const MIN_CELL_PX = 130;
+  const MAX_CELL_PX = 240;
+
+  let containerWidth = $state(0);
 
   const personagesMap = $derived(context.script?.crime?.personages ?? {});
   const investigationPersonages = $derived(
@@ -36,13 +41,26 @@
     })
   );
 
-  const totalSlots = $derived(Math.max(0, rows * cols));
+  const effectiveCols = $derived.by(() => {
+    if (cols != null) return cols;
+    const count = Math.max(1, personagesList.length);
+    if (!containerWidth) return 1;
+    const maxFit = Math.max(1, Math.floor(containerWidth / MIN_CELL_PX));
+    return Math.min(count, maxFit);
+  });
+
+  const effectiveRows = $derived.by(() => {
+    if (rows != null) return rows;
+    return Math.max(1, Math.ceil(personagesList.length / effectiveCols));
+  });
+
+  const totalSlots = $derived(Math.max(0, effectiveRows * effectiveCols));
   const visiblePersonages = $derived(personagesList.slice(0, totalSlots));
 
   const gridPath = $derived.by(() => {
     const parts = [];
-    for (let r = 0; r <= rows; r++) parts.push(`M0 ${r}H${cols}`);
-    for (let c = 0; c <= cols; c++) parts.push(`M${c} 0V${rows}`);
+    for (let r = 0; r <= effectiveRows; r++) parts.push(`M0 ${r}H${effectiveCols}`);
+    for (let c = 0; c <= effectiveCols; c++) parts.push(`M${c} 0V${effectiveRows}`);
     return parts.join('');
   });
 
@@ -222,328 +240,332 @@
   const HIDDEN_ICON_COLOR = '#7a7a7a';
   const ACTION_AVAILABLE_COLOR = '#28a745';
   const ACTION_UNAVAILABLE_COLOR = '#dc3545';
-
-  const MAX_CELL_PX = 240;
 </script>
 
-{#if rows > 0 && cols > 0}
-  <div
-    class="personages-wrap"
-    style={`--cols: ${cols}; --rows: ${rows}; --max-cell: ${MAX_CELL_PX}px;`}
-  >
-    <svg
-      viewBox="0 0 {cols} {rows}"
-      preserveAspectRatio="xMidYMid meet"
-      xmlns="http://www.w3.org/2000/svg"
+<div class="personages-outer" bind:clientWidth={containerWidth}>
+  {#if effectiveRows > 0 && effectiveCols > 0 && containerWidth > 0}
+    <div
+      class="personages-wrap"
+      style={`--cols: ${effectiveCols}; --rows: ${effectiveRows}; --max-cell: ${MAX_CELL_PX}px;`}
     >
-      <defs>
-        <filter
-          id="personage-clue-pill-shadow"
-          x="-30%"
-          y="-30%"
-          width="160%"
-          height="160%"
-        >
-          <feDropShadow
-            dx="0"
-            dy="0.008"
-            stdDeviation="0.008"
-            flood-color="#000000"
-            flood-opacity="0.35"
-          />
-        </filter>
-      </defs>
-
-      <!-- Фон сетки -->
-      <rect
-        x="0"
-        y="0"
-        width={cols}
-        height={rows}
-        fill={BAR_BG}
-        style="cursor: default;"
-        onclick={handleBackgroundClick}
-      />
-
-      <!-- Слой портретов и скрытых карточек -->
-      {#each visiblePersonages as personage, idx (personage.id)}
-        {@const r = Math.floor(idx / cols)}
-        {@const c = idx % cols}
-        {#if personage.hidden}
-          {@const iconScale = CIRCLE_QUESTION_SIZE / 512}
-          {@const iconX = c + (1 - CIRCLE_QUESTION_SIZE) / 2}
-          {@const iconY = r + (1 - CIRCLE_QUESTION_SIZE) / 2}
-          <g
-            transform={`translate(${iconX} ${iconY}) scale(${iconScale})`}
-            pointer-events="none"
+      <svg
+        viewBox="0 0 {effectiveCols} {effectiveRows}"
+        preserveAspectRatio="xMidYMid meet"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <filter
+            id="personage-clue-pill-shadow"
+            x="-30%"
+            y="-30%"
+            width="160%"
+            height="160%"
           >
-            <path d={CIRCLE_QUESTION_PATH} fill={HIDDEN_ICON_COLOR} />
+            <feDropShadow
+              dx="0"
+              dy="0.008"
+              stdDeviation="0.008"
+              flood-color="#000000"
+              flood-opacity="0.35"
+            />
+          </filter>
+        </defs>
+
+        <!-- Фон сетки -->
+        <rect
+          x="0"
+          y="0"
+          width={effectiveCols}
+          height={effectiveRows}
+          fill={BAR_BG}
+          style="cursor: default;"
+          onclick={handleBackgroundClick}
+        />
+
+        <!-- Слой портретов и скрытых карточек -->
+        {#each visiblePersonages as personage, idx (personage.id)}
+          {@const r = Math.floor(idx / effectiveCols)}
+          {@const c = idx % effectiveCols}
+          {#if personage.hidden}
+            {@const iconScale = CIRCLE_QUESTION_SIZE / 512}
+            {@const iconX = c + (1 - CIRCLE_QUESTION_SIZE) / 2}
+            {@const iconY = r + (1 - CIRCLE_QUESTION_SIZE) / 2}
+            <g
+              transform={`translate(${iconX} ${iconY}) scale(${iconScale})`}
+              pointer-events="none"
+            >
+              <path d={CIRCLE_QUESTION_PATH} fill={HIDDEN_ICON_COLOR} />
+            </g>
+          {:else}
+            <image
+              href="/casework/script/images/thumb/{context.investigation.scriptId}/{personage.id}"
+              x={c + CARD_INSET}
+              y={r + CARD_INSET}
+              width={1 - CARD_INSET * 2}
+              height={1 - CARD_INSET * 2}
+              preserveAspectRatio="xMidYMid slice"
+              class="personage-image"
+              role="button"
+              tabindex="0"
+              onclick={() => handlePersonageClick(personage.id)}
+              onkeydown={(e) => handlePersonageKeydown(e, personage.id)}
+            >
+              <title>{personage.name || 'Персонаж'}</title>
+            </image>
+          {/if}
+        {/each}
+
+        <!-- Пунктирная сетка -->
+        <path
+          d={gridPath}
+          fill="none"
+          stroke="#8c8c8c"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+          vector-effect="non-scaling-stroke"
+          pointer-events="none"
+        />
+
+        <!-- Рамки занятых ячеек -->
+        {#each visiblePersonages as personage, idx (personage.id)}
+          {@const r = Math.floor(idx / effectiveCols)}
+          {@const c = idx % effectiveCols}
+          {#if !personage.hidden}
+            <rect
+              x={c + CARD_INSET}
+              y={r + CARD_INSET}
+              width={1 - CARD_INSET * 2}
+              height={1 - CARD_INSET * 2}
+              fill="none"
+              stroke={FRAME_COLOR}
+              stroke-width="1"
+              vector-effect="non-scaling-stroke"
+              pointer-events="none"
+            />
+          {/if}
+        {/each}
+
+        <!-- Рамка выделенного персонажа -->
+        {#each visiblePersonages as personage, idx (personage.id)}
+          {@const r = Math.floor(idx / effectiveCols)}
+          {@const c = idx % effectiveCols}
+          {#if !personage.hidden && activeSelectedId === personage.id}
+            <rect
+              x={c + CARD_INSET}
+              y={r + CARD_INSET}
+              width={1 - CARD_INSET * 2}
+              height={1 - CARD_INSET * 2}
+              fill="none"
+              stroke={SELECTED_COLOR}
+              stroke-width="3"
+              vector-effect="non-scaling-stroke"
+              pointer-events="none"
+            />
+          {/if}
+        {/each}
+
+        <!-- Плашки ID, индикаторы обыска/допроса, открытые улики и имена -->
+        {#each visiblePersonages as personage, idx (personage.id)}
+          {@const r = Math.floor(idx / effectiveCols)}
+          {@const c = idx % effectiveCols}
+          {@const idW = labelWidth(personage.id)}
+          {@const idX = c + 1 - LABEL_OFFSET - idW}
+
+          <!-- ID персонажа (правый верхний угол) -->
+          <g pointer-events="none">
+            <rect
+              x={idX}
+              y={r + LABEL_OFFSET}
+              width={idW}
+              height={PILL_H}
+              rx="0.015"
+              fill="#1a1a1a"
+              fill-opacity="0.7"
+            />
+            <text
+              x={idX + idW / 2}
+              y={r + LABEL_OFFSET + PAD_Y}
+              text-anchor="middle"
+              dominant-baseline="hanging"
+              font-family={FONT_FAMILY}
+              font-weight={FONT_WEIGHT_NAME}
+              font-size={FONT_SIZE}
+              fill="#ffffff"
+            >{personage.id}</text>
           </g>
-        {:else}
-          <image
-            href="/casework/script/images/thumb/{context.investigation.scriptId}/{personage.id}"
-            x={c + CARD_INSET}
-            y={r + CARD_INSET}
-            width={1 - CARD_INSET * 2}
-            height={1 - CARD_INSET * 2}
-            preserveAspectRatio="xMidYMid slice"
-            class="personage-image"
-            role="button"
-            tabindex="0"
-            onclick={() => handlePersonageClick(personage.id)}
-            onkeydown={(e) => handlePersonageKeydown(e, personage.id)}
-          >
-            <title>{personage.name || 'Персонаж'}</title>
-          </image>
-        {/if}
-      {/each}
 
-      <!-- Пунктирная сетка -->
-      <path
-        d={gridPath}
-        fill="none"
-        stroke="#8c8c8c"
-        stroke-width="1"
-        stroke-dasharray="4 4"
-        vector-effect="non-scaling-stroke"
-        pointer-events="none"
-      />
+          {#if !personage.hidden}
+            {@const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2}
+            {@const { shown: shownClues, more: hasMoreClues } = visibleClues(personage.exposedClues)}
+            {@const badgeScale = BADGE_SIZE / 512}
+            {@const badgeBoxSize = BADGE_SIZE + BADGE_PAD * 2}
+            {@const badgeBoxX = idX + (idW - badgeBoxSize) / 2}
+            {@const badgesBaseY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
+            {@const hasSearch = personage.searchAvailable !== undefined}
+            {@const hasInterrogation = personage.interrogationAvailable !== undefined}
 
-      <!-- Рамки занятых ячеек -->
-      {#each visiblePersonages as personage, idx (personage.id)}
-        {@const r = Math.floor(idx / cols)}
-        {@const c = idx % cols}
-        {#if !personage.hidden}
-          <rect
-            x={c + CARD_INSET}
-            y={r + CARD_INSET}
-            width={1 - CARD_INSET * 2}
-            height={1 - CARD_INSET * 2}
-            fill="none"
-            stroke={FRAME_COLOR}
-            stroke-width="1"
-            vector-effect="non-scaling-stroke"
-            pointer-events="none"
-          />
-        {/if}
-      {/each}
-
-      <!-- Рамка выделенного персонажа -->
-      {#each visiblePersonages as personage, idx (personage.id)}
-        {@const r = Math.floor(idx / cols)}
-        {@const c = idx % cols}
-        {#if !personage.hidden && activeSelectedId === personage.id}
-          <rect
-            x={c + CARD_INSET}
-            y={r + CARD_INSET}
-            width={1 - CARD_INSET * 2}
-            height={1 - CARD_INSET * 2}
-            fill="none"
-            stroke={SELECTED_COLOR}
-            stroke-width="3"
-            vector-effect="non-scaling-stroke"
-            pointer-events="none"
-          />
-        {/if}
-      {/each}
-
-      <!-- Плашки ID, индикаторы обыска/допроса, открытые улики и имена -->
-      {#each visiblePersonages as personage, idx (personage.id)}
-        {@const r = Math.floor(idx / cols)}
-        {@const c = idx % cols}
-        {@const idW = labelWidth(personage.id)}
-        {@const idX = c + 1 - LABEL_OFFSET - idW}
-
-        <!-- ID персонажа (правый верхний угол) -->
-        <g pointer-events="none">
-          <rect
-            x={idX}
-            y={r + LABEL_OFFSET}
-            width={idW}
-            height={PILL_H}
-            rx="0.015"
-            fill="#1a1a1a"
-            fill-opacity="0.7"
-          />
-          <text
-            x={idX + idW / 2}
-            y={r + LABEL_OFFSET + PAD_Y}
-            text-anchor="middle"
-            dominant-baseline="hanging"
-            font-family={FONT_FAMILY}
-            font-weight={FONT_WEIGHT_NAME}
-            font-size={FONT_SIZE}
-            fill="#ffffff"
-          >{personage.id}</text>
-        </g>
-
-        {#if !personage.hidden}
-          {@const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2}
-          {@const { shown: shownClues, more: hasMoreClues } = visibleClues(personage.exposedClues)}
-          {@const badgeScale = BADGE_SIZE / 512}
-          {@const badgeBoxSize = BADGE_SIZE + BADGE_PAD * 2}
-          {@const badgeBoxX = idX + (idW - badgeBoxSize) / 2}
-          {@const badgesBaseY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
-          {@const hasSearch = personage.searchAvailable !== undefined}
-          {@const hasInterrogation = personage.interrogationAvailable !== undefined}
-
-          <!-- Индикатор доступности обыска (лупа) -->
-          {#if hasSearch}
-            {@const searchBoxY = badgesBaseY}
-            {@const searchIconX = badgeBoxX + BADGE_PAD}
-            {@const searchIconY = searchBoxY + BADGE_PAD}
-            <g pointer-events="none">
-              <rect
-                x={badgeBoxX}
-                y={searchBoxY}
-                width={badgeBoxSize}
-                height={badgeBoxSize}
-                rx="0.015"
-                fill="#1a1a1a"
-                fill-opacity="0.7"
-              />
-              <g transform={`translate(${searchIconX} ${searchIconY}) scale(${badgeScale})`}>
-                <path
-                  d={MAGNIFYING_GLASS_PATH}
-                  fill={personage.searchAvailable
-                    ? ACTION_AVAILABLE_COLOR
-                    : ACTION_UNAVAILABLE_COLOR}
+            <!-- Индикатор доступности обыска (лупа) -->
+            {#if hasSearch}
+              {@const searchBoxY = badgesBaseY}
+              {@const searchIconX = badgeBoxX + BADGE_PAD}
+              {@const searchIconY = searchBoxY + BADGE_PAD}
+              <g pointer-events="none">
+                <rect
+                  x={badgeBoxX}
+                  y={searchBoxY}
+                  width={badgeBoxSize}
+                  height={badgeBoxSize}
+                  rx="0.015"
+                  fill="#1a1a1a"
+                  fill-opacity="0.7"
                 />
+                <g transform={`translate(${searchIconX} ${searchIconY}) scale(${badgeScale})`}>
+                  <path
+                    d={MAGNIFYING_GLASS_PATH}
+                    fill={personage.searchAvailable
+                      ? ACTION_AVAILABLE_COLOR
+                      : ACTION_UNAVAILABLE_COLOR}
+                  />
+                </g>
               </g>
-            </g>
-          {/if}
+            {/if}
 
-          <!-- Индикатор доступности допроса (облачко) -->
-          {#if hasInterrogation}
-            {@const interrBoxY = badgesBaseY + (hasSearch ? BADGE_STEP_Y : 0)}
-            {@const interrIconX = badgeBoxX + BADGE_PAD}
-            {@const interrIconY = interrBoxY + BADGE_PAD}
-            <g pointer-events="none">
-              <rect
-                x={badgeBoxX}
-                y={interrBoxY}
-                width={badgeBoxSize}
-                height={badgeBoxSize}
-                rx="0.015"
-                fill="#1a1a1a"
-                fill-opacity="0.7"
-              />
-              <g transform={`translate(${interrIconX} ${interrIconY}) scale(${badgeScale})`}>
-                <path
-                  d={SPEECH_BUBBLE_PATH}
-                  fill={personage.interrogationAvailable
-                    ? ACTION_AVAILABLE_COLOR
-                    : ACTION_UNAVAILABLE_COLOR}
+            <!-- Индикатор доступности допроса (облачко) -->
+            {#if hasInterrogation}
+              {@const interrBoxY = badgesBaseY + (hasSearch ? BADGE_STEP_Y : 0)}
+              {@const interrIconX = badgeBoxX + BADGE_PAD}
+              {@const interrIconY = interrBoxY + BADGE_PAD}
+              <g pointer-events="none">
+                <rect
+                  x={badgeBoxX}
+                  y={interrBoxY}
+                  width={badgeBoxSize}
+                  height={badgeBoxSize}
+                  rx="0.015"
+                  fill="#1a1a1a"
+                  fill-opacity="0.7"
                 />
+                <g transform={`translate(${interrIconX} ${interrIconY}) scale(${badgeScale})`}>
+                  <path
+                    d={SPEECH_BUBBLE_PATH}
+                    fill={personage.interrogationAvailable
+                      ? ACTION_AVAILABLE_COLOR
+                      : ACTION_UNAVAILABLE_COLOR}
+                  />
+                </g>
               </g>
-            </g>
-          {/if}
+            {/if}
 
-          <!-- Плашки открытых улик -->
-          {#each shownClues as clueId, i}
-            {@const clueName = cluesIndex[clueId]?.name ?? ''}
-            {@const namePart = fitClueName(clueId, clueName, clueMaxW)}
-            {@const w = clueLabelWidth(clueId, namePart)}
-            {@const x = c + CLUE_SIDE_OFFSET}
-            {@const y = r + CLUE_TOP + i * CLUE_STEP_Y}
-            <g pointer-events="none">
-              <rect
-                x={x}
-                y={y}
-                width={w}
-                height={CLUE_PILL_H}
-                rx="0.015"
-                fill="#ffe89a"
-                fill-opacity="0.92"
-                stroke="#b8941f"
-                stroke-width="0.005"
-                filter="url(#personage-clue-pill-shadow)"
-              />
-              <text
-                x={x + w / 2}
-                y={y + CLUE_PAD_Y}
-                text-anchor="middle"
-                dominant-baseline="hanging"
-                font-family={FONT_FAMILY}
-                font-size={CLUE_FONT_SIZE}
-                fill="#7a5f00"
-              >
-                <tspan font-weight={FONT_WEIGHT_ID}>{clueId}</tspan>
-                {#if namePart}
-                  <tspan font-weight={FONT_WEIGHT_NAME} fill-opacity="0.85">{CLUE_SEP}{namePart}</tspan>
-                {/if}
-              </text>
-            </g>
-          {/each}
+            <!-- Плашки открытых улик -->
+            {#each shownClues as clueId, i}
+              {@const clueName = cluesIndex[clueId]?.name ?? ''}
+              {@const namePart = fitClueName(clueId, clueName, clueMaxW)}
+              {@const w = clueLabelWidth(clueId, namePart)}
+              {@const x = c + CLUE_SIDE_OFFSET}
+              {@const y = r + CLUE_TOP + i * CLUE_STEP_Y}
+              <g pointer-events="none">
+                <rect
+                  x={x}
+                  y={y}
+                  width={w}
+                  height={CLUE_PILL_H}
+                  rx="0.015"
+                  fill="#ffe89a"
+                  fill-opacity="0.92"
+                  stroke="#b8941f"
+                  stroke-width="0.005"
+                  filter="url(#personage-clue-pill-shadow)"
+                />
+                <text
+                  x={x + w / 2}
+                  y={y + CLUE_PAD_Y}
+                  text-anchor="middle"
+                  dominant-baseline="hanging"
+                  font-family={FONT_FAMILY}
+                  font-size={CLUE_FONT_SIZE}
+                  fill="#7a5f00"
+                >
+                  <tspan font-weight={FONT_WEIGHT_ID}>{clueId}</tspan>
+                  {#if namePart}
+                    <tspan font-weight={FONT_WEIGHT_NAME} fill-opacity="0.85">{CLUE_SEP}{namePart}</tspan>
+                  {/if}
+                </text>
+              </g>
+            {/each}
 
-          <!-- Индикатор «…» если открытых улик больше, чем помещается -->
-          {#if hasMoreClues}
-            {@const dotsW = Math.max(
-              CLUE_MORE_MIN_WIDTH,
-              measureTextWidth(CLUE_MORE_TEXT, CLUE_FONT_SIZE, FONT_WEIGHT_ID) + CLUE_PAD_X * 2
-            )}
-            {@const dotsX = c + CLUE_SIDE_OFFSET}
-            {@const dotsY = r + CLUE_TOP + shownClues.length * CLUE_STEP_Y}
-            <g pointer-events="none">
-              <rect
-                x={dotsX}
-                y={dotsY}
-                width={dotsW}
-                height={CLUE_PILL_H}
-                rx="0.015"
-                fill="#ffe89a"
-                fill-opacity="0.92"
-                stroke="#b8941f"
-                stroke-width="0.005"
-                filter="url(#personage-clue-pill-shadow)"
-              />
-              <text
-                x={dotsX + dotsW / 2}
-                y={dotsY + CLUE_PAD_Y}
-                text-anchor="middle"
-                dominant-baseline="hanging"
-                font-family={FONT_FAMILY}
-                font-size={CLUE_FONT_SIZE}
-                font-weight={FONT_WEIGHT_ID}
-                fill="#7a5f00"
-              >{CLUE_MORE_TEXT}</text>
-            </g>
-          {/if}
+            <!-- Индикатор «…» если открытых улик больше, чем помещается -->
+            {#if hasMoreClues}
+              {@const dotsW = Math.max(
+                CLUE_MORE_MIN_WIDTH,
+                measureTextWidth(CLUE_MORE_TEXT, CLUE_FONT_SIZE, FONT_WEIGHT_ID) + CLUE_PAD_X * 2
+              )}
+              {@const dotsX = c + CLUE_SIDE_OFFSET}
+              {@const dotsY = r + CLUE_TOP + shownClues.length * CLUE_STEP_Y}
+              <g pointer-events="none">
+                <rect
+                  x={dotsX}
+                  y={dotsY}
+                  width={dotsW}
+                  height={CLUE_PILL_H}
+                  rx="0.015"
+                  fill="#ffe89a"
+                  fill-opacity="0.92"
+                  stroke="#b8941f"
+                  stroke-width="0.005"
+                  filter="url(#personage-clue-pill-shadow)"
+                />
+                <text
+                  x={dotsX + dotsW / 2}
+                  y={dotsY + CLUE_PAD_Y}
+                  text-anchor="middle"
+                  dominant-baseline="hanging"
+                  font-family={FONT_FAMILY}
+                  font-size={CLUE_FONT_SIZE}
+                  font-weight={FONT_WEIGHT_ID}
+                  fill="#7a5f00"
+                >{CLUE_MORE_TEXT}</text>
+              </g>
+            {/if}
 
-          <!-- Имя персонажа (внизу по центру) -->
-          {#if personage.name}
-            {@const fittedName = fitName(personage.name)}
-            {@const nx = c + NAME_SIDE_MARGIN}
-            {@const ny = r + 1 - NAME_BOTTOM_MARGIN - NAME_PILL_H}
-            <g pointer-events="none">
-              <rect
-                x={nx}
-                y={ny}
-                width={NAME_WIDTH}
-                height={NAME_PILL_H}
-                rx="0.015"
-                fill="#1a1a1a"
-                fill-opacity="0.7"
-              />
-              <text
-                x={c + 0.5}
-                y={ny + NAME_PAD_Y}
-                text-anchor="middle"
-                dominant-baseline="hanging"
-                font-family={FONT_FAMILY}
-                font-weight={FONT_WEIGHT_NAME}
-                font-size={FONT_SIZE}
-                fill="#ffffff"
-              >{fittedName}</text>
-            </g>
+            <!-- Имя персонажа (внизу по центру) -->
+            {#if personage.name}
+              {@const fittedName = fitName(personage.name)}
+              {@const nx = c + NAME_SIDE_MARGIN}
+              {@const ny = r + 1 - NAME_BOTTOM_MARGIN - NAME_PILL_H}
+              <g pointer-events="none">
+                <rect
+                  x={nx}
+                  y={ny}
+                  width={NAME_WIDTH}
+                  height={NAME_PILL_H}
+                  rx="0.015"
+                  fill="#1a1a1a"
+                  fill-opacity="0.7"
+                />
+                <text
+                  x={c + 0.5}
+                  y={ny + NAME_PAD_Y}
+                  text-anchor="middle"
+                  dominant-baseline="hanging"
+                  font-family={FONT_FAMILY}
+                  font-weight={FONT_WEIGHT_NAME}
+                  font-size={FONT_SIZE}
+                  fill="#ffffff"
+                >{fittedName}</text>
+              </g>
+            {/if}
           {/if}
-        {/if}
-      {/each}
-    </svg>
-  </div>
-{/if}
+        {/each}
+      </svg>
+    </div>
+  {/if}
+</div>
 
 <style>
+  .personages-outer {
+    width: 100%;
+  }
+
   .personages-wrap {
     width: 100%;
     max-width: calc(var(--cols) * var(--max-cell));

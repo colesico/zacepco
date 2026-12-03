@@ -201,13 +201,8 @@
    <WayInfo bind:this={wayModal} {context} />
 
     <h2 class="mb-1">Персонажи</h2>
-    {@const personagesCount = Object.keys(context.script.crime.personages ?? {}).length}
-    <PersonagesBar
-       cols={2}
-       rows={Math.max(1, Math.ceil(personagesCount / 2))}
-       {context}
-       onPersonageClick={handlePersonageClick}
-    />
+    <PersonagesBar  {context}  onPersonageClick={handlePersonageClick} />
+
 
     <h2 class="mt-3 mb-2">Экспертиза</h2>
     <div class="mb-4">
