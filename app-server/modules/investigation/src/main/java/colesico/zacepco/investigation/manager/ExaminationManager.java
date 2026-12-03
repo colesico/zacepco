@@ -41,9 +41,9 @@ public class ExaminationManager {
 
         double rf = state.randFactor;
 
-        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= rate)
+        // 4. Build subset F where (EQ > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
+                .filter(mc -> (mc.eq() > 0) && (d12 >= mc.focusedClue().rate * rf))
                 .collect(Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
