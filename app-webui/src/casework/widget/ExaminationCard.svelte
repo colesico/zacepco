@@ -51,7 +51,7 @@
   // ——— microscope icon (Font Awesome Solid fa-microscope, viewBox 0 0 512 512) ———
   const MICROSCOPE_SIZE = 0.44;
   const MICROSCOPE_PATH =
-    'M160 32c0-17.7 14.3-32 32-32l32 0c17.7 0 32 14.3 32 32c17.7 0 32 14.3 32 32l0 224c0 17.7-14.3 32-32 32c0 17.7-14.3 32-32 32l-32 0c-17.7 0-32-14.3-32-32c0 17.7-14.3 32-32-32l0-224c0-17.7 14.3-32 32-32zM32 448l288 0c70.7 0 128-57.3 128-128s-57.3-128-128-128l0-64c106 0 192 86 192 192c0 49.2-18.5 94-48.9 128l16.9 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-160 0L32 512c-17.7 0-32-14.3-32-32s14.3-32 32-32zm80-64l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z';
+    'M160 32c0-17.7 14.3-32 32-32l32 0c17.7 0 32 14.3 32 32c17.7 0 32 14.3 32 32l0 224c0 17.7-14.3 32-32 32c0 17.7-14.3 32-32 32l-32 0c-17.7 0-32-14.3-32-32c0 17.7-14.3 32-32 32l0-224c0-17.7 14.3-32 32-32zM32 448l288 0c70.7 0 128-57.3 128-128s-57.3-128-128-128l0-64c106 0 192 86 192 192c0 49.2-18.5 94-48.9 128l16.9 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-160 0L32 512c-17.7 0-32-14.3-32-32s14.3-32 32-32zm80-64l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z';
 
   // ——— точный расчёт ширины текста через Canvas ———
   let _measureCtx = null;
@@ -142,7 +142,7 @@
   // ——— theme constants ———
   const CARD_BG = '#f2f2f2';
   const FRAME_COLOR = '#2a2a2a';
-  const MICROSCOPE_COLOR = '#9e9e9e';
+  const MICROSCOPE_COLOR = '#2a2a2a';
 
   const MAX_CELL_PX = 240;
 
@@ -159,7 +159,7 @@
   <svg
     viewBox="0 0 1 1"
     preserveAspectRatio="xMidYMid meet"
-    xmlns="http://w3.org"
+    xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
       <filter
@@ -198,7 +198,7 @@
         fill={CARD_BG}
       />
 
-      <!-- Серый микроскоп по центру -->
+      <!-- Тёмный микроскоп по центру -->
       <g
         transform={`translate(${iconOffset} ${iconOffset}) scale(${iconScale})`}
         pointer-events="none"
@@ -295,11 +295,11 @@
 
 <style>
   .examination-wrap {
-  width: 100%;
-  max-width: var(--max-cell);
-  aspect-ratio: 1 / 1;
-  margin: 0;
-}
+    width: 100%;
+    max-width: var(--max-cell);
+    aspect-ratio: 1 / 1;
+    margin: 0;
+  }
 
   .examination-wrap > svg {
     display: block;
