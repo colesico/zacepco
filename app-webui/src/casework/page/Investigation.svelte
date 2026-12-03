@@ -51,6 +51,10 @@
     context.investigation.state.budget
   );
 
+  const isInvestigationOpen = $derived(
+    context?.investigation?.status === 'OPEN'
+  );
+
   function handleLocationClick(locationId) {
     investigationScrollY = window.scrollY;
     push(`/investigation/${id}/inspection/${locationId}`);
@@ -69,6 +73,36 @@
   function handleWayClick(wayId) {
     wayModal?.open(wayId);
   }
+
+  async function handleFinishInvestigation() {
+    if (!isInvestigationOpen) return;
+    loading = true;
+    error = null;
+    try {
+      await investigationApi.finishInvestigation(id);
+      context = await investigationApi.findInvestigationContext(id);
+    } catch (ex) {
+      error = ex.data;
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function handleRestartInvestigation() {
+    loading = true;
+    error = null;
+    try {
+      await investigationApi.restartInvestigation(id);
+      resetInvestigationScroll();
+      context = await investigationApi.findInvestigationContext(id);
+      await tick();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (ex) {
+      error = ex.data;
+    } finally {
+      loading = false;
+    }
+  }
   
   $effect(() => {
     async function loadData() {
@@ -81,7 +115,7 @@
 
         // Restore scroll
         await tick();
-		console.log('scroll=',investigationScrollY);
+        console.log('scroll=', investigationScrollY);
         window.scrollTo({ top: investigationScrollY, behavior: 'instant' });
         investigationScrollY = 0;
       } catch (ex) {
@@ -149,7 +183,7 @@
                 aria-label="Закрыть"
               ></button>
             </div>
-            <div class="modal-body" style="white-space: pre-line;">
+            <div class="modal-body">
               {context.script.metainfo.annotation}
             </div>
           </div>
@@ -198,15 +232,35 @@
       <SceneMap {context} onLocationClick={handleLocationClick} onWayClick={handleWayClick} />
     </div>
 
-   <WayInfo bind:this={wayModal} {context} />
+    <WayInfo bind:this={wayModal} {context} />
 
     <h2 class="mb-1">Персонажи</h2>
-    <PersonagesBar  {context}  onPersonageClick={handlePersonageClick} />
-
+    <PersonagesBar {context} onPersonageClick={handlePersonageClick} />
 
     <h2 class="mt-3 mb-2">Экспертиза</h2>
     <div class="mb-4">
       <ExaminationCard {context} onExaminationClick={handleExaminationClick} />
+    </div>
+
+    <h2 class="mt-3 mb-2">Управление</h2>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        disabled={!isInvestigationOpen || loading}
+        onclick={handleFinishInvestigation}
+      >
+        <i class="fas fa-flag-checkered me-2"></i>Завершить расследование
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        disabled={loading}
+        onclick={handleRestartInvestigation}
+      >
+        <i class="fas fa-rotate-right me-2"></i>Перезапустить расследование
+      </button>
     </div>
   {/if}
 </div>

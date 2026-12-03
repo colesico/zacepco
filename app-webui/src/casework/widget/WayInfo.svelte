@@ -47,8 +47,7 @@
       <div class="modal-content shadow">
         <div class="modal-header">
           <h5 class="modal-title d-flex align-items-center gap-2" id="wayInfoModalLabel">
-            <span>Проход</span>
-            <span class="badge text-bg-secondary">{wayId}</span>
+            Проход {wayId}
           </h5>
           <button
             type="button"
