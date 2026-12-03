@@ -4,6 +4,7 @@ import colesico.framework.jdbirec.RecordView;
 import colesico.framework.service.Service;
 import colesico.framework.transaction.Transactional;
 import colesico.zacepco.casework.srv.model.Investigation;
+import colesico.zacepco.casework.srv.model.InvestigationStatus;
 import colesico.zacepco.investigation.model.state.InvestigationState;
 import jakarta.inject.Named;
 import jakarta.inject.Provider;
@@ -75,6 +76,16 @@ public class InvestigationDao {
                 .createUpdate(sql)
                 .bind("id", id)
                 .bindMap(investigationStateRk.map(investigation))
+                .execute();
+        return cnt > 0;
+    }
+
+    public boolean updateInvestigationStatus(Long id, InvestigationStatus status) {
+        String sql = investigationFullRk.sql("update @table set status = :status where id = :id");
+        int cnt = handle.get()
+                .createUpdate(sql)
+                .bind("id", id)
+                .bind("status", status.name())
                 .execute();
         return cnt > 0;
     }

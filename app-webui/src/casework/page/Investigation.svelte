@@ -55,6 +55,10 @@
     context?.investigation?.status === 'OPEN'
   );
 
+  const isInvestigationClosed = $derived(
+    context?.investigation?.status === 'CLOSED'
+  );
+
   function handleLocationClick(locationId) {
     investigationScrollY = window.scrollY;
     push(`/investigation/${id}/inspection/${locationId}`);
@@ -79,8 +83,12 @@
     loading = true;
     error = null;
     try {
-      await investigationApi.finishInvestigation(id);
-      context = await investigationApi.findInvestigationContext(id);
+      await investigationApi.updateStatus(id,'CLOSED');
+	  const c = await investigationApi.findInvestigationContext(id);
+      console.log(c);
+      context = c;
+	  resetInvestigationScroll();
+	  window.scrollTo({ top: 0, behavior: 'instant' });
     } catch (ex) {
       error = ex.data;
     } finally {
@@ -159,6 +167,12 @@
         {context.script.metainfo.uid}
       </span>
     </h1>
+
+    {#if isInvestigationClosed}
+      <div class="alert alert-danger py-2 px-3 mb-3" role="alert">
+        <i class="fas fa-lock me-2"></i>Дело закрыто.
+      </div>
+    {/if}
 
     <!-- Bootstrap Modal с аннотацией -->
     {#if context.script.metainfo.annotation}

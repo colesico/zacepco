@@ -68,7 +68,6 @@ public class InvestigationService {
         investigation.setStatus(InvestigationStatus.OPEN);
         investigation.setCreatedAt(new Date());
 
-
         var stateBuilder = new InvestigationStateBuilder(scriptDoc);
         stateBuilder
                 .detectivesNum(request.detectivesNum)
@@ -184,5 +183,12 @@ public class InvestigationService {
         checkInvestigationOwner(investigation);
 
         return investigationDao.deleteInvestigation(investigationId);
+    }
+
+    @RequireIdentity
+    public boolean updateInvestigationStatus(Long investigationId, InvestigationStatus status) {
+        var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        checkInvestigationOwner(investigation);
+        return investigationDao.updateInvestigationStatus(investigationId, status);
     }
 }

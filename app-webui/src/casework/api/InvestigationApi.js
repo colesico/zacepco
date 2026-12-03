@@ -8,8 +8,21 @@ export async function deleteInvestigation(id){
 	return await restletUtils.restletDelete(`/casework/api/investigation/${id}`);
 }
 
+export async function updateStatus(investigationId, status) {
+    const params = { status };
+    const url = `/casework/api/investigation/${investigationId}/status`;
+    
+    return restletUtils.restletPut(url, {}, params);
+}
+
 export async function findInvestigationContext(id){
 	return await restletUtils.restletGet(`/casework/api/investigation/${id}/context`);
+}
+
+export async function findPersonalInvestigation(scriptId) {
+	const params = { script : scriptId }
+    const url = `/casework/api/investigation/personal`;
+    return restletUtils.restletGet(url, params);
 }
 
 export async function search(investigationId, entityId, detectiveFocus, d12) {
@@ -33,9 +46,4 @@ export async function examine(investigationId, detectiveFocus, d12) {
     return restletUtils.restletPut(url, request);
 }
 
-export async function findPersonalInvestigation(scriptId) {
-	const params = { script : scriptId }
-    const url = `/casework/api/investigation/personal`;
-    return restletUtils.restletGet(url, params);
-}
 

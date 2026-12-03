@@ -11,6 +11,7 @@ import colesico.framework.telehttp.ParamName;
 import colesico.framework.telehttp.ParamOrigin;
 import colesico.framework.telehttp.origin.Origin;
 import colesico.framework.telehttp.result.ValueResult;
+import colesico.zacepco.casework.srv.model.InvestigationStatus;
 import colesico.zacepco.casework.srv.model.dto.CreateInvestigationRequest;
 import colesico.zacepco.casework.srv.model.Investigation;
 import colesico.zacepco.casework.srv.service.InvestigationService;
@@ -52,6 +53,14 @@ public class InvestigationRestlet {
     @Authentication(WebJwt.class)
     public boolean deleteInvestigation(@ParamOrigin(Origin.ROUTE) Long id) {
         return investigationService.deleteInvestigation(id);
+    }
+
+    @RequestMethod(HttpMethod.PUT)
+    @Route("./:investigationId/status")
+    @Authentication(WebJwt.class)
+    public boolean updateInvestigationStatus(@ParamOrigin(Origin.ROUTE) Long investigationId, @ParamOrigin(Origin.QUERY) String status) {
+        var st = InvestigationStatus.valueOf(status);
+        return investigationService.updateInvestigationStatus(investigationId, st);
     }
 
     @Route("./:id/context")
