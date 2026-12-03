@@ -4,6 +4,10 @@ export async function createInvestigation(request){
 	return await restletUtils.restletPost("/casework/api/investigation/new",request,{});
 }
 
+export async function deleteInvestigation(id){
+	return await restletUtils.restletDelete(`/casework/api/investigation/${id}`);
+}
+
 export async function findInvestigationContext(id){
 	return await restletUtils.restletGet(`/casework/api/investigation/${id}/context`);
 }

@@ -109,10 +109,19 @@ public class InvestigationService {
         return inv;
     }
 
+    private void checkInvestigationOwner(Investigation investigation) {
+        var identity = this.identity.get();
+        if (investigation.userId != identity.longId()) {
+            throw new IllegalArgumentException("Investigation owner mismatch");
+        }
+    }
+
     @RequireIdentity
     public InspectionResult search(Long investigationId, TId entityId, DetectiveFocus detectiveFocus, Integer d12) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        checkInvestigationOwner(investigation);
+
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
         var invManager = new InvestigationManager(script, investigation.state);
@@ -131,6 +140,8 @@ public class InvestigationService {
     public InspectionResult interrogate(Long investigationId, PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        checkInvestigationOwner(investigation);
+
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
         var invManager = new InvestigationManager(script, investigation.state);
@@ -148,8 +159,10 @@ public class InvestigationService {
     }
 
     @RequireIdentity
-    public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer d12){
+    public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer d12) {
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        checkInvestigationOwner(investigation);
+
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
         var invManager = new InvestigationManager(script, investigation.state);
@@ -163,5 +176,13 @@ public class InvestigationService {
         }
 
         return result;
+    }
+
+    @RequireIdentity
+    public boolean deleteInvestigation(Long investigationId) {
+        var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
+        checkInvestigationOwner(investigation);
+
+        return investigationDao.deleteInvestigation(investigationId);
     }
 }

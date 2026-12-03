@@ -92,12 +92,11 @@
     loading = true;
     error = null;
     try {
-      await investigationApi.restartInvestigation(id);
+      await investigationApi.deleteInvestigation(id);
       resetInvestigationScroll();
-      context = await investigationApi.findInvestigationContext(id);
-      await tick();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    } catch (ex) {
+	  const scriptId = context.investigation.scriptId;
+	  push(`/investigation/start/${scriptId}`);	
+	} catch (ex) {
       error = ex.data;
     } finally {
       loading = false;

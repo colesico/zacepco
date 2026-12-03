@@ -78,4 +78,13 @@ public class InvestigationDao {
                 .execute();
         return cnt > 0;
     }
+
+    public boolean deleteInvestigation(Long id) {
+        String sql = investigationFullRk.sql("delete from @table where id = :id");
+        int cnt = handle.get()
+                .createUpdate(sql)
+                .bind("id", id)
+                .execute();
+        return cnt > 0;
+    }
 }

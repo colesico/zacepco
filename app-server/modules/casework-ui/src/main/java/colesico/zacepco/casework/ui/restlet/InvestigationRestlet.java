@@ -47,6 +47,13 @@ public class InvestigationRestlet {
         return investigationService.createInvestigation(request);
     }
 
+    @RequestMethod(HttpMethod.DELETE)
+    @Route("./:id")
+    @Authentication(WebJwt.class)
+    public boolean deleteInvestigation(@ParamOrigin(Origin.ROUTE) Long id) {
+        return investigationService.deleteInvestigation(id);
+    }
+
     @Route("./:id/context")
     public ValueResult<InvestigationContext> findInvestigationContext(@ParamOrigin(Origin.ROUTE) Long id) {
         var invOpt = investigationService.findInvestigationById(id);

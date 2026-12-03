@@ -38,7 +38,6 @@ public class InvestigationManager {
         return new ExaminationManager(this);
     }
 
-
     public InvestigationState state() {
         return state;
     }
