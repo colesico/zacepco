@@ -269,7 +269,7 @@
 	{/if}
 
     {#if exposedClues.length}
-      <h2 class="mt-4">Обнаруженные улики</h2>
+      <h2 class="mt-4">Выявленные улики</h2>
 
       <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3 mb-4">
         {#each exposedClues as clueId}
