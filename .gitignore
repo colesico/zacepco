@@ -24,11 +24,19 @@ target/
 /docs/pdf
 
 # Nginx tmp
-
 tmp-resources
 
+# Node js
 node_modules
 app-webui/dist
+
+#Yarn
+.yarn/
+.pnp.*
+yarn.lock
+
+#Pnpm
+pnpm-lock.yaml
 
 # Output
 .output
@@ -49,6 +57,6 @@ build
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Mix
 
-/app-server/storage
+
+# Mix

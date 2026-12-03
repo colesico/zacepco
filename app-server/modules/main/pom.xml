@@ -42,7 +42,7 @@
         </dependency>
         <dependency>
             <groupId>net.colesico.zacepco</groupId>
-            <artifactId>zacepco-docket-ui</artifactId>
+            <artifactId>zacepco-casework-ui</artifactId>
             <version>${project.version}</version>
         </dependency>
 

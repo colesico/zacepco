@@ -1,0 +1,29 @@
+
+{% extends "$core/ui/tmpl/layout/JsAppPage"%}
+{% block headTitle %}
+{%t9nDictionary "$core/ui/t9n/Strings" "uiStrings"%}
+{{ "Scripts"|t9n(uiStrings) }} |
+{% endblock%}
+
+{% block headCss %}
+{% if devUrl()  is empty %}
+    <link href="/casework/resources/app/css/casereg.css" rel="stylesheet" />
+{% endif %}
+{% endblock %}
+
+{% block headJs %}
+{% if devUrl()  is empty %}
+    <script type="module" src="/casework/resources/app/js/casereg.js"></script>
+    <link rel="modulepreload" crossorigin href="/casework/resources/app/js/Router.js" />
+{% else %}
+    <!-- run server with arg -DuiDevServer=http://localhost:5173 -->
+    <script type="module" src="{{ '/@vite/client' | devUrl }}"></script>
+    <script type="module" src="{{ '/src/casework/main.js' | devUrl }}"></script>
+{% endif %}
+{% endblock %}
+
+{% block pageContent %}
+<!-- NOP -->
+{% endblock%}
+
+

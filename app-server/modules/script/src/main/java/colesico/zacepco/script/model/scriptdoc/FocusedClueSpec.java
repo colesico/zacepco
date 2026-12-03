@@ -22,13 +22,15 @@ public final class FocusedClueSpec {
     public Set<TId> focus = new LinkedHashSet<>();
 
     /**
-     * Clue uncover threshold
+     * Clue rate
      */
     @YamlComment(text = {
-            "Clue uncover threshold",
+            "Clue rate (real number from 0.0 to 12.0) compared against the D12 dice roll to model discovery probability.",
+            "Higher values mean the clue is harder to discover; values below 1.0 eliminate randomness.",
+            "",
             "Default: 0.0"
     })
-    public Double threshold = 0.0;
+    public Double rate = 0.0;
 
     @Override
     public boolean equals(Object o) {

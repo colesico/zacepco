@@ -19,54 +19,57 @@ public class SearchManager {
         this.state = invManager.state;
     }
 
-
     private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer d12) {
 
-        Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(state, entityClues, script.investigation.search.clues);
+        // 2. Find undiscovered clues for the entity (preserving script order)
+        Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(
+                state,
+                entityClues,
+                script.investigation.search.clues
+        );
 
         if (cluesToSearch.isEmpty()) {
             return CluesExhausted.of();
         }
 
-        var matchedClues = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
-
-        // Order: EQ desc, EQT desc, NE asc, threshold desc
-        matchedClues.sort(
-                Comparator.comparingLong(FocusedClueMatch::eq).reversed()
-                        .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
-                        .thenComparingLong(FocusedClueMatch::ne)
-                        .thenComparing(Comparator.comparingDouble(
-                                (FocusedClueMatch fw) -> fw.focusedClue().threshold).reversed())
-        );
+        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
 
         double rf = state.randFactor;
 
-        // Find first accepted
-        FocusedClueMatch selectedMatch = null;
-        for (var mc : matchedClues) {
-            if ((mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().threshold * rf)) {
-                selectedMatch = mc;
-                break;
-            }
-        }
+        // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
+        List<FocusedClueMatch> focusedSet = allMatches.stream()
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
+                .collect(java.util.stream.Collectors.toList());
 
-        if (selectedMatch == null) {
-            // Accidental discovery: lowest threshold among undiscovered clues.
-            var accidentalMatch = matchedClues.stream()
-                    .min(Comparator.comparingDouble(fw -> fw.focusedClue().threshold))
-                    .orElseThrow();
-            var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);
-            return SearchClue.of(clue);
-        } else {
-            // Focus matched discovery
+        // 5-6. If F is not empty -> order F and select the first row (successful focused search)
+        if (!focusedSet.isEmpty()) {
+            // 5. Order: EQ desc, EQT desc, NE asc, rate asc.
+            // Script order is preserved automatically because List.sort() is stable.
+            focusedSet.sort(
+                    Comparator.comparingLong(FocusedClueMatch::eq).reversed()
+                            .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
+                            .thenComparingLong(FocusedClueMatch::ne)
+                            .thenComparingDouble((FocusedClueMatch fw) -> fw.focusedClue().rate)
+            );
+
+            // 6. Select the first row
+            var selectedMatch = focusedSet.getFirst();
             var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
             return SearchFocusedClue.of(
                     clue,
                     selectedMatch.matchedIds(),
-                    selectedMatch.matchedTypes(),
-                    selectedMatch.unmatchedTypes()
+                    selectedMatch.matchedTypes()
             );
         }
+
+        // 7. If F is empty -> Accidental discovery (lowest rate among all undiscovered clues)
+        var accidentalMatch = allMatches.stream()
+                .min(Comparator.comparingDouble(fw -> fw.focusedClue().rate))
+                .orElseThrow();
+
+        var clue = script.crime.clues.get(accidentalMatch.focusedClue().clue);
+        return SearchAccidentalClue.of(clue);
     }
 
     /**
@@ -132,24 +135,24 @@ public class SearchManager {
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {
-            entity.makeUnsearchable();
+            entity.disableSearch();
             state.nextDetective();
             return result;
         }
 
-        if (result instanceof SearchClue scdResult) {
+        if (result instanceof ClueResult cResult) {
 
-            state.clues.get(scdResult.clue.id).discovered = true;
+            state.clues.get(cResult.clue.id).discovered = true;
 
             // Auto uncover entities
-            InvestigationUtil.uncoverEntitiesByClue(scdResult.clue, state);
+            InvestigationUtil.uncoverEntitiesByClue(cResult.clue, state);
 
             // Detective awarded points
-            if (result instanceof SearchFocusedClue sfcdResult) {
+            if (result instanceof SearchFocusedClue sfcResult) {
                 var awardedPoints = script.investigation.search.points;
-                awardedPoints = awardedPoints + sfcdResult.matchedIds.size();
+                awardedPoints = awardedPoints + sfcResult.matchedIds.size();
                 detective.addPoints(awardedPoints);
-                sfcdResult.awardedPoints = awardedPoints;
+                sfcResult.awardedPoints = awardedPoints;
             }
 
             // Shift to next detective

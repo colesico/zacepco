@@ -6,7 +6,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@core': resolve(import.meta.dirname, './src/core'),
-	  '@docket': resolve(import.meta.dirname, './src/docket')
+      '@casework': resolve(import.meta.dirname, './src/casework')
     },
 	extensions: ['.js', '.svelte']
   },
@@ -24,18 +24,18 @@ export default defineConfig({
   },
   
   build: {
-	outDir: 'dist', 
+    outDir: 'dist',
 	  
     // Prevent asset inlining to ensure all images and fonts are generated as separate files
     assetsInlineLimit: 0,
 	
-	// Cleanup dist dir
-	emptyOutDir: false, 
+    // Cleanup dist dir
+    emptyOutDir: false,
 
     rollupOptions: {
       // Array of inputs forces Rollup to treat them as completely separate entry points
       input: {
-		'docket': resolve(import.meta.dirname, 'src/docket/index.html')
+		'casework': resolve(import.meta.dirname, 'src/casework/index.html')
       },
 
       output: {

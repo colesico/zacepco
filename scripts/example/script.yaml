@@ -420,6 +420,9 @@ crime:
     CBRY:
       name: Buried body
       description: A hand protrudes from the fresh earth
+      
+      # To use an image from another entity, specify the ID of that entity.
+      # Omit this field if the entity uses its own individual image.
       asset: CEXP
       uncovers: [CGUN]
       leadsTo: [PTRN, LMNT, PSLD]
@@ -430,9 +433,6 @@ crime:
     CEXN:
       name: Expert report
       description: The evidence does not match
-      
-      # To use an image from another entity, specify the ID of that entity.
-      # Omit this field if the entity uses its own individual image.
       asset: CEXP
       leadsTo: [CGUN, CKEY]
 
@@ -511,21 +511,23 @@ investigation:
         # Entities on which investigation action is focused
         focus: [T4, PSLD, PTRN]
         
-        # Clue uncover threshold
+        # Clue rate (real number from 0.0 to 12.0) compared against the D12 dice roll to model discovery probability.
+        # Higher values mean the clue is harder to discover; values below 1.0 eliminate randomness.
+        # 
         # Default: 0.0
-        threshold: 6.5
+        rate: 6.5
       CGLS:
         focus: [T4, PTRN]
-        threshold: 3.5
+        rate: 3.5
       CCLK:
         focus: [T1, LHSE]
-        threshold: 4.0
+        rate: 4.0
       CBRY:
         focus: [T6, PSLD, PTRN]
-        threshold: 7.0
+        rate: 7.0
       CGUN:
         focus: [T1, LCMP, PTRN]
-        threshold: 2.0
+        rate: 2.0
   
   # 
   # Personage interrogation specification
@@ -540,10 +542,10 @@ investigation:
     clues:
       CPEN:
         focus: [T2, LCST]
-        threshold: 4.5
+        rate: 4.5
       CKEY:
         focus: [T5, PJOY, LHSE]
-        threshold: 3.5
+        rate: 3.5
   
   # 
   # Criminal examination specification
@@ -551,17 +553,17 @@ investigation:
   examination:
     cost: 2
     points: 2
-    focusLimit: 2
+    focusLimit: 3
     statCost: 1
     
     # Examination clues spec
     clues:
       CEXP:
         focus: [CFPR, CGLS]
-        threshold: 4.0
+        rate: 4.0
       CEXN:
         focus: [CGUN, CKEY]
-        threshold: 5.0
+        rate: 5.0
   
   # 
   # Detectives dictionary

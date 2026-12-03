@@ -35,7 +35,7 @@ public class LocationState implements Searchable {
     }
 
     @Override
-    public void makeUnsearchable() {
+    public void disableSearch() {
         searchAvailable = false;
     }
 }
