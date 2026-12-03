@@ -12,6 +12,10 @@
   );
   const cluesIndex = $derived(context.script?.crime?.clues ?? {});
 
+  const examinationAvailable = $derived(
+    context.investigation?.state?.examination?.examinationAvailable
+  );
+
   const exposedClues = $derived(
     Object.keys(examinationCluesMap).filter(
       (cid) => investigationClues[cid]?.discovered === true
@@ -48,10 +52,18 @@
     Math.floor((CLUES_AVAILABLE_HEIGHT - CLUE_PILL_H) / CLUE_STEP_Y) + 1
   );
 
-  // ——— microscope icon (Font Awesome Solid fa-microscope, viewBox 0 0 512 512) ———
-  const MICROSCOPE_SIZE = 0.44;
+  // ——— atom graphic constants ———
+  const ATOM_RX = 0.24;
+  const ATOM_RY = 0.095;
+  const ATOM_CORE_R = 0.028;
+
+  // ——— availability badge (Font Awesome Solid fa-microscope, viewBox 0 0 512 512) ———
+  const BADGE_MARGIN = 0.03;
+  const BADGE_SIZE = 0.088;
+  const BADGE_PAD = 0.014;
+  const BADGE_BOX_SIZE = BADGE_SIZE + BADGE_PAD * 2;
   const MICROSCOPE_PATH =
-    'M160 32c0-17.7 14.3-32 32-32l32 0c17.7 0 32 14.3 32 32c17.7 0 32 14.3 32 32l0 224c0 17.7-14.3 32-32 32c0 17.7-14.3 32-32 32l-32 0c-17.7 0-32-14.3-32-32c0 17.7-14.3 32-32 32l0-224c0-17.7 14.3-32 32-32zM32 448l288 0c70.7 0 128-57.3 128-128s-57.3-128-128-128l0-64c106 0 192 86 192 192c0 49.2-18.5 94-48.9 128l16.9 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-160 0L32 512c-17.7 0-32-14.3-32-32s14.3-32 32-32zm80-64l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z';
+    'M160 32c0-17.7 14.3-32 32-32l32 0c17.7 0 32 14.3 32 32c17.7 0 32 14.3 32 32l0 224c0 17.7-14.3 32-32 32c0 17.7-14.3 32-32 32l-32 0c-17.7 0-32-14.3-32-32c0-17.7-14.3-32-32-32l0-224c0-17.7 14.3-32 32-32zM32 448l288 0c70.7 0 128-57.3 128-128s-57.3-128-128-128l0-64c106 0 192 86 192 192c0 49.2-18.5 94-48.9 128l16.9 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-160 0L32 512c-17.7 0-32-14.3-32-32s14.3-32 32-32zm80-64l192 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z';
 
   // ——— точный расчёт ширины текста через Canvas ———
   let _measureCtx = null;
@@ -142,14 +154,17 @@
   // ——— theme constants ———
   const CARD_BG = '#f2f2f2';
   const FRAME_COLOR = '#2a2a2a';
-  const MICROSCOPE_COLOR = '#2a2a2a';
+  const ATOM_COLOR = '#2a2a2a';
+  const ACTION_AVAILABLE_COLOR = '#28a745';
+  const ACTION_UNAVAILABLE_COLOR = '#dc3545';
 
   const MAX_CELL_PX = 240;
 
   const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2;
   const { shown: shownClues, more: hasMoreClues } = $derived(visibleClues(exposedClues));
-  const iconScale = MICROSCOPE_SIZE / 512;
-  const iconOffset = (1 - MICROSCOPE_SIZE) / 2;
+  const badgeScale = BADGE_SIZE / 512;
+  const badgeBoxX = 1 - BADGE_MARGIN - BADGE_BOX_SIZE;
+  const badgeBoxY = BADGE_MARGIN;
 </script>
 
 <div
@@ -198,12 +213,46 @@
         fill={CARD_BG}
       />
 
-      <!-- Тёмный микроскоп по центру -->
-      <g
-        transform={`translate(${iconOffset} ${iconOffset}) scale(${iconScale})`}
-        pointer-events="none"
-      >
-        <path d={MICROSCOPE_PATH} fill={MICROSCOPE_COLOR} />
+      <!-- Символ атома тонкими линиями по центру -->
+      <g pointer-events="none">
+        <ellipse
+          cx="0.5"
+          cy="0.5"
+          rx={ATOM_RX}
+          ry={ATOM_RY}
+          fill="none"
+          stroke={ATOM_COLOR}
+          stroke-width="1.5"
+          vector-effect="non-scaling-stroke"
+        />
+        <ellipse
+          cx="0.5"
+          cy="0.5"
+          rx={ATOM_RX}
+          ry={ATOM_RY}
+          transform="rotate(60 0.5 0.5)"
+          fill="none"
+          stroke={ATOM_COLOR}
+          stroke-width="1.5"
+          vector-effect="non-scaling-stroke"
+        />
+        <ellipse
+          cx="0.5"
+          cy="0.5"
+          rx={ATOM_RX}
+          ry={ATOM_RY}
+          transform="rotate(120 0.5 0.5)"
+          fill="none"
+          stroke={ATOM_COLOR}
+          stroke-width="1.5"
+          vector-effect="non-scaling-stroke"
+        />
+        <circle
+          cx="0.5"
+          cy="0.5"
+          r={ATOM_CORE_R}
+          fill={ATOM_COLOR}
+        />
       </g>
     </g>
 
@@ -219,6 +268,27 @@
       vector-effect="non-scaling-stroke"
       pointer-events="none"
     />
+
+    <!-- Индикатор доступности экспертизы (правый верхний угол с отступами) -->
+    {#if examinationAvailable !== undefined}
+      <g pointer-events="none">
+        <rect
+          x={badgeBoxX}
+          y={badgeBoxY}
+          width={BADGE_BOX_SIZE}
+          height={BADGE_BOX_SIZE}
+          rx="0.015"
+          fill="#1a1a1a"
+          fill-opacity="0.7"
+        />
+        <g transform={`translate(${badgeBoxX + BADGE_PAD} ${badgeBoxY + BADGE_PAD}) scale(${badgeScale})`}>
+          <path
+            d={MICROSCOPE_PATH}
+            fill={examinationAvailable ? ACTION_AVAILABLE_COLOR : ACTION_UNAVAILABLE_COLOR}
+          />
+        </g>
+      </g>
+    {/if}
 
     <!-- Плашки открытых улик -->
     {#each shownClues as clueId, i}
