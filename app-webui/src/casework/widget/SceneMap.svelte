@@ -659,7 +659,7 @@
     width: 100%;
     max-width: calc(var(--cols) * var(--max-cell));
     aspect-ratio: var(--cols) / var(--rows);
-    margin: 0 auto;
+    margin: 0;
   }
 
   .map-wrap > svg {

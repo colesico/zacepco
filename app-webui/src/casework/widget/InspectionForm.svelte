@@ -7,7 +7,7 @@
       buttonLabel: 'Обыскать',
       icon: 'fa-magnifying-glass',
       config: context.script.investigation.search,
-      focusMin: 1
+      focusMin: 0
     },
     INTERROGATION: {
       title: 'Допрос',
@@ -21,7 +21,7 @@
       buttonLabel: 'Провести экспертизу',
       icon: 'fa-microscope',
       config: context.script.investigation.examination,
-      focusMin: 2
+      focusMin: 1
     }
   };
 
@@ -116,7 +116,8 @@
   );
 
   const focusValid = $derived(
-    focusTokens.length > 0 &&
+    focusTokens.length >= focusMin &&
+      focusTokens.length <= focusLimit &&
       focusTokens.every((t) => FOCUS_TOKEN.test(t))
   );
 
@@ -328,7 +329,7 @@
 
         {#if focusError}
           <div class="invalid-feedback">
-            Неверный формат
+            Неверный формат или количество элементов (от {focusMin} до {focusLimit})
           </div>
         {/if}
       </div>

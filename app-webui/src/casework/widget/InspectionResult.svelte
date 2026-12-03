@@ -349,7 +349,7 @@
 
             {#if uncoveredItems.length > 0}
               <div class="mt-3">
-                <div class="mb-2 text-muted">Также обнаружено:</div>
+                <div class="mb-2 text-muted">Также выявлено:</div>
                 <div class="d-flex flex-column gap-2">
                   {#each uncoveredItems as item}
                     {#if item.type === 'L' || item.type === 'C' || item.type === 'P'}

@@ -42,7 +42,7 @@ public class InvestigationUtil {
         var minIdItems = switch (inspectionType) {
             case SEARCH -> 0;
             case INTERROGATION -> 1;
-            case EXAMINATION -> 2;
+            case EXAMINATION -> 1;
         };
 
         if (detectiveFocus.ids().size() < minIdItems) {
