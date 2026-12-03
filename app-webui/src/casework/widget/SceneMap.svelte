@@ -156,6 +156,11 @@
     Math.floor((CLUES_AVAILABLE_HEIGHT - CLUE_PILL_H) / CLUE_STEP_Y) + 1
   );
 
+  // ——— lock icon (Font Awesome Solid fa-lock, viewBox 0 0 448 512) ———
+  const LOCK_SIZE = 0.34;
+  const LOCK_PATH =
+    'M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z';
+
   // ——— search-availability magnifier icon (Font Awesome fa-magnifying-glass) ———
   const BADGE_SIZE = 0.082;
   const BADGE_PAD = 0.014;
@@ -311,7 +316,7 @@
   const WAY_FILL_OPACITY = 0.70;
   const WAY_CLICKABLE_FILL_OPACITY = 0.55;
   const SELECTED_COLOR = '#f5b400';
-  const HIDDEN_QUESTION_COLOR = '#7a7a7a';
+  const HIDDEN_LOCK_COLOR = '#7a7a7a';
   const SEARCH_AVAILABLE_COLOR = '#28a745';
   const NOT_SEARCHABLE_COLOR = '#dc3545';
 
@@ -368,17 +373,15 @@
           {@const loc = allLocIndex.get(`${r + 1}:${c + 1}`)}
           {#if loc}
             {#if loc.hidden}
-              <text
-                x={c + 0.5}
-                y={r + 0.5}
-                text-anchor="middle"
-                dominant-baseline="middle"
-                font-family={FONT_FAMILY}
-                font-weight={700}
-                font-size="0.45"
-                fill={HIDDEN_QUESTION_COLOR}
+              {@const lockScale = LOCK_SIZE / 512}
+              {@const lockW = 448 * lockScale}
+              {@const lockH = 512 * lockScale}
+              <g
+                transform={`translate(${c + 0.5 - lockW / 2} ${r + 0.5 - lockH / 2}) scale(${lockScale})`}
                 pointer-events="none"
-              >?</text>
+              >
+                <path d={LOCK_PATH} fill={HIDDEN_LOCK_COLOR} />
+              </g>
             {:else}
               <image
                 href="/casework/script/images/thumb/{context.investigation.scriptId}/{loc.id}"
@@ -489,12 +492,10 @@
 
       {#each Array(rows) as _, r}
         {#each Array(cols) as _, c}
-          {@const loc = locIndex.get(`${r + 1}:${c + 1}`)}
-          {#if loc}
-            {@const idW = labelWidth(loc.id)}
+          {@const anyLoc = allLocIndex.get(`${r + 1}:${c + 1}`)}
+          {#if anyLoc}
+            {@const idW = labelWidth(anyLoc.id)}
             {@const idX = c + 1 - LABEL_OFFSET - idW}
-            {@const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2}
-            {@const { shown: shownClues, more: hasMoreClues } = visibleClues(loc.exposedClues)}
 
             <!-- location id (top-right, dark pill) -->
             <g pointer-events="none">
@@ -516,130 +517,136 @@
                 font-weight={FONT_WEIGHT_NAME}
                 font-size={FONT_SIZE}
                 fill="#ffffff"
-              >{loc.id}</text>
+              >{anyLoc.id}</text>
             </g>
 
-            <!-- search-availability magnifier badge -->
-            {#if loc.searchAvailable !== undefined}
-              {@const boxX = idX + (idW - BADGE_BOX_SIZE) / 2}
-              {@const boxY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
-              {@const iconX = boxX + BADGE_PAD}
-              {@const iconY = boxY + BADGE_PAD}
-              {@const scale = BADGE_SIZE / 512}
-              <g pointer-events="none">
-                <rect
-                  x={boxX}
-                  y={boxY}
-                  width={BADGE_BOX_SIZE}
-                  height={BADGE_BOX_SIZE}
-                  rx="0.015"
-                  fill="#1a1a1a"
-                  fill-opacity="0.7"
-                />
-                <g transform={`translate(${iconX} ${iconY}) scale(${scale})`}>
-                  <path
-                    d={MAGNIFYING_GLASS_PATH}
-                    fill={loc.searchAvailable ? SEARCH_AVAILABLE_COLOR : NOT_SEARCHABLE_COLOR}
+            {@const loc = locIndex.get(`${r + 1}:${c + 1}`)}
+            {#if loc}
+              {@const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2}
+              {@const { shown: shownClues, more: hasMoreClues } = visibleClues(loc.exposedClues)}
+
+              <!-- search-availability magnifier badge -->
+              {#if loc.searchAvailable !== undefined}
+                {@const boxX = idX + (idW - BADGE_BOX_SIZE) / 2}
+                {@const boxY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
+                {@const iconX = boxX + BADGE_PAD}
+                {@const iconY = boxY + BADGE_PAD}
+                {@const scale = BADGE_SIZE / 512}
+                <g pointer-events="none">
+                  <rect
+                    x={boxX}
+                    y={boxY}
+                    width={BADGE_BOX_SIZE}
+                    height={BADGE_BOX_SIZE}
+                    rx="0.015"
+                    fill="#1a1a1a"
+                    fill-opacity="0.7"
                   />
+                  <g transform={`translate(${iconX} ${iconY}) scale(${scale})`}>
+                    <path
+                      d={MAGNIFYING_GLASS_PATH}
+                      fill={loc.searchAvailable ? SEARCH_AVAILABLE_COLOR : NOT_SEARCHABLE_COLOR}
+                    />
+                  </g>
                 </g>
-              </g>
-            {/if}
+              {/if}
 
-            <!-- clue pills -->
-            {#each shownClues as clueId, i}
-              {@const clueName = cluesIndex[clueId]?.name ?? ''}
-              {@const namePart = fitClueName(clueId, clueName, clueMaxW)}
-              {@const w = clueLabelWidth(clueId, namePart)}
-              {@const x = c + CLUE_SIDE_OFFSET}
-              {@const y = r + CLUE_TOP + i * CLUE_STEP_Y}
-              <g pointer-events="none">
-                <rect
-                  x={x}
-                  y={y}
-                  width={w}
-                  height={CLUE_PILL_H}
-                  rx="0.015"
-                  fill="#ffe89a"
-                  fill-opacity="0.92"
-                  stroke="#b8941f"
-                  stroke-width="0.005"
-                  filter="url(#clue-pill-shadow)"
-                />
-                <text
-                  x={x + w / 2}
-                  y={y + CLUE_PAD_Y}
-                  text-anchor="middle"
-                  dominant-baseline="hanging"
-                  font-family={FONT_FAMILY}
-                  font-size={CLUE_FONT_SIZE}
-                  fill="#7a5f00"
-                >
-                  <tspan font-weight={FONT_WEIGHT_ID}>{clueId}</tspan>
-                  {#if namePart}
-                    <tspan font-weight={FONT_WEIGHT_NAME} fill-opacity="0.85">{CLUE_SEP}{namePart}</tspan>
-                  {/if}
-                </text>
-              </g>
-            {/each}
+              <!-- clue pills -->
+              {#each shownClues as clueId, i}
+                {@const clueName = cluesIndex[clueId]?.name ?? ''}
+                {@const namePart = fitClueName(clueId, clueName, clueMaxW)}
+                {@const w = clueLabelWidth(clueId, namePart)}
+                {@const x = c + CLUE_SIDE_OFFSET}
+                {@const y = r + CLUE_TOP + i * CLUE_STEP_Y}
+                <g pointer-events="none">
+                  <rect
+                    x={x}
+                    y={y}
+                    width={w}
+                    height={CLUE_PILL_H}
+                    rx="0.015"
+                    fill="#ffe89a"
+                    fill-opacity="0.92"
+                    stroke="#b8941f"
+                    stroke-width="0.005"
+                    filter="url(#clue-pill-shadow)"
+                  />
+                  <text
+                    x={x + w / 2}
+                    y={y + CLUE_PAD_Y}
+                    text-anchor="middle"
+                    dominant-baseline="hanging"
+                    font-family={FONT_FAMILY}
+                    font-size={CLUE_FONT_SIZE}
+                    fill="#7a5f00"
+                  >
+                    <tspan font-weight={FONT_WEIGHT_ID}>{clueId}</tspan>
+                    {#if namePart}
+                      <tspan font-weight={FONT_WEIGHT_NAME} fill-opacity="0.85">{CLUE_SEP}{namePart}</tspan>
+                    {/if}
+                  </text>
+                </g>
+              {/each}
 
-            {#if hasMoreClues}
-              {@const dotsW = Math.max(
-                CLUE_MORE_MIN_WIDTH,
-                measureTextWidth(CLUE_MORE_TEXT, CLUE_FONT_SIZE, FONT_WEIGHT_ID) + CLUE_PAD_X * 2
-              )}
-              {@const dotsX = c + CLUE_SIDE_OFFSET}
-              {@const dotsY = r + CLUE_TOP + shownClues.length * CLUE_STEP_Y}
-              <g pointer-events="none">
-                <rect
-                  x={dotsX}
-                  y={dotsY}
-                  width={dotsW}
-                  height={CLUE_PILL_H}
-                  rx="0.015"
-                  fill="#ffe89a"
-                  fill-opacity="0.92"
-                  stroke="#b8941f"
-                  stroke-width="0.005"
-                  filter="url(#clue-pill-shadow)"
-                />
-                <text
-                  x={dotsX + dotsW / 2}
-                  y={dotsY + CLUE_PAD_Y}
-                  text-anchor="middle"
-                  dominant-baseline="hanging"
-                  font-family={FONT_FAMILY}
-                  font-size={CLUE_FONT_SIZE}
-                  font-weight={FONT_WEIGHT_ID}
-                  fill="#7a5f00"
-                >{CLUE_MORE_TEXT}</text>
-              </g>
-            {/if}
+              {#if hasMoreClues}
+                {@const dotsW = Math.max(
+                  CLUE_MORE_MIN_WIDTH,
+                  measureTextWidth(CLUE_MORE_TEXT, CLUE_FONT_SIZE, FONT_WEIGHT_ID) + CLUE_PAD_X * 2
+                )}
+                {@const dotsX = c + CLUE_SIDE_OFFSET}
+                {@const dotsY = r + CLUE_TOP + shownClues.length * CLUE_STEP_Y}
+                <g pointer-events="none">
+                  <rect
+                    x={dotsX}
+                    y={dotsY}
+                    width={dotsW}
+                    height={CLUE_PILL_H}
+                    rx="0.015"
+                    fill="#ffe89a"
+                    fill-opacity="0.92"
+                    stroke="#b8941f"
+                    stroke-width="0.005"
+                    filter="url(#clue-pill-shadow)"
+                  />
+                  <text
+                    x={dotsX + dotsW / 2}
+                    y={dotsY + CLUE_PAD_Y}
+                    text-anchor="middle"
+                    dominant-baseline="hanging"
+                    font-family={FONT_FAMILY}
+                    font-size={CLUE_FONT_SIZE}
+                    font-weight={FONT_WEIGHT_ID}
+                    fill="#7a5f00"
+                  >{CLUE_MORE_TEXT}</text>
+                </g>
+              {/if}
 
-            {#if loc.name}
-              {@const fittedName = fitName(loc.name)}
-              {@const nx = c + NAME_SIDE_MARGIN}
-              {@const ny = r + 1 - NAME_BOTTOM_MARGIN - NAME_PILL_H}
-              <g pointer-events="none">
-                <rect
-                  x={nx}
-                  y={ny}
-                  width={NAME_WIDTH}
-                  height={NAME_PILL_H}
-                  rx="0.015"
-                  fill="#1a1a1a"
-                  fill-opacity="0.7"
-                />
-                <text
-                  x={c + 0.5}
-                  y={ny + NAME_PAD_Y}
-                  text-anchor="middle"
-                  dominant-baseline="hanging"
-                  font-family={FONT_FAMILY}
-                  font-weight={FONT_WEIGHT_NAME}
-                  font-size={FONT_SIZE}
-                  fill="#ffffff"
-                >{fittedName}</text>
-              </g>
+              {#if loc.name}
+                {@const fittedName = fitName(loc.name)}
+                {@const nx = c + NAME_SIDE_MARGIN}
+                {@const ny = r + 1 - NAME_BOTTOM_MARGIN - NAME_PILL_H}
+                <g pointer-events="none">
+                  <rect
+                    x={nx}
+                    y={ny}
+                    width={NAME_WIDTH}
+                    height={NAME_PILL_H}
+                    rx="0.015"
+                    fill="#1a1a1a"
+                    fill-opacity="0.7"
+                  />
+                  <text
+                    x={c + 0.5}
+                    y={ny + NAME_PAD_Y}
+                    text-anchor="middle"
+                    dominant-baseline="hanging"
+                    font-family={FONT_FAMILY}
+                    font-weight={FONT_WEIGHT_NAME}
+                    font-size={FONT_SIZE}
+                    fill="#ffffff"
+                  >{fittedName}</text>
+                </g>
+              {/if}
             {/if}
           {/if}
         {/each}

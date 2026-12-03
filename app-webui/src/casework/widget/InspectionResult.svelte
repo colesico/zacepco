@@ -281,7 +281,7 @@
             Экспертиза не продуктивна
           </p>
 		  <p>
-		    Не выявлено сведений о <strong>{detectiveFocusText}</strong>{/if}.
+		    Не выявлено сведений о <strong>{detectiveFocusText}</strong>.
 		  </p>
         {:else if code === 'EXAMINATION_SUPERFICIAL'}
           <p class="mb-2 alert alert-warning">

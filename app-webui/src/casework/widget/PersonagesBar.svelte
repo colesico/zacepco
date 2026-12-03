@@ -95,6 +95,11 @@
   const SPEECH_BUBBLE_PATH =
     'M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z';
 
+  // ——— lock icon (Font Awesome fa-lock, viewBox 0 0 448 512) ———
+  const LOCK_ICON_SIZE = 0.34;
+  const LOCK_PATH =
+    'M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z';
+
   // ——— точный расчёт ширины текста через Canvas ———
   let _measureCtx = null;
   const _measureCache = new Map();
@@ -214,7 +219,7 @@
   const BAR_BG = '#f2f2f2';
   const FRAME_COLOR = '#2a2a2a';
   const SELECTED_COLOR = '#f5b400';
-  const HIDDEN_QUESTION_COLOR = '#7a7a7a';
+  const HIDDEN_ICON_COLOR = '#7a7a7a';
   const ACTION_AVAILABLE_COLOR = '#28a745';
   const ACTION_UNAVAILABLE_COLOR = '#dc3545';
 
@@ -265,17 +270,14 @@
         {@const r = Math.floor(idx / cols)}
         {@const c = idx % cols}
         {#if personage.hidden}
-          <text
-            x={c + 0.5}
-            y={r + 0.5}
-            text-anchor="middle"
-            dominant-baseline="middle"
-            font-family={FONT_FAMILY}
-            font-weight={700}
-            font-size="0.45"
-            fill={HIDDEN_QUESTION_COLOR}
-            pointer-events="none"
-          >?</text>
+          {@const lockScale = LOCK_ICON_SIZE / 512}
+          {@const lockW = 448 * lockScale}
+          {@const lockH = 512 * lockScale}
+          {@const lockX = c + 0.5 - lockW / 2}
+          {@const lockY = r + 0.5 - lockH / 2}
+          <g transform={`translate(${lockX} ${lockY}) scale(${lockScale})`} pointer-events="none">
+            <path d={LOCK_PATH} fill={HIDDEN_ICON_COLOR} />
+          </g>
         {:else}
           <image
             href="/casework/script/images/thumb/{context.investigation.scriptId}/{personage.id}"
@@ -348,9 +350,33 @@
       {#each visiblePersonages as personage, idx (personage.id)}
         {@const r = Math.floor(idx / cols)}
         {@const c = idx % cols}
+        {@const idW = labelWidth(personage.id)}
+        {@const idX = c + 1 - LABEL_OFFSET - idW}
+
+        <!-- ID персонажа (правый верхний угол, в т.ч. для скрытых) -->
+        <g pointer-events="none">
+          <rect
+            x={idX}
+            y={r + LABEL_OFFSET}
+            width={idW}
+            height={PILL_H}
+            rx="0.015"
+            fill="#1a1a1a"
+            fill-opacity="0.7"
+          />
+          <text
+            x={idX + idW / 2}
+            y={r + LABEL_OFFSET + PAD_Y}
+            text-anchor="middle"
+            dominant-baseline="hanging"
+            font-family={FONT_FAMILY}
+            font-weight={FONT_WEIGHT_NAME}
+            font-size={FONT_SIZE}
+            fill="#ffffff"
+          >{personage.id}</text>
+        </g>
+
         {#if !personage.hidden}
-          {@const idW = labelWidth(personage.id)}
-          {@const idX = c + 1 - LABEL_OFFSET - idW}
           {@const clueMaxW = 1 - CLUE_SIDE_OFFSET * 2}
           {@const { shown: shownClues, more: hasMoreClues } = visibleClues(personage.exposedClues)}
           {@const badgeScale = BADGE_SIZE / 512}
@@ -359,29 +385,6 @@
           {@const badgesBaseY = r + LABEL_OFFSET + PILL_H + BADGE_GAP}
           {@const hasSearch = personage.searchAvailable !== undefined}
           {@const hasInterrogation = personage.interrogationAvailable !== undefined}
-
-          <!-- ID персонажа (правый верхний угол) -->
-          <g pointer-events="none">
-            <rect
-              x={idX}
-              y={r + LABEL_OFFSET}
-              width={idW}
-              height={PILL_H}
-              rx="0.015"
-              fill="#1a1a1a"
-              fill-opacity="0.7"
-            />
-            <text
-              x={idX + idW / 2}
-              y={r + LABEL_OFFSET + PAD_Y}
-              text-anchor="middle"
-              dominant-baseline="hanging"
-              font-family={FONT_FAMILY}
-              font-weight={FONT_WEIGHT_NAME}
-              font-size={FONT_SIZE}
-              fill="#ffffff"
-            >{personage.id}</text>
-          </g>
 
           <!-- Индикатор доступности обыска (лупа) -->
           {#if hasSearch}

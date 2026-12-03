@@ -140,10 +140,10 @@
       {#each Object.values(script.crime.personages) as personage}
         <div class="col card-col">
           {#if personage.hidden}
-            <!-- Скрытый персонаж: серая клетка с жирным знаком вопроса по центру -->
+            <!-- Скрытый персонаж: серая клетка с замком по центру -->
             <div class="card h-100 border-0 bg-light text-center shadow-sm">
               <div class="ratio ratio-1x1 card-img-top overflow-hidden rounded-top">
-                <div class="hidden-cell">?</div>
+                <div class="hidden-cell"><i class="fas fa-lock"></i></div>
               </div>
               <!-- Пустой card-body, чтобы высота карточки совпадала с открытыми -->
               <div class="card-body p-2 d-flex align-items-center justify-content-center">
@@ -186,8 +186,8 @@
           <div class="scene-cell">
             {#if location}
               {#if location.hidden}
-                <!-- Скрытая локация: серая клетка с жирным знаком вопроса -->
-                <div class="hidden-cell">?</div>
+                <!-- Скрытая локация: серая клетка с замком -->
+                <div class="hidden-cell"><i class="fas fa-lock"></i></div>
               {:else}
                 <img
                   src="/casework/script/images/thumb/{id}/{location.id}"
@@ -239,9 +239,10 @@
     max-width: 240px;
   }
 
-  /* Серая клетка с жирным "?" по центру — используется и для скрытых
+  /* Серая клетка с замком по центру — используется и для скрытых
      персонажей, и для скрытых локаций */
   .hidden-cell {
+    container-type: inline-size;
     width: 100%;
     height: 100%;
     background-color: #eaeaea;
@@ -252,11 +253,13 @@
     align-items: center;
     justify-content: center;
 
-    font-weight: 700;
-    font-size: 4rem;
     line-height: 1;
     color: #6c757d;
     user-select: none;
+  }
+
+  .hidden-cell i {
+    font-size: clamp(1rem, 35cqi, 3.5rem);
   }
 
   /* Сетка сцены — адаптивная, ячейки квадратные,
