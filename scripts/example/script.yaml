@@ -553,7 +553,7 @@ investigation:
   examination:
     cost: 2
     points: 2
-    focusLimit: 2
+    focusLimit: 3
     statCost: 1
     
     # Examination clues spec

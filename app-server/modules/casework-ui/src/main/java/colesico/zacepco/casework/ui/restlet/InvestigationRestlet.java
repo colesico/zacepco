@@ -95,4 +95,19 @@ public class InvestigationRestlet {
 
         return new InspectionResponse(result);
     }
+
+    @Authentication(WebJwt.class)
+    @Route("./:investigationId/examination")
+    @RequestMethod(HttpMethod.PUT)
+    public InspectionResponse examination(
+            @ParamOrigin(Origin.ROUTE) Long investigationId,
+            @BeanField String focus,
+            @BeanField Integer d12) {
+
+        var detectiveFocus = DetectiveFocus.parse(focus);
+        var result = investigationService
+                .examine(investigationId, detectiveFocus, d12);
+
+        return new InspectionResponse(result);
+    }
 }

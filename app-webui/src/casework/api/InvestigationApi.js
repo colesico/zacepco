@@ -22,6 +22,13 @@ export async function interrogate(investigationId, personageId, detectiveFocus, 
     return restletUtils.restletPut(url, request);
 }
 
+export async function examine(investigationId, detectiveFocus, d12) {
+    const request = { focus: detectiveFocus, d12 };
+    const url = `/casework/api/investigation/${investigationId}/examination`;
+    
+    return restletUtils.restletPut(url, request);
+}
+
 export async function findPersonalInvestigation(scriptId) {
 	const params = { script : scriptId }
     const url = `/casework/api/investigation/personal`;

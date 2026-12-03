@@ -155,7 +155,13 @@ public class InvestigationService {
         var invManager = new InvestigationManager(script, investigation.state);
 
         var result = invManager.examinationManager().examine(detectiveFocus, d12);
+        if (result instanceof ExaminationClue
+                || result instanceof ExaminationSuperficial
+                || result instanceof ExaminationUnproductive
+                || result instanceof CluesExhausted) {
+            investigationDao.updateInvestigationState(investigationId, invManager.state);
+        }
 
-        return null;
+        return result;
     }
 }
