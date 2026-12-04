@@ -10,6 +10,14 @@ public class ScriptPostprocessor implements ReadPostprocessor<ScriptDocument> {
             tick.getValue().id = tick.getKey();
         }
 
+        for (var personage : document.crime.personages.entrySet()) {
+            personage.getValue().id = personage.getKey();
+        }
+
+        for (var location : document.crime.scene.locations.entrySet()) {
+            location.getValue().id = location.getKey();
+        }
+
         for (var clue : document.crime.clues.entrySet()) {
             clue.getValue().id = clue.getKey();
         }
