@@ -40,7 +40,6 @@ public class WaySpec extends EntitySpec<WaySpec.Id> {
         this.locations = locations;
     }
 
-
     public static final class Id extends TId {
 
         public Id(String key) {

@@ -21,16 +21,6 @@ public final class InvestigationSpec {
     })
     public Integer budget = Integer.MAX_VALUE;
 
-    @YamlComment(text = {
-            "Planned crime solving strategy. ",
-            "Example for location search: ",
-            "   - inspection: SEARCH",
-            "   target: L2",
-            "   focus: [T4,C2]",
-            "   result: C5"
-    })
-    public List<StrategyItemSpec> strategy = new ArrayList<>();
-
     /**
      * Location search
      */

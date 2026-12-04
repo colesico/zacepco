@@ -10,7 +10,7 @@ import java.util.Map;
  */
 public final class SearchSpec extends InspectionSpec {
 
-    @YamlComment(text = "Location clues to be uncovered")
+    @YamlComment(text = "Location/Personage clues to be uncovered")
     public Map<ClueSpec.Id, FocusedClueSpec> clues = new LinkedHashMap<>();
 
     public SearchSpec() {

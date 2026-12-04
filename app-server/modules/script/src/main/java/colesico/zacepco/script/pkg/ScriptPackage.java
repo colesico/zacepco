@@ -18,12 +18,17 @@ public class ScriptPackage implements Closeable {
     /**
      * Script document yaml file
      */
-    static final String SCRIPT_DOCUMENT = "script.yaml";
+    public static final String SCRIPT_DOCUMENT = "script.yaml";
+
+    /**
+     * Answers document yaml file
+     */
+    public static final String ANSWERS_DOCUMENT = "answers.yaml";
 
     /**
      * Script poster
      */
-    static final String SCRIPT_IMAGE = "script.png";
+    public static final String SCRIPT_IMAGE = "script.png";
 
     static final String ENTITY_IMAGE_SUFFIX = ".png";
 
@@ -31,6 +36,7 @@ public class ScriptPackage implements Closeable {
 
     protected static final Pattern[] validResources = {
             Pattern.compile("^script\\.(yaml|png)$"),
+            Pattern.compile("^answers\\.(yaml)$"),
             Pattern.compile("^(P/P|C/C|L/L|D/D)[A-Z0-9]{1,3}(\\.png)$"),
             Pattern.compile("^([PCLD])/card\\.png$"),
     };
@@ -69,6 +75,17 @@ public class ScriptPackage implements Closeable {
     public ScriptDocumnetResource scriptDocument() {
         return new ScriptDocumnetResource(
                 ResourcePath.of(SCRIPT_DOCUMENT),
+                packageDriver,
+                reader,
+                writer);
+    }
+
+    /**
+     * Returns script document resource
+     */
+    public AnswersDocumnetResource answersDocument() {
+        return new AnswersDocumnetResource(
+                ResourcePath.of(ANSWERS_DOCUMENT),
                 packageDriver,
                 reader,
                 writer);

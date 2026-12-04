@@ -6,6 +6,7 @@ import colesico.framework.ioc.production.Produce;
 import colesico.framework.ioc.production.Producer;
 import colesico.framework.ioc.production.Supplier;
 import colesico.framework.ioc.scope.Unscoped;
+import colesico.zacepco.script.model.answersdoc.AnswersDocument;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import colesico.zacepco.script.pkg.*;
 import colesico.zacepco.script.yaml.YamlCustomConstructor;
@@ -43,6 +44,7 @@ public class ScriptProducer {
 
         Representer representer = new YamlCustomRepresenter(dumperOptions);
         representer.addClassTag(ScriptDocument.class, Tag.MAP);
+        representer.addClassTag(AnswersDocument.class, Tag.MAP);
 
         return new Yaml(constructor, representer, dumperOptions);
     }
@@ -69,7 +71,11 @@ public class ScriptProducer {
 
     @Unscoped
     public ReadPostprocessor readPostprocessor(@IocMessage Class<?> documentClass) {
-        return new ScriptPostprocessor();
+        return switch (documentClass) {
+            case Class<?> c when c == ScriptDocument.class -> new ScriptPostprocessor();
+            case Class<?> c when c == AnswersDocument.class -> new AnswersPostprocessor();
+            default -> throw new IllegalArgumentException("Unsupported document class: " + documentClass);
+        };
     }
 
 }

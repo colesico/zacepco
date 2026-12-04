@@ -29,12 +29,6 @@ public final class PersonageSpec extends EntitySpec<PersonageSpec.Id> {
     })
     public LocationSpec.Id location;
 
-    @YamlComment(text = {
-            "Personage log for each tick",
-            "Used to verify the investigation's findings (answers)"
-    })
-    public Map<TickSpec.Id, PersonageEventSpec> log = new LinkedHashMap<>();
-
     public static final class Id extends TId {
 
         @Override
