@@ -23,7 +23,19 @@
                    data-bs-toggle="dropdown"
                    aria-haspopup="true"
                    aria-expanded="false">
-                    Help
+                    {{ "GameRules"|t9n(uiStrings) }}
+                </a>
+                <div class="dropdown-menu" aria-labelledby="menuItemHelp">
+                    <a class="dropdown-item" href="/docman/zacepco-mechanics">Правила игры</a>
+                    <a class="dropdown-item" href="/docman/zacepco-rules">Игровая механика</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="menuItemHelp" role="button"
+                   data-bs-toggle="dropdown"
+                   aria-haspopup="true"
+                   aria-expanded="false">
+                    {{ "About"|t9n(uiStrings) }}
                 </a>
                 <div class="dropdown-menu" aria-labelledby="menuItemHelp">
                     <a class="dropdown-item" href="/docman/about">О проекте</a>

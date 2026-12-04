@@ -11,7 +11,6 @@ import colesico.framework.weblet.result.ViewResult;
 @Route("./")
 public class DocmanWeblet {
 
-    @PlainMethod
     @Route("*")
     public ViewResult get(String routeSuffix) {
         routeSuffix = StringUtils.replace(routeSuffix,".","");

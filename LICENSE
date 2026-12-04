@@ -3,16 +3,19 @@
 This repository contains distinct components licensed under different terms. By accessing or using this repository, you agree to comply with the respective licenses governing each component as specified below.
 
 ## 1. Software Code and Scripts
-All software code, source code files, scripts, build configurations, and executables contained within this repository are licensed under the Apache License, Version 2.0 (the "License"). 
+All software code, source code files, scripts, build configurations, and executables contained within this repository are licensed under the Apache License, Version 2.0 (the "License").
 
-You may not use the source code except in compliance with the License. You may obtain a copy of the License in the accompanying "LICENSE-CODE" file or at:
-http://apache.org
+You may not use the source code except in compliance with the License. You may obtain a copy of the License in the accompanying `LICENSE-CODE` file or at:
+https://apache.org
 
-## 2. Documentation and Asset Materials
-All non-code assets, including but not limited to documentation, markdown files, images, graphics, design assets, and media files, are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+## 2. Documentation, Game Mechanics, and Asset Materials
+All non-code assets—including game mechanics, rules, documentation, scenarios, images, graphics, design assets, and PnP layouts—are dual-licensed under Creative Commons terms depending on the format of distribution:
 
-You are free to share and adapt these materials provided that you give appropriate credit. You may obtain a copy of this license in the accompanying "LICENSE-DOCS" file or at:
-https://creativecommons.org
+* **Digital Use, Adaptations, and Digital Scenarios (CC BY 4.0):** Licensed under the Creative Commons Attribution 4.0 International License (`CC BY 4.0`). You are free to share, adapt, and commercially distribute digital works (such as custom digital scenarios and PnP files) provided that you give appropriate credit.
+* **Commercial Printed Products (CC BY-NC 4.0):** Licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (`CC BY-NC 4.0`). Commercial printing, manufacturing, and distribution of physical copies or boxed editions are prohibited without prior written permission or a separate commercial agreement with the copyright holder.
+
+You may obtain copies of these licenses in the accompanying `LICENSE-DOCS` file or at:
+* https://creativecommons.org
 
 ## 3. Trademarks and Attribution
 Unless explicitly stated otherwise, no trademark licenses are granted under this repository. Any attribution requirements specified in the respective licenses must be preserved in all copies or substantial portions of the materials.

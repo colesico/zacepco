@@ -1,13 +1,10 @@
 = Zacepco - Detective Game Mechanics
 
 © 2026 V. Larionov.  
-CC BY 4.0 License
+Licenses:
 
-== About the Document
-
-This document describes the mechanics of the detective game and sets the general rules by which it should be built.  
-An integral addition to these mechanics for the integrity of the game are *crime scenarios* (сценарии преступления), which describe the plot component.  
-The mechanics themselves are essentially a *framework* (фреймворк) for a deductive detective game with elements of randomness.
+* CC BY-NC 4.0 for commercial printed products
+* CC BY 4.0 for everything else (custom digital scenarios, PnP)s.
 
 == Crime Scenario
 

@@ -50,7 +50,6 @@
                 <executions>
                     <execution>
                         <id>convert-to-html</id>
-                        <!-- <phase>generate-resources</phase> -->
                         <phase>process-classes</phase>
                         <goals>
                             <goal>process-asciidoc</goal>
@@ -60,6 +59,7 @@
                             <outputDirectory>${project.build.directory}/classes/colesico/zacepco/docman/ui/tmpl/inc
                             </outputDirectory>
                             <backend>html</backend>
+                            <standalone>false</standalone>
                             <attributes>
                                 <attribute-missing>warn</attribute-missing>
                                 <source-highlighter>coderay</source-highlighter>
