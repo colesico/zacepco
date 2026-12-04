@@ -21,13 +21,13 @@
 
   function getEntityName(entityId) {
     if (!script || !entityId) return entityId;
-    return (
+    const name =
       script.crime?.personages?.[entityId]?.name ||
       script.crime?.scene?.locations?.[entityId]?.name ||
       script.crime?.clues?.[entityId]?.name ||
-      formatTimestamp(script.crime?.timeline?.[entityId]?.timestamp) ||
-      entityId
-    );
+      formatTimestamp(script.crime?.timeline?.[entityId]?.timestamp);
+
+    return name ? `${name} (${entityId})` : entityId;
   }
 
   function formatTimestamp(ts) {
@@ -58,7 +58,7 @@
     if (!pLogs) return [];
     return Object.values(pLogs).map((pLog) => ({
       id: pLog.id,
-      name: script?.crime?.personages?.[pLog.id]?.name ?? pLog.id,
+      name: getEntityName(pLog.id),
       log: pLog.log ?? {}
     }));
   });
