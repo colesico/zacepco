@@ -61,6 +61,7 @@
                             <backend>html</backend>
                             <standalone>false</standalone>
                             <attributes>
+                                <showtitle>true</showtitle>
                                 <attribute-missing>warn</attribute-missing>
                                 <source-highlighter>coderay</source-highlighter>
                                 <imagesdir>/resources/docman/app/img</imagesdir>

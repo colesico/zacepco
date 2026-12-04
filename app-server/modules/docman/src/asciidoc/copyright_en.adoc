@@ -2,32 +2,32 @@
 :showtitle:
 :imagesdir: /resources/img
 
-The *Zacepco* project is open-source software and a creative framework. Distribution, modification, and use of its components are governed by the licenses and rules outlined below.
+The *Zacepco* project is open-source software and a creative framework. Distribution, modification, and use of its components are governed by the licenses and rules specified below.
 
-== 1. Source Code and Framework
+== 1. Software Code and Framework
 
 * The source code of the Master App, scripts, generation templates, and technical architecture of the *Zacepco* framework are distributed under the *Apache License 2.0*.
-* You are free to use, modify, distribute, and integrate the code into your own projects, provided that you retain all copyright notices and a copy of the license.
+* You are free to use, modify, distribute, and integrate the code into your own projects, provided that you retain the copyright notices and the text of the license.
 
 == 2. Game Rules, Scenarios, and Design Layouts
 
-* The rulebook texts, core detective scenarios, illustrations, icons, and PnP card layouts are licensed under *Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)*, subject to the additional commercial permissions specified in Section 5.
-* You are free to copy, distribute, adapt, and build upon these materials for non-commercial purposes, provided you give appropriate credit to the *Zacepco* project and include a link to the original source.
+* The texts of rules, mechanics, *core* detective scenarios, and other related materials—including those created by the community and incorporated into the official repository—are distributed under the free *Creative Commons Attribution 4.0 International (CC BY 4.0)* license.
+* You have the right to freely copy, distribute, adapt, and use these core components for any purpose, provided that you give appropriate credit to the *Zacepco* project and community contributors, along with a link to the original source.
+* The terms for commercial distribution and sale of author-created (custom) scenarios are governed separately in Section 5.
 
 == 3. Trademarks and Attribution
 
-* The *Zacepco* name and official project logo belong to their creators. When creating third-party scenarios and modifications, you may indicate technical compatibility with the framework (e.g., *"Created for Zacepco"*), but you may not use the official logo or present third-party products as official releases without separate written permission.
-* All third-party libraries, fonts, and graphic assets used in the project belong to their respective copyright holders and are governed by their own licenses.
+* The name *Zacepco* and the official project logo belong to its creators. When creating third-party scenarios and modifications, you are permitted to indicate technical compatibility with the framework (e.g., *"Created for Zacepco"*), but you are prohibited from using the official logo or passing off third-party products as official releases without separate permission.
+* All third-party libraries, fonts, and graphic assets used in the project belong to their respective copyright holders and are used in accordance with their own licenses.
 
 == 4. Copyright for User-Generated Content
 
-* Exclusive rights to new detective scenarios, storylines, and artwork created by the community remain with their respective authors.
-* By submitting materials to the official project repository (via Pull Request), the author agrees to their publication and distribution under the project's open licenses.
+* Exclusive rights to new detective scenarios, storylines, and graphics created by the community remain with their respective authors.
+* By submitting their materials to the official project repository (via a Pull Request), the author agrees to their publication and distribution under the terms of the project's open licenses.
 
 == 5. Commercial Use and Sale of Custom Scenarios
 
-* *Digital and PnP Scenarios:* Authors of custom scenarios are permitted to freely sell their original works in digital format (including Print-and-Play files) on any platform without paying royalties or fees to the creators of *Zacepco*.
-* *Commercial Print Editions:* The production and sale of physical print runs (boxed editions, card decks, and printed materials) built on the framework or bearing the *Zacepco* compatibility mark are governed by separate commercial licensing terms, the current version of which is published in the official project repository.
-* At the current stage of the project, no royalties are charged for print runs; however, the copyright holders reserve the right to introduce commissions or mandatory registration for new commercial print releases in the future.
-* For any commercial distribution of a scenario, the author must credit the *Zacepco* framework and include a link to the official project resource.
-* Players who have legally purchased a third-party scenario are free to load and run it in the official *Zacepco* Master App.
+* *Digital and PnP Scenarios:* Authors of custom scenarios have the right to freely sell their original works in digital form (including electronic Print-and-Play files) on any platform without paying royalties or commissions to the creators of the *Zacepco* project.
+* *Commercial Printed Editions:* The production and sale of physical print runs (boxed editions, card sets, and printed matter) created on the basis of the framework or using the *Zacepco* compatibility logo are governed by separate commercial licensing terms, the current version of which is published in the official project repository.
+* In any commercial distribution of a scenario, the author must indicate that the game uses the *Zacepco* framework and include a link to the official project resource.
+* Players who have legally purchased a third-party scenario may freely load and run it in the official *Zacepco* Master App.

@@ -1,11 +1,5 @@
 = Zacepco - Detective Game Mechanics
 
-© 2026 V. Larionov.  
-Licenses:
-
-* CC BY-NC 4.0 for commercial printed products
-* CC BY 4.0 for everything else (custom digital scenarios, PnP)s.
-
 == Crime Scenario
 
 Within the mechanics, a scenario describes a crime that has *already occurred*.  
@@ -779,3 +773,11 @@ The investigation's conclusions are compared with the answers. A decision is mad
 
 A scenario is defined as a zip archive of a specific structure.
 The main file inside the zip archive is script.yaml — a scenario document of a specific format that describes the actual scenario.
+
+----
+© 2026 V. Larionov.  
+Licenses:
+
+* CC BY-NC 4.0 for commercial printed products
+* CC BY 4.0 for everything else (custom digital scenarios, PnP)s.
+----
