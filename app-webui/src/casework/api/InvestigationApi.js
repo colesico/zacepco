@@ -15,8 +15,9 @@ export async function updateStatus(investigationId, status) {
     return restletUtils.restletPut(url, {}, params);
 }
 
-export async function findInvestigationContext(id){
-	return await restletUtils.restletGet(`/casework/api/investigation/${id}/context`);
+export async function findInvestigationContext(id, answers) {
+  const params = answers !== undefined ? { answers } : {};
+  return await restletUtils.restletGet(`/casework/api/investigation/${id}/context`, params);
 }
 
 export async function findPersonalInvestigation(scriptId) {
