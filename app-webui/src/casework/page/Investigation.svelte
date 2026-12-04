@@ -171,6 +171,16 @@
     {#if isInvestigationClosed}
       <div class="alert alert-danger py-2 px-3 mb-3" role="alert">
         <i class="fas fa-lock me-2"></i>Дело закрыто.
+        <a
+          href="#/investigation/{id}/answers"
+          class="alert-link ms-1"
+          onclick={(e) => {
+            e.preventDefault();
+            push(`/investigation/${id}/answers`);
+          }}
+        >
+          Посмотреть ответы
+        </a>
       </div>
     {/if}
 
