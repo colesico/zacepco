@@ -1,0 +1,25 @@
+= Terms of Use
+:showtitle:
+:imagesdir: /resources/img
+
+These Terms of Use govern your access to and use of the *Zacepco* framework, Master App, scenarios, and related materials (hereinafter referred to as the "Project"). By using any materials or software of the Project, you acknowledge that you have read, understood, and agree to be bound by the terms set forth below.
+
+== 1. General Provisions and License
+
+* The Project is open-source and is provided to users under the terms of the *CC BY-NC 4.0* license (for rules, scenarios, and layouts) and the *Apache 2.0* license (for source code). Terms governing commercial use and the sale of custom scenarios are regulated by the *"Copyright and Licenses"* document.
+* Users are permitted to run the Master App, play existing scenarios, create custom content, and print PnP (Print-and-Play) layouts for personal use at their own discretion and risk.
+
+== 2. Disclaimer of Warranties and Limitation of Liability
+
+* The materials, source code, scenarios, and Master App are provided on an *"AS IS"* and *"AS AVAILABLE"* basis, without any warranties of any kind, either express or implied.
+* The developers and authors of the Project do not warrant that the application will operate uninterrupted or error-free, that story data will be accurate, or that the materials will meet your specific expectations.
+* Under no circumstances shall the authors or contributors of the Project be held liable for any direct, indirect, incidental, consequential, or other damages (including, without limitation, loss of data, device malfunctions, or printing costs) arising out of the use or inability to use the Project.
+
+== 3. User Content and Storylines
+
+* All events, characters, and crimes depicted in the Project's scenarios are entirely fictitious. Any resemblance to actual persons, living or dead, organizations, or actual events is purely coincidental.
+* Full responsibility for the content of third-party and user-created scenarios rests solely with their respective authors.
+
+== 4. Changes to These Terms
+
+* The developers reserve the right to update or modify these Terms of Use at any time without prior notice. The most current version is always available in the Project's GitHub repository.

@@ -1,0 +1,17 @@
+{% extends "$genericUiTmpl/layout/PlainPage"%}
+{% import "$genericUiTmpl/macro/Errors" %}
+
+{% block headTitle %}
+Документация и руководства
+{% endblock%}
+
+{% block headCss %}
+<link href="/resources/docman/app/css/docman.css" rel="stylesheet">
+{% endblock%}
+
+{% block pageContent %}
+<div class="container">
+<br/>
+{% include vm %}
+</div>
+{% endblock%}

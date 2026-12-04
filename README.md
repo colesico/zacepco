@@ -1,40 +1,46 @@
-# Zacepco
+:showtitle:
+:imagesdir: /resources/img
 
-Zacepco is an open framework for fans of tabletop detective games, both players and authors.
+# About Zacepco
 
-During the game, the **full picture of the crime** is gradually reconstructed based on discovered clues — who, where, when, and why.
+Zacepco is an open, free tabletop detective game framework.
 
-The game uses physical components of board games (location, character, and clue cards) and a digital assistant — the **Master Program**, which controls the investigation process, protects against spoilers, and provides information only when your deduction proves correct.
+## Elements of Zacepco
 
-## Game model
+- *Mechanics* — the core element of the framework. It sets the general rules that structure the gameplay.
+- *Scenarios* — an essential addition to the mechanics. They describe the storyline of the game and all game components. Every game takes place within a scenario. You can use pre-made scenarios or create your own.
+- *Master App* — guides the game process according to the scenario and game mechanics. Based on the scenario, it allows you to generate design layouts of game components for self-printing (PnP layouts).
+- *Game Entities* — the game operates with four game entities: characters, locations, clues, and time. They are represented as cards.
+- *Timeline* — the crime under investigation is divided into separate time intervals. Players reconstruct the suspects' routes and actions, linking clues to specific times.
+- *Investigative Actions* — three investigative actions are used: searching, interrogating characters, and conducting forensics. Each action requires spending resources from the investigation budget.
+- *Investigation Focuses* — to enhance the deductive aspect of investigative actions, a focus-of-attention mechanic is used to determine what the inquiry targets.
+- *Element of Chance* — models random factors in the investigation process. The degree of randomness can be adjusted by the players.
 
-- **Scenarios** — a scenario of a committed crime in the form of a zip file. They describe the plot component of the game and contain additions to the game components. Scenarios are intended to be loaded into the Master Program. Any game takes place according to a scenario. You can use ready-made ones or create your own.
-- **Game entities** — characters, locations, clues, and time. Some of them are hidden or false.
-- **Investigative actions** — searching locations, interrogating characters, and expertise. Each requires spending resources and is subject to random factors (D12 die).
-- **Investigation focuses** — you do not simply “search a location” or question a character; you indicate the focus of attention, what your inquiry is aimed at. This makes the game more deduction-oriented.
-- **Timeline** — the crime is divided into discrete time ticks. You reconstruct the suspects’ routes, their actions, and tie clues to time.
+## How Does the Game Play?
 
-## How does the game proceed?
+1. *Setup* — the scenario is loaded into the Master App. Then, following its instructions, the game setup is arranged using the required set of cards. The cards can be pre-made using PnP layouts or purchased ready-made.
+2. *Investigation* — players take on the role of detectives leading the investigation. A shared budget is allocated for the investigation and spent on investigative actions.
+During the game, based on uncovered clues and connections, the *full picture of the crime* is gradually reconstructed — who, where, when, and why. To do this, hypotheses are formulated, and new clues and connections are discovered through focus of attention and dice rolls with the help of the Master App. Detectives earn points for correct hypotheses.
+3. *Finale* — once confident that the crime is solved or when the investigation budget runs out, the case must be closed. Detectives check their conclusions against the answers and tally the points earned for deductive accuracy during the investigation.
 
-1. **Preparation** — load the scenario into the Master Program. Then, following its instructions, use the base set of cards, print the additions from the scenario, and form the game setup.
-2. **Investigation** — spend the shared investigation budget (resource) on investigative actions. Formulate hypotheses (focuses), roll the die, discover new clues and connections.
-3. **Finale** — when you are confident that the crime has been solved or when the resource is exhausted, compare your conclusions with the “Answers” section and count the points for deduction accuracy obtained during the investigation.
+## Who Might Be Interested?
 
-Everything is simple, but it requires genuine analytical thinking.
+- *Players* — a new experience in solving crimes in detective games, where your mind and intuition matter most rather than luck!
+- *Mystery Writers* — the ability to create crime scenarios of varying complexity without programming, leveraging the framework's capabilities. Focus on the story!
 
-## Who may find this interesting?
 
-- **Authors of detective stories** — the ability to create a crime scenario of any complexity without programming, using the framework’s capabilities. Focus on the plot!
-- **Players** — a new experience of solving crimes in detective games, where what matters first is not luck, but your mind and intuition!
+## Get Started Now
 
-## Start now
+- Read the rules.
+- Load a ready-made scenario into the Master App and try playing.
 
-- Study the [full documentation](link-to-docs)
-- Load a ready-made scenario into the Master Program and try playing
+## Support the Project
 
-## Support the project
+Zacepco is an open-source project distributed under the CC BY 4.0 and Apache 2.0 licenses.
 
-Zacepco is open and distributed under the CC BY 4.0 license.
+- Star the project on GitHub if the idea resonates with you.
+- Fork the repository and submit a pull request — improvements, new scenarios, and ideas are warmly welcomed.
 
-- Star the project if the idea resonates with you.
-- Fork the repository and send pull requests — improvements, new scenarios, and ideas are warmly welcomed.
+---
+
+link:app-server/modules/docman/src/asciidoc/zacepco-mechanics_en.adoc[Mechanics Description]

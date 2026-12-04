@@ -1,7 +1,0 @@
-= Script document reference
-
-script.yaml
-[source,yaml]
-----
-include::../app-main/modules/script-lib/src/main/resources/script.yaml[]
-----

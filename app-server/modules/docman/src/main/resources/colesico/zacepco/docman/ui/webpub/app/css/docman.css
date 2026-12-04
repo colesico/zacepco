@@ -1,0 +1,9 @@
+li p {
+   display: inline;
+   white-space: normal;
+}
+
+li {
+  white-space: nowrap;
+}
+
