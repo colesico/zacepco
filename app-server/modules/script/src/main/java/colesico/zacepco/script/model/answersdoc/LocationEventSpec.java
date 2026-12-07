@@ -1,12 +1,13 @@
-package colesico.zacepco.script.model.scriptdoc;
+package colesico.zacepco.script.model.answersdoc;
 
+import colesico.zacepco.script.model.scriptdoc.ClueSpec;
+import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
+import colesico.zacepco.script.model.scriptdoc.TickSpec;
 import colesico.zacepco.script.yaml.YamlComment;
 import colesico.zacepco.script.yaml.YamlCompact;
 import colesico.zacepco.script.yaml.YamlIgnore;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**

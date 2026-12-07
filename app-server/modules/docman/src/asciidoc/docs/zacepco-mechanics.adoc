@@ -1,14 +1,5 @@
 = Zacepco - Detective Game Mechanics
 
-© 2026 V. Larionov.  
-CC BY 4.0 License
-
-== About the Document
-
-This document describes the mechanics of the detective game and sets the general rules by which it should be built.  
-An integral addition to these mechanics for the integrity of the game are *crime scenarios* (сценарии преступления), which describe the plot component.  
-The mechanics themselves are essentially a *framework* (фреймворк) for a deductive detective game with elements of randomness.
-
 == Crime Scenario
 
 Within the mechanics, a scenario describes a crime that has *already occurred*.  
@@ -782,3 +773,11 @@ The investigation's conclusions are compared with the answers. A decision is mad
 
 A scenario is defined as a zip archive of a specific structure.
 The main file inside the zip archive is script.yaml — a scenario document of a specific format that describes the actual scenario.
+
+----
+© 2026 V. Larionov.  
+Licenses:
+
+* CC BY-NC 4.0 for commercial printed products
+* CC BY 4.0 for everything else (custom digital scenarios, PnP)s.
+----

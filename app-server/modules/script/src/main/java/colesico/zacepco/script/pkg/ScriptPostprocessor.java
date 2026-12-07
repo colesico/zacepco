@@ -12,20 +12,14 @@ public class ScriptPostprocessor implements ReadPostprocessor<ScriptDocument> {
 
         for (var personage : document.crime.personages.entrySet()) {
             personage.getValue().id = personage.getKey();
-            for (var personageEvent : personage.getValue().log.entrySet()) {
-                personageEvent.getValue().tick = personageEvent.getKey();
-            }
-        }
-
-        for (var clue : document.crime.clues.entrySet()) {
-            clue.getValue().id = clue.getKey();
         }
 
         for (var location : document.crime.scene.locations.entrySet()) {
             location.getValue().id = location.getKey();
-            for (var locationEvent : location.getValue().log.entrySet()) {
-                locationEvent.getValue().tick = locationEvent.getKey();
-            }
+        }
+
+        for (var clue : document.crime.clues.entrySet()) {
+            clue.getValue().id = clue.getKey();
         }
 
         for (var way : document.crime.scene.ways.entrySet()) {

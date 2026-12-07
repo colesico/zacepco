@@ -1,0 +1,15 @@
+{% extends "$core/ui/tmpl/layout/PlainPage"%}
+{% import "$core/ui/tmpl/macro/Errors" %}
+{% block headTitle%}
+{% t9nDictionary "$docman/ui/t9n/Strings" %}
+{{'HeadTitle'|t9n}} |
+{% endblock %}
+{% block headCss %}
+<link href="/docman/resources/app/css/docman.css" rel="stylesheet">
+{% endblock%}
+{% block pageContent %}
+<div class="container">
+    <br/>
+    {% include vm %}
+</div>
+{% endblock %}

@@ -23,14 +23,24 @@
                    data-bs-toggle="dropdown"
                    aria-haspopup="true"
                    aria-expanded="false">
-                    Help
+                    {{ "AboutGame"|t9n(uiStrings) }}
+                </a>
+                <div class="dropdown-menu" aria-labelledby="menuItemHelp">
+                    <a class="dropdown-item" href="/docman/zacepco-rulebook">Правила игры</a>
+                    <a class="dropdown-item" href="/docman/zacepco-mechanics">Игровая механика</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="menuItemHelp" role="button"
+                   data-bs-toggle="dropdown"
+                   aria-haspopup="true"
+                   aria-expanded="false">
+                    {{ "About"|t9n(uiStrings) }}
                 </a>
                 <div class="dropdown-menu" aria-labelledby="menuItemHelp">
                     <a class="dropdown-item" href="/docman/about">О проекте</a>
-                    <a class="dropdown-item" href="/docman/agreement">Пользовательское соглашение</a>
-                    <a class="dropdown-item" href="/docman/rules">Правила сервиса</a>
-                    <a class="dropdown-item" href="/docman/copyright">Правообладателям</a>
-                    <a class="dropdown-item" href="/docman/faq">Частые вопросы</a>
+                    <a class="dropdown-item" href="/docman/terms">Пользовательское соглашение</a>
+                    <a class="dropdown-item" href="/docman/copyright">Авторские права и лицензии</a>
                     <a class="dropdown-item" href="/docman/contacts">Контакты</a>
                 </div>
             </li>

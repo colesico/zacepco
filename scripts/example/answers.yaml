@@ -1,0 +1,213 @@
+
+# Full crime fabula
+fabula: |
+  Solid (PSLD) met Transparent (PTRN) in the castle (LCST),
+  killed him, carried the body across the sunny beach (LBCH)
+  to the hill (LMNT) and buried it there, then disposed of
+  the remaining evidence at the camping (LCMP).
+
+# Planned crime solving strategy.
+# Example for location search:
+# - inspection: SEARCH
+# target: L2
+# focus: [T4,C2]
+# result: C5
+strategy:
+- 
+  # Inspection type
+  # Possible values: SEARCH, INTERROGATION, EXAMINATION
+  inspection: INTERROGATION
+  
+  # Entity ID to inspect
+  target: PFCE
+  
+  # Detective focus
+  focus: [T2, LCST]
+  
+  # Clue obtained
+  result: CPEN
+- inspection: SEARCH
+  target: LCST
+  focus: [T4, PSLD]
+  result: CHMR
+- inspection: SEARCH
+  target: LMNT
+  focus: [T6, PSLD]
+  result: CBRY
+- inspection: INTERROGATION
+  target: PJOY
+  focus: [T5, LHSE]
+  result: CKEY
+- inspection: SEARCH
+  target: LHSE
+  focus: [T1, LHSE]
+  result: CCLK
+
+# Personage answers
+personages:
+  PFCE:
+    
+    # Personage log for each tick
+    # Used to verify the investigation's findings (answers)
+    log:
+      T1:
+        
+        # Personage destination location for tick
+        # Initial character location not specified - it refers to the previous tick
+        location: LCST
+        
+        # Clues linked to this personage during the tick
+        clues: [CFPR]
+      T2:
+        location: LCST
+        clues: [CPEN]
+      T3:
+        location: LBCH
+      T4:
+        location: LHSE
+      T5:
+        location: LHSE
+      T6:
+        location: LHSE
+      T7:
+        location: LHSE
+  PJOY:
+    log:
+      T1:
+        location: LBCH
+      T2:
+        location: LBCH
+      T3:
+        location: LBCH
+      T4:
+        location: LBCH
+      T5:
+        location: LHSE
+        clues: [CKEY]
+      T6:
+        location: LHSE
+      T7:
+        location: LHSE
+  PTRN:
+    log:
+      T1:
+        location: LCMP
+        clues: [CGUN]
+      T2:
+        location: LRIV
+      T3:
+        location: LBCH
+      T4:
+        location: LCST
+      T5:
+        location: LBCH
+      T6:
+        location: LMNT
+      T7:
+        location: LMNT
+  PSLD:
+    log:
+      T1:
+        location: LCST
+      T2:
+        location: LCST
+      T3:
+        location: LCST
+      T4:
+        location: LCST
+      T5:
+        location: LBCH
+      T6:
+        location: LMNT
+      T7:
+        location: LCMP
+
+# Scene answers
+scene:
+  locations:
+    LCST:
+      
+      # Location log
+      # Each element corresponds to a time tick
+      log:
+        T1:
+          
+          # Personages whose destination is this location for the given tick
+          personages: [PFCE, PSLD]
+          
+          # Clues linked to this location during the tick
+          clues: [CSGT]
+        T2:
+          personages: [PFCE, PSLD]
+        T3:
+          personages: [PJOY, PSLD]
+        T4:
+          personages: [PSLD, PTRN]
+          clues: [CHMR, CGLS]
+    LBCH:
+      log:
+        T1:
+          personages: [PJOY]
+        T2:
+          personages: [PJOY]
+        T3:
+          personages: [PFCE, PTRN]
+        T4:
+          personages: [PJOY]
+        T5:
+          personages: [PSLD, PTRN]
+    LCMP:
+      log:
+        T1:
+          personages: [PTRN]
+        T7:
+          personages: [PSLD]
+    LHSE:
+      log:
+        T1:
+          clues: [CCLK]
+        T4:
+          personages: [PFCE]
+        T5:
+          personages: [PFCE, PJOY]
+        T6:
+          personages: [PFCE, PJOY]
+        T7:
+          personages: [PFCE, PJOY]
+    LRIV:
+      log:
+        T2:
+          personages: [PTRN]
+    LMNT:
+      log:
+        T6:
+          personages: [PSLD, PTRN]
+          clues: [CBRY]
+        T7:
+          personages: [PTRN]
+
+# Clue answers
+clues:
+  CFPR: {}
+  CSGT: {}
+  CHMR:
+    
+    # Target entity IDs this clue actually points to.
+    # Leave empty if this is a false clue (red herring).
+    leadsTo: [LMNT, PSLD]
+  CCLK:
+    leadsTo: [LHSE]
+  CKEY:
+    leadsTo: [PJOY, LHSE]
+  CGLS:
+    leadsTo: [PTRN, LCST]
+  CPEN:
+    leadsTo: [PSLD]
+  CGUN:
+    leadsTo: [PTRN]
+  CBRY:
+    leadsTo: [PTRN, LMNT, PSLD]
+  CEXP:
+    leadsTo: [CFPR, CGLS]
+  CEXN:
+    leadsTo: [CGUN, CKEY]

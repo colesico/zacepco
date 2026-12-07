@@ -22,26 +22,11 @@ public final class ClueSpec extends EntitySpec<ClueSpec.Id> {
     public Boolean discovered = false;
 
     @YamlComment(text = {
-            "False clue or not",
-            "Default: false",
-            "Used as answers to verify the investigation's findings"
-    })
-    @YamlCompact
-    public Boolean falsity = false;
-
-    @YamlComment(text = {
             "Entities opened when this clue becomes discovered: ",
             "characters, locations, ways, other clues"
     })
     @YamlCompact
     public Set<TId> uncovers = new LinkedHashSet<>();
-
-    @YamlComment(text = {
-            "Target entities this clue logically points to",
-            "Used as answers to verify the investigation results"
-    })
-    @YamlCompact
-    public Set<TId> leadsTo = new LinkedHashSet<>();
 
     public static final class Id extends TId {
 

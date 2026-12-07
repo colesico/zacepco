@@ -3,6 +3,7 @@ package colesico.zacepco.script.test;
 import colesico.framework.ioc.Ioc;
 import colesico.framework.ioc.IocBuilder;
 import colesico.framework.ioc.key.ClassedKey;
+import colesico.zacepco.script.model.answersdoc.AnswersDocument;
 import colesico.zacepco.script.pkg.*;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import org.testng.annotations.BeforeClass;
@@ -30,15 +31,19 @@ public class ScriptTest {
     public void testCreateScriptPackage() throws IOException {
         YamlReader reader = ioc.instance(YamlReader.class);
 
-        // Initial script document
-        var scriptFile = "script.yaml";
-        ScriptDocument script = reader.read(Files.newInputStream(scriptDir.resolve(scriptFile)), ScriptDocument.class);
+
+        ScriptDocument script = reader.read(Files.newInputStream(scriptDir.resolve(ScriptPackage.SCRIPT_DOCUMENT)), ScriptDocument.class);
+        AnswersDocument answers = reader.read(Files.newInputStream(scriptDir.resolve(ScriptPackage.ANSWERS_DOCUMENT)), AnswersDocument.class);
 
         try (ScriptPackage scriptPackage = ioc.instance(ScriptPackage.class)) {
-            ScriptDocumnetResource scriptDocumnetResource = scriptPackage.scriptDocument();
+            var scriptDocumnetResource = scriptPackage.scriptDocument();
             scriptDocumnetResource.write(script);
+
+            var answersDocumnetResource = scriptPackage.answersDocument();
+            answersDocumnetResource.write(answers);
+
             // Target script file
-            scriptPackage.exportTo(userDir.resolve("target/script.zsp.zip").toFile());
+            scriptPackage.exportTo(userDir.resolve("target/simple-script.zip").toFile());
         }
 
     }
@@ -55,7 +60,7 @@ public class ScriptTest {
             IO.println("resource: " + rp.asString());
         }
 
-        scriptPackage.exportTo(userDir.resolve("target/example.zsp.zip").toFile());
+        scriptPackage.exportTo(userDir.resolve("target/example-script.zip").toFile());
 
 
     }

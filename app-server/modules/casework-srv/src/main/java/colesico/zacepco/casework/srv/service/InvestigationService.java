@@ -127,9 +127,12 @@ public class InvestigationService {
 
         var result = invManager.searchManager().search(entityId, detectiveFocus, d12);
 
-        if (result instanceof ClueResult
-                || result instanceof CluesExhausted) {
+        if (result instanceof CluesExhausted
+                || result instanceof ClueResult) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
+            if (result.currentBudget < 0) {
+                investigationDao.updateInvestigationStatus(investigationId, InvestigationStatus.CLOSED);
+            }
         }
 
         return result;
@@ -147,11 +150,15 @@ public class InvestigationService {
 
         var result = invManager.interrogationManager().interrogate(personageId, detectiveFocus, d12);
 
-        if (result instanceof InterrogationClue
-                || result instanceof InterrogationUnproductive
+        if (result instanceof CluesExhausted
+                || result instanceof InterrogationClue
                 || result instanceof InterrogationSuperficial
-                || result instanceof CluesExhausted) {
+                || result instanceof InterrogationUnproductive
+        ) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
+            if (result.currentBudget < 0) {
+                investigationDao.updateInvestigationStatus(investigationId, InvestigationStatus.CLOSED);
+            }
         }
 
         return result;
@@ -167,11 +174,15 @@ public class InvestigationService {
         var invManager = new InvestigationManager(script, investigation.state);
 
         var result = invManager.examinationManager().examine(detectiveFocus, d12);
-        if (result instanceof ExaminationClue
+        if (result instanceof CluesExhausted
+                || result instanceof ExaminationClue
                 || result instanceof ExaminationSuperficial
                 || result instanceof ExaminationUnproductive
-                || result instanceof CluesExhausted) {
+        ) {
             investigationDao.updateInvestigationState(investigationId, invManager.state);
+            if (result.currentBudget < 0) {
+                investigationDao.updateInvestigationStatus(investigationId, InvestigationStatus.CLOSED);
+            }
         }
 
         return result;

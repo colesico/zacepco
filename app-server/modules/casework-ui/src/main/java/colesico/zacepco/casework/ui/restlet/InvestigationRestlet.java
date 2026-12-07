@@ -64,14 +64,18 @@ public class InvestigationRestlet {
     }
 
     @Route("./:id/context")
-    public ValueResult<InvestigationContext> findInvestigationContext(@ParamOrigin(Origin.ROUTE) Long id) {
+    public ValueResult<InvestigationContext> findInvestigationContext(@ParamOrigin(Origin.ROUTE) Long id, @ParamOrigin(Origin.QUERY) Boolean answers) {
         var invOpt = investigationService.findInvestigationById(id);
 
         if (invOpt.isPresent()) {
             var inv = invOpt.get();
             var ctx = new InvestigationContext();
             ctx.investigation = inv;
-            ctx.script = scriptService.scriptPackage(inv.scriptId).scriptDocument().read();
+            var scriptPackage = scriptService.scriptPackage(inv.scriptId);
+            ctx.script = scriptPackage.scriptDocument().read();
+            if (answers != null && answers) {
+                ctx.answers = scriptPackage.answersDocument().read();
+            }
             return ValueResult.value(ctx).build();
         } else {
             return ValueResult.empty(InvestigationContext.class).status(204).build();

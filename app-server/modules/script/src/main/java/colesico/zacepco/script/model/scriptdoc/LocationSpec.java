@@ -37,13 +37,6 @@ public final class LocationSpec extends EntitySpec<LocationSpec.Id> {
     @YamlCompact
     public Set<ClueSpec.Id> clues = new LinkedHashSet<>();
 
-    @YamlComment(text = {
-            "Location log",
-            "Each element corresponds to a time tick",
-            "Used to verify the investigation's findings (answers)"
-    })
-    public Map<TickSpec.Id, LocationEventSpec> log = new LinkedHashMap<>();
-
     public static final class Id extends TId {
 
         public Id(String key) {

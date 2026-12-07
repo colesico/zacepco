@@ -1,6 +1,7 @@
 package colesico.zacepco.casework.ui.dto;
 
 import colesico.zacepco.casework.srv.model.Investigation;
+import colesico.zacepco.script.model.answersdoc.AnswersDocument;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 
 public class InvestigationContext {
@@ -14,5 +15,10 @@ public class InvestigationContext {
      * Script document
      */
     public ScriptDocument script;
+
+    /**
+     * Optional answers
+     */
+    public AnswersDocument answers;
 
 }

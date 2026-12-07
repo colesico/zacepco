@@ -11,12 +11,6 @@ import java.util.*;
 public final class CrimeSpec {
 
     @YamlComment(text = {
-            "Full crime fabula",
-            "Used to verify the investigation's findings (answers)"
-    })
-    public String fabula;
-
-    @YamlComment(text = {
             "Crime timeline. Defines all possible ticks",
             "Example: T1: 10:00 or with date  T2: 2025-01-02T20:00",
             "Specify either the time only or the date-time only, mixing formats is not allowed."

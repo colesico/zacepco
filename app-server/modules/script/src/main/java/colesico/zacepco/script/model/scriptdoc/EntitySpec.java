@@ -26,7 +26,8 @@ public abstract class EntitySpec<ID extends TId> {
     public String name = null;
 
     @YamlComment(text = {
-            "Optional description",
+            "Optional entity description.",
+            "Accessible to detectives during the investigation."
     })
     public String description = null;
 

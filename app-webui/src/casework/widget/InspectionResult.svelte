@@ -44,7 +44,7 @@
 
   const matchedIdsText = $derived.by(() => {
     const ids = Array.isArray(result?.matchedIds) ? result.matchedIds : [];
-    return ids.join(' ');
+    return ids.map(resolveEntityName).join(', ');
   });
 
   const matchedTypesText = $derived.by(() => {
@@ -78,6 +78,14 @@
     if (id.startsWith('C')) {
       const name = crime.clues?.[id]?.name;
       return name ? `${name} (${id})` : id;
+    }
+    if (id.startsWith('T')) {
+      const ts = crime.timeline?.[id]?.timestamp;
+      if (ts) {
+        const time = ts.split('T')[1]?.slice(0, 5) ?? ts;
+        return `${time} (${id})`;
+      }
+      return id;
     }
     return id;
   }

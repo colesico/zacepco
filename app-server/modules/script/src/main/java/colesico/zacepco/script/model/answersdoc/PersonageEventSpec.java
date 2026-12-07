@@ -1,5 +1,8 @@
-package colesico.zacepco.script.model.scriptdoc;
+package colesico.zacepco.script.model.answersdoc;
 
+import colesico.zacepco.script.model.scriptdoc.ClueSpec;
+import colesico.zacepco.script.model.scriptdoc.LocationSpec;
+import colesico.zacepco.script.model.scriptdoc.TickSpec;
 import colesico.zacepco.script.yaml.YamlComment;
 import colesico.zacepco.script.yaml.YamlCompact;
 import colesico.zacepco.script.yaml.YamlIgnore;

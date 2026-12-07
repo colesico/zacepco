@@ -1,0 +1,23 @@
+= User Agreement
+:showtitle:
+:imagesdir: /resources/img
+
+By using any materials and software of the *Zacepco* project, you confirm your agreement to the terms set forth below.
+
+== Key Terms
+
+* Any materials and software are provided on an *"as is"* and *"as available"* basis
+without any express or implied warranties.
+* The authors and participants of the *Zacepco* project do not guarantee uninterrupted operation of the software
+or the absence of errors, including in the project materials.
+* Under no circumstances shall the authors and participants of the project be liable for any direct, indirect, incidental, or other damages arising from the use or inability to use the materials and software of *Zacepco*.
+
+== User Content and Plots
+
+* All events, characters, and crimes in the *Zacepco* materials are fictional. Any resemblance to real people, organizations, or events is coincidental.
+* Responsibility for the content of third-party and user materials rests entirely with their authors.
+
+== Changes to the Terms
+
+* The developers reserve the right to update and modify this agreement at any time without prior notice.
+The current version is always available in the project repository on GitHub.

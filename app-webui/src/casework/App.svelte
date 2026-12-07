@@ -7,17 +7,19 @@
   import Investigation from './page/Investigation';
   import EntityInspection from './page/EntityInspection';
   import Examination from './page/Examination';
+  import Answers from './page/Answers';
 
   
   const routes = {
     '/script': ScriptList,
-	'/script/add': ScriptAdd,
-	'/script/:id': ScriptOverview,
-	'/investigation/start/:id': InvestigationStart,
-	'/investigation/:id': Investigation,
-	'/investigation/:investigationId/inspection/:entityId': EntityInspection,
-	'/investigation/:investigationId/examination': Examination,
-	'/': ScriptList
+    '/script/add': ScriptAdd,
+    '/script/:id': ScriptOverview,
+    '/investigation/start/:id': InvestigationStart,
+    '/investigation/:id': Investigation,
+    '/investigation/:investigationId/inspection/:entityId': EntityInspection,
+    '/investigation/:investigationId/examination': Examination,
+    '/investigation/:id/answers': Answers,
+    '/': ScriptList
   };
   
 </script>
