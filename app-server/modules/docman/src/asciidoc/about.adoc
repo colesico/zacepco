@@ -1,42 +1,42 @@
 :showtitle:
 :imagesdir: /resources/img
 
-# О проекте Zacepco
+# About Zacepco
 
-Zacepco — это открытый, свободный фреймворк настольной детективной игры.
+Zacepco is an open, free tabletop detective game framework.
 
-## Элементы Zacepco
+## Elements of Zacepco
 
-- *Механика* — ключевой элемент фреймворка. Задаёт общие правила, по которым строится игровой процесс.
-- *Сценарии* — неотъемлемое дополнение к механике. Описывают сюжетную составляющую игры и все игровые компоненты. Любая игра происходит в рамках сценария. Вы можете использовать готовые сценарии или создавать свои.
-- *Мастер-программа* — ведёт процесс игры согласно сценарию и игровой механике. Позволяет на основе сценария получить дизайн-макеты игровых компонентов для самостоятельного изготовления (PnP-макеты).
-- *Игровые сущности* — игра оперирует четырьмя игровыми сущностями: персонажи, локации, улики и время. Они представлены в виде карточек.
-- *Таймлайн* — расследуемое преступление разбито на отдельные интервалы времени. Игроки восстанавливают маршруты подозреваемых, их действия и привязывают улики ко времени.
-- *Следственные действия* — используются три следственных действия: обыск, допрос персонажей и экспертиза. Каждое действие требует затрат ресурса из бюджета расследования.
-- *Фокусы расследования* — для усиления роли дедуктивной составляющей в следственных действиях используется механика фокусов внимания — того, на что направлены изыскания.
-- *Элемент случайности* — моделирует случайные факторы процесса расследования. Степень влияния случайности может регулироваться игроками.
+- *Mechanics* — the core element of the framework. It sets the general rules that structure the gameplay.
+- *Scenarios* — an essential addition to the mechanics. They describe the storyline of the game and all game components. Every game takes place within a scenario. You can use pre-made scenarios or create your own.
+- *Master App* — guides the game process according to the scenario and game mechanics. Based on the scenario, it allows you to generate design layouts of game components for self-printing (PnP layouts).
+- *Game Entities* — the game operates with four game entities: characters, locations, clues, and time. They are represented as cards.
+- *Timeline* — the crime under investigation is divided into separate time intervals. Players reconstruct the suspects' routes and actions, linking clues to specific times.
+- *Investigative Actions* — three investigative actions are used: searching, interrogating characters, and conducting forensics. Each action requires spending resources from the investigation budget.
+- *Investigation Focuses* — to enhance the deductive aspect of investigative actions, a focus-of-attention mechanic is used to determine what the inquiry targets.
+- *Element of Chance* — models random factors in the investigation process. The degree of randomness can be adjusted by the players.
 
-## Как проходит игра?
+## How Does the Game Play?
 
-1. *Подготовка* — сценарий загружается в Мастер-программу. Далее по её инструкциям, используя набор нужных карточек, формируется игровой сетап. Карточки могут быть заранее изготовлены по PnP-макетам или же приобретены готовые.
-2. *Расследование* — игроки выступают в роли детективов, ведущих следствие. На расследование выделяется общий бюджет, который тратится на следственные действия.
-В процессе игры планомерно, на основе выявленных улик и связей восстанавливается *полная картина преступления* — кто, где, когда и почему. Для этого формулируются гипотезы, путём фокусов внимания и бросков кубика с помощью Мастер-программы обнаруживаются новые улики и связи. Детективы зарабатывают очки на правильных гипотезах.
-3. *Финал* — при уверенности, что преступление раскрыто, или когда бюджет расследования исчерпан, дело должно быть закрыто. Детективы сверяют свои выводы с ответами и подсчитывают очки за точность дедукции, полученные в процессе расследования.
+1. *Setup* — the scenario is loaded into the Master App. Then, following its instructions, the game setup is arranged using the required set of cards. The cards can be pre-made using PnP layouts or purchased ready-made.
+2. *Investigation* — players take on the role of detectives leading the investigation. A shared budget is allocated for the investigation and spent on investigative actions.
+During the game, based on uncovered clues and connections, the *full picture of the crime* is gradually reconstructed — who, where, when, and why. To do this, hypotheses are formulated, and new clues and connections are discovered through focus of attention and dice rolls with the help of the Master App. Detectives earn points for correct hypotheses.
+3. *Finale* — once confident that the crime is solved or when the investigation budget runs out, the case must be closed. Detectives check their conclusions against the answers and tally the points earned for deductive accuracy during the investigation.
 
-## Кому это может быть интересно?
+## Who Might Be Interested?
 
-- *Игрокам* — новый опыт раскрытия преступлений в детективных играх, где в первую очередь важна не удача, а ваш ум и интуиция!
-- *Авторам детективных сюжетов* — возможность создания сценария преступления разной сложности без программирования, с использованием возможностей фреймворка. Сосредоточьтесь на сюжете!
+- *Players* — a new experience in solving crimes in detective games, where your mind and intuition matter most rather than luck!
+- *Mystery Writers* — the ability to create crime scenarios of varying complexity without programming, leveraging the framework's capabilities. Focus on the story!
 
 
-## Начните сейчас
+## Get Started Now
 
-- Изучите правила.
-- Загрузите готовый сценарий в Мастер-программу и попробуйте сыграть.
+- Read the rules.
+- Load a ready-made scenario into the Master App and try playing.
 
-## Поддержите проект
+## Support the Project
 
-Zacepco — открытый проект и распространяется под лицензией CC BY 4.0, Apache 2.0.
+Zacepco is an open-source project distributed under the CC BY 4.0 and Apache 2.0 licenses.
 
-- Поставьте звезду проекту на GitHub, если идея вам близка.
-- Форкните репозиторий и присылайте pull request — улучшения, новые сценарии и идеи горячо приветствуются.
+- Star the project on GitHub if the idea resonates with you.
+- Fork the repository and submit a pull request — improvements, new scenarios, and ideas are warmly welcomed.

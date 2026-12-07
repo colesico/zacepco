@@ -1,35 +1,119 @@
-= Авторские права и лицензии
+= Copyright and Licenses
 :showtitle:
 :imagesdir: /resources/img
 
-Проект *Zacepco* является открытым программным обеспечением и творческим фреймворком. Распространение, изменение и использование его компонентов регулируется лицензиями и правилами, указанными ниже.
+The *Zacepco* project is open-source software and a creative framework.
+The distribution, modification, and use of its components are governed by the licenses
+and rules set forth below. This document applies to all project materials,
+including those hosted in the official repository, and is binding for any use.
 
-== 1. Программный код и фреймворк
+== 1. Software Code and Technical Architecture
 
-* Исходный код Мастер-программы, скрипты, шаблоны генерации и техническая архитектура фреймворка *Zacepco* распространяются под лицензией *Apache License 2.0*.
-* Вы можете свободно использовать, изменять, распространять и встраивать код в свои проекты при условии сохранения уведомлений об авторских правах и текста лицензии.
+* The source code of the Master Program and the technical architecture of the *Zacepco* framework
+are distributed under the *Apache License 2.0*.
+* You may freely use, modify, distribute, and embed the code in your projects,
+provided that copyright notices and the license text are retained.
 
-== 2. Игровые правила, сценарии и дизайн-макеты
+== 2. Game Rules, Mechanics, Scenarios, and Related Materials
 
-* Тексты правил, механик, *базовые* детективные сценарии, и другие сопутствующие материалы, в т.ч. созданные сообществом и включённые в официальный репозиторий, распространяются под свободной лицензией *Creative Commons Attribution 4.0 International (CC BY 4.0)*.
-* Вы вправе свободно копировать, распространять, адаптировать и использовать эти базовые компоненты в любых целях при условии обязательного указания исходного авторства проекта *Zacepco* и участников сообщества с указанием ссылки на первоисточник.
-* Условия коммерческого распространения и продажи авторских (кастомных) сценариев отдельно регламентируются в разделе 5.
+* Game rules, mechanics, scenarios, design layouts, and other related materials of the *Zacepco*
+project, developed by the project authors and community members and hosted in the official
+repository, are distributed under the
+*Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)* license.
+* This means that such materials may be freely copied, distributed, adapted,
+and used for non-commercial purposes, provided that attribution is given in the manner
+set forth in Section 5.
+* Commercial use of project materials without additional permissions is prohibited by default
+and is permitted only in cases expressly provided for in Sections 3 and 4.
 
-== 3. Товарные знаки и упоминания
+== 3. Digital Materials and PnP Products
 
-* Название *Zacepco* и официальный логотип проекта принадлежат его создателям. При создании сторонних сценариев и модификаций разрешается указывать техническую совместимость с фреймворком (например, *«Создано для Zacepco»*), но запрещается использовать официальный логотип и выдавать сторонние продукты за официальные релизы без отдельного разрешения.
-* Все сторонние библиотеки, шрифты и графические ресурсы, используемые в проекте, принадлежат их законным правообладателям и применяются в соответствии с их собственными лицензиями.
+* In addition to the terms of *CC BY-NC 4.0*, the *Zacepco* project grants authors of third-party
+scenarios and materials permission to freely sell their original developments in *digital* form,
+including electronic files for self-printing (Print-and-Play), on any platform,
+without paying royalties or fees to the authors of the source materials of the *Zacepco* project.
+* An *original development* means a scenario or materials created by the author independently.
+Copies, reprints, slightly modified versions, and other derivatives of official *Zacepco*
+materials are not considered original developments.
+* If a scenario uses or adapts project materials, the author must state this
+and comply with the attribution requirements under Section 5. The sale of digital copies
+of official *Zacepco* materials without their *substantial* original reworking by the author is not permitted.
+* PnP files purchased from the author are intended exclusively for personal non-commercial
+use by the end buyer.
+* It is prohibited to sell, transfer, or distribute PnP files intended for
+commercial printing, mass production, resale, or use by third parties
+as printer-ready originals.
 
-== 4. Авторские права на пользовательский контент
+== 4. Printed and Physical Products
 
-* Исключительные права на новые детективные сценарии, сюжеты и графику, созданные сообществом, сохраняются за их авторами.
-* Отправляя свои материалы в официальный репозиторий проекта (через Pull Request), автор соглашается на их публикацию и распространение на условиях открытых лицензий проекта.
+* Commercial sale of physical print runs — boxed versions, card sets,
+printed materials, and other printed and physical editions — is permitted only after separately
+obtaining permission from the authors of the source materials of the *Zacepco* project.
+* The restriction applies to any commercial distribution of physical copies regardless
+of the number of copies, including single copies, print-on-demand,
+and the sale of individual physical components, accessories, and packaging.
+* Producing single copies for personal *non-commercial* use through printing services
+is permitted and does not require separate permission.
+* Permission is valid only in written (electronic) form from
+the author of the materials of the *Zacepco* project used, and must contain details about the product,
+print run, territory, duration, and amount of remuneration.
+Silence or failure to respond does not constitute permission.
 
-== 5. Коммерческое использование и продажа пользовательских сценариев
+== 5. Attribution and Source Identification
 
-Для коммерческого использования  Creative Commons Attribution-NonCommercial 4.0 International
+* In any distribution of project materials, it is necessary to indicate a link to the official
+resource of the *Zacepco* project, the authors of the source materials, and a link to the applicable license.
+* Attribution must be placed in a prominent location: on the sales or publication page,
+in the file itself, and for physical products — on the packaging or in accompanying materials.
+* Indicating only a link to the *Zacepco* website without the other details does not replace full
+attribution.
 
-* *Цифровые и PnP-сценарии:* авторы пользовательских сценариев имеют право свободно продавать свои оригинальные разработки в цифровом виде (включая электронные файлы для самостоятельной печати — Print-and-Play) на любых площадках без уплаты роялти или комиссий создателям проекта *Zacepco*.
-* *Печатные коммерческие издания:* выпуск и продажа физических печатных тиражей (коробочных версий, наборов карточек и полиграфии), созданных на базе фреймворка или с использованием логотипа совместимости *Zacepco*,   
-* При любом коммерческом распространении сценария автор обязан указать, что игра использует фреймворк *Zacepco*, и разместить ссылку на официальный ресурс проекта.
-* Игроки, легально приобретшие сторонний сценарий, могут свободно загружать и запускать его в официальной Мастер-программе *Zacepco*.
+== 6. Commercial Use: General Rules
+
+* Commercial use means any use aimed at obtaining profit,
+including sale, paid access, subscription, advertising, donations, crowdfunding, paid events,
+sale as part of bundles, provision of paid services, and promotion of other products.
+* In any commercial distribution of a scenario or printed product, the author must state
+that the product uses the *Zacepco* framework and include a link to the official resource of the project.
+* Players who have legally purchased a third-party scenario may freely load and run it
+in the official *Zacepco* Master Program.
+
+== 7. Trademarks and Mentions
+
+* The *Zacepco* name and the official logo of the project belong to its creators.
+* It is prohibited to use the *Zacepco* name and official logo in product names,
+domains, accounts, advertising, and branding without separate permission, or to present third-party
+products as official *Zacepco* releases.
+* Only the textual compatibility statement is permitted, for example:
+“Compatible with Zacepco. Not an official Zacepco product.”
+* All third-party libraries, fonts, and graphic resources used in the project belong to
+their respective rights holders and are used in accordance with their own licenses.
+
+== 8. User Content and the Official Repository
+
+* Exclusive rights to new detective scenarios, plots, and graphics created by the community
+outside the official repository remain with their authors.
+* By submitting their materials to the official repository of the project, the author agrees to their publication
+and distribution under the terms of this document and grants the *Zacepco* project
+a non-exclusive royalty-free license to publish, distribute, store, and protect the rights
+to these materials.
+* By submitting materials, the author confirms that they hold the necessary rights to them and that their
+placement and use do not infringe the rights of third parties.
+* In the event of claims by third parties related to infringement of rights to the posted
+materials, the author must resolve such claims independently and indemnify the *Zacepco*
+project for any losses incurred.
+
+== 9. Violation of Terms and Consequences
+
+* Violation of the terms of this document terminates the permissions
+and licenses granted with respect to the violator.
+* The *Zacepco* project may demand that the use of materials cease, that distributed copies and published materials be removed, and may prohibit further use
+of its materials by the violator.
+* Termination of permissions does not limit other remedies available under
+applicable law.
+
+== 10. Changes to the Document
+
+* The *Zacepco* project may amend this document. A new version takes effect
+upon publication in the official repository and has no retroactive effect on permissions
+already granted in writing.

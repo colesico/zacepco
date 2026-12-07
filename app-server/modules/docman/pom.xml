@@ -56,15 +56,15 @@
                         </goals>
                         <configuration>
                             <sourceDirectory>src/asciidoc</sourceDirectory>
-                            <outputDirectory>${project.build.directory}/classes/colesico/zacepco/docman/ui/tmpl/inc
-                            </outputDirectory>
+                            <outputDirectory>${project.build.directory}/classes/colesico/zacepco/docman/ui/tmpl/inc</outputDirectory>
                             <backend>html</backend>
                             <standalone>false</standalone>
+                            <preserveDirectories>true</preserveDirectories>
                             <attributes>
                                 <showtitle>true</showtitle>
                                 <attribute-missing>warn</attribute-missing>
                                 <source-highlighter>coderay</source-highlighter>
-                                <imagesdir>/resources/docman/app/img</imagesdir>
+                                <imagesdir>/docman/resources/app/img</imagesdir>
                                 <icons>font</icons>
                             </attributes>
                             <logHandler>

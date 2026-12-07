@@ -1,25 +1,25 @@
-= Пользовательское соглашение
+= User Agreement
 :showtitle:
 :imagesdir: /resources/img
 
-Настоящее Пользовательское соглашение регулирует условия использования фреймворка, Мастер-программы, сценариев и сопутствующих материалов проекта *Zacepco* (далее — «Проект»). Используя любые материалы или программное обеспечение Проекта, вы подтверждаете своё согласие с изложенными ниже условиями.
+This User Agreement governs the terms of use of the framework, Master Program, scenarios, and related materials of the *Zacepco* project (hereinafter — the "Project"). By using any materials or software of the Project, you confirm your agreement to the terms set forth below.
 
-== 1. Общие положения и лицензия
+== 1. General Provisions and License
 
-* Проект является открытым и предоставляется пользователям в соответствии с условиями лицензий *CC BY-NC 4.0* (для правил, сценариев и макетов) и *Apache 2.0* (для программного кода). Условия коммерческого использования и продажи пользовательских сценариев регламентируются документом *«Авторские права и лицензии»*.
-* Пользователь вправе запускать Мастер-программу, использовать готовые сценарии, создавать собственные материалы, а также распечатывать PnP-макеты для личного использования на свой страх и риск.
+* The Project is open and provided to users in accordance with the terms of the *CC BY-NC 4.0* license (for rules, scenarios, and layouts) and *Apache 2.0* (for software code). The terms of commercial use and sale of user scenarios are governed by the document *"Copyright and Licenses"*.
+* The user has the right to run the Master Program, use ready-made scenarios, create their own materials, and print PnP layouts for personal use at their own risk.
 
-== 2. Отказ от ответственности (Disclaimer)
+== 2. Disclaimer
 
-* Материалы, исходный код, сценарии и Мастер-программа предоставляются на условиях *«как есть» (AS IS)* и *«по мере доступности» (AS AVAILABLE)* без каких-либо явных или подразумеваемых гарантий.
-* Разработчики и авторы Проекта не гарантируют бесперебойную работу приложения, отсутствие ошибок, точность сюжетных данных или соответствие материалов вашим ожиданиям.
-* Ни при каких обстоятельствах авторы и участники Проекта не несут ответственности за любые прямые, косвенные, случайные или иные убытки (включая потерю данных, сбои в работе устройств или затраты на печать материалов), возникшие в результате использования или невозможности использования Проекта.
+* Materials, source code, scenarios, and the Master Program are provided on an *"as is"* and *"as available"* basis without any express or implied warranties.
+* The developers and authors of the Project do not guarantee uninterrupted operation of the application, the absence of errors, the accuracy of plot data, or that the materials will meet your expectations.
+* Under no circumstances shall the authors and participants of the Project be liable for any direct, indirect, incidental, or other damages (including loss of data, device malfunctions, or printing costs) arising from the use or inability to use the Project.
 
-== 3. Пользовательский контент и сюжеты
+== 3. User Content and Plots
 
-* Все события, персонажи и преступления в сценариях Проекта являются вымышленными. Любые совпадения с реальными людьми, организациями или событиями случайны.
-* Ответственность за содержание сторонних и пользовательских сценариев полностью лежит на их авторах.
+* All events, characters, and crimes in the Project's scenarios are fictional. Any resemblance to real people, organizations, or events is coincidental.
+* Responsibility for the content of third-party and user scenarios rests entirely with their authors.
 
-== 4. Изменение условий
+== 4. Changes to the Terms
 
-* Разработчики оставляют за собой право в любое время обновлять и изменять настоящее соглашение без предварительного уведомления. Актуальная версия всегда доступна в репозитории Проекта на GitHub.
+* The developers reserve the right to update and modify this agreement at any time without prior notice. The current version is always available in the Project's repository on GitHub.

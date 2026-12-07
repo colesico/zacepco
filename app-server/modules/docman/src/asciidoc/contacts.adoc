@@ -1,12 +1,12 @@
-= Контакты
+= Contact
 :showtitle:
 :imagesdir: /resources/img
 
-По любым вопросам касательно:
+For any inquiries regarding:
 
-* Предложений сотрудничества
-* Внесения предложений по улучшению работы приложения
-* Сообщений об ошибках
-* Получения помощи по работе приложения
+* Partnership proposals
+* Suggestions for improving the application
+* Bug reports
+* Getting help with using the application
 
-используйте link:https://github.com/colesico/zacepco[Проект Zacepco на GitHub].
+please visit the link:https://github.com[Zacepco Project on GitHub].
