@@ -36,7 +36,7 @@ During the game, based on uncovered clues and connections, the *full picture of 
 
 ## Support the Project
 
-Zacepco is an open-source project distributed under the CC BY 4.0 and Apache 2.0 licenses.
+Zacepco is an open-source project distributed under the CC BY-NC 4.0 and Apache 2.0 licenses.
 
 - Star the project on GitHub if the idea resonates with you.
 - Fork the repository and submit a pull request — improvements, new scenarios, and ideas are warmly welcomed.

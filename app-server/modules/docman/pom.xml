@@ -56,7 +56,7 @@
                         </goals>
                         <configuration>
                             <sourceDirectory>src/asciidoc</sourceDirectory>
-                            <outputDirectory>${project.build.directory}/classes/colesico/zacepco/docman/ui/tmpl/inc</outputDirectory>
+                            <outputDirectory>${project.build.directory}/classes/colesico/zacepco/docman/ui/t9n</outputDirectory>
                             <backend>html</backend>
                             <standalone>false</standalone>
                             <preserveDirectories>true</preserveDirectories>
