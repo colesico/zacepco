@@ -12,26 +12,16 @@ public final class RateRecalculator {
     private RateRecalculator() {}
 
     /**
-     * Computes the effective threshold {@code w_eff} for the {@code D12 >= w_eff} check.
-     *
-     * <ol>
-     *   <li>Apply the standard randomness factor: {@code w_r = rate * randFactor}.</li>
-     *   <li>Convert {@code w_r} to discrete D12 pass count and baseline probability:
-     *       {@code n = clamp(13 - ceil(w_r), 1, 12)}, {@code p = n / 12}.</li>
-     *   <li>Apply the relative difficulty adjustment:
-     *       {@code p' = clamp(p * exp(-difficulty * S), 1/12, 1)}, quantized to whole D12 faces as {@code n2}.</li>
-     *   <li>Convert back to an effective threshold: {@code w_eff = 13 - n2} ({@code 13 - 12 * p'}).</li>
-     * </ol>
-     *
+     * Computes the effective threshold  for the {@code D12} check.
      * @param rate       clue rate from the script table, [0, 12]
-     * @param randFactor standard randomness factor from existing mechanics, [0, 1]
-     * @param difficulty difficulty, [-1, +1] ({@code 0} = script author's intent)
-     * @return {@code w_eff} (real-valued; always an integer outside the early-return branch)
+     * @param randFactor randomness factor from existing mechanics, [0, 1]
+     * @param rateShift probability shift, [-1, +1] ({@code 0} = script author's intent)
+     * @return recalculated rate
      */
-    public static double effectiveRate(double rate, double randFactor, double difficulty) {
+    public static double effectiveRate(double rate, double randFactor, double rateShift) {
         checkRange(rate, 0, 12, "rate");
         checkRange(randFactor, 0, 1, "randFactor");
-        checkRange(difficulty, -1, 1, "difficulty");
+        checkRange(rateShift, -1, 1, "rateShift");
 
         // 1. Standard randomness factor
         double randFactoredRate = rate * randFactor;
@@ -44,7 +34,7 @@ public final class RateRecalculator {
         int basePassingFaces = clamp((int) (13 - Math.ceil(randFactoredRate)), 1, 12);
 
         // 3. Relative difficulty multiplier: +1 -> 0.5, 0 -> 1.0, -1 -> 2.0.
-        double difficultyMultiplier = Math.exp(-difficulty * S);
+        double difficultyMultiplier = Math.exp(-rateShift * S);
 
         // Adjusted passing face count
         int adjustedPassingFaces = clamp(roundHalfUp(difficultyMultiplier * basePassingFaces), 1, 12);

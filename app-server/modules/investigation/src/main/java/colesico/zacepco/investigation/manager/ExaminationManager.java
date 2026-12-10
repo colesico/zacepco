@@ -42,18 +42,18 @@ public class ExaminationManager {
         // 4. Build subset F where (EQ > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0)
-                        && (d12 >=RateRecalculator.effectiveRate(mc.focusedClue().rate, state.randFactor, state.difficulty)))
+                        && (d12 >=RateRecalculator.effectiveRate(mc.focusedClue().rate, state.randFactor, state.rateShift)))
                 .collect(Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, rate asc.
+            // 5. Order: EQ desc, EQT desc, NE asc, rate desc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().rate)
+                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate).reversed())
             );
 
             var selectedMatch = focusedSet.getFirst();
