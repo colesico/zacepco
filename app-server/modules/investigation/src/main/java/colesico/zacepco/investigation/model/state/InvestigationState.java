@@ -19,7 +19,19 @@ public class InvestigationState {
      */
     public int budget = 0;
 
+    /**
+     * Randomness scaling factor for transforming clue rate, [0, 1]
+     * ({@code 0} = no randomness effect, {@code 1} = standard effect as defined by the script).
+     */
     public double randFactor = 1.0;
+
+    /**
+     * Difficulty adjustment for scaling clue rate, [-1, +1]
+     * {@code 0} = no change, as defined by the script;
+     * toward {@code -1} = higher chance to discover important clues;
+     * toward {@code +1} = lower chance.
+     */
+    public double difficulty = 0.0;
 
     /**
      * Current detective

@@ -35,11 +35,10 @@ public class SearchManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
 
-        double rf = state.randFactor;
-
         // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
+                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.randFactor, state.difficulty)))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-6. If F is not empty -> order F and select the first row (successful focused search)
