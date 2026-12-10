@@ -1,466 +1,493 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RateRecalculator — проверка кривой</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --border: #262b36;
-      --text: #e6e9ef;
-      --muted: #939bb0;
-      --accent: #6ea8fe;
-      --accent-2: #f59f00;
-      --diag: #495057;
-      --ok: #51cf66;
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #181b20;
+      --muted: #5d6675;
+      --border: #dcdfe6;
+      --accent: #2563eb;
+      --curve: #2563eb;
+      --discrete: #059669;
+      --pivot: #dc2626;
+      --diag: #9ca3af;
     }
-
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --card: #191d24;
+        --text: #edf0f5;
+        --muted: #9aa3b2;
+        --border: #2c3340;
+        --accent: #60a5fa;
+        --curve: #60a5fa;
+        --discrete: #34d399;
+        --pivot: #f87171;
+        --diag: #4b5563;
+      }
+    }
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.45;
     }
-
     .wrap {
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
-      display: grid;
-      gap: 16px;
     }
-
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
     h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 600;
+      margin: 0 0 6px;
+      font-size: 24px;
     }
-
     .meta {
+      margin: 0 0 20px;
       color: var(--muted);
+      font-size: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
     }
-
-    .grid {
+    .layout {
       display: grid;
-      grid-template-columns: minmax(320px, 1.25fr) minmax(290px, 1fr);
-      gap: 16px;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
     }
-
     @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
     }
-
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
     }
-
-    svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      user-select: none;
-    }
-
-    .controls {
-      display: grid;
-      gap: 14px;
-    }
-
     .control {
-      display: grid;
-      gap: 6px;
+      margin-bottom: 16px;
     }
-
-    .control-top {
+    .control-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
+      font-size: 14px;
     }
-
-    .control label {
+    .control-name {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-weight: 600;
     }
-
-    .control output {
+    .control-val {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: var(--accent);
+      font-weight: 600;
     }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .hint {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      background: #202530;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    button:hover { border-color: var(--accent); }
-
-    .readout {
+    .inputs {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr 78px;
       gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
+      align-items: center;
+      margin-top: 6px;
     }
-
-    .readout div {
-      background: #12151b;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .readout span {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 2px;
-    }
-
-    table {
+    input[type="range"] { width: 100%; }
+    input[type="number"] {
       width: 100%;
-      border-collapse: collapse;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
     }
-
-    th, td {
+    .hint {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      flex: 1;
       padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    .derived {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .line-sample {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    th, td {
+      padding: 7px 8px;
       border-bottom: 1px solid var(--border);
       text-align: right;
     }
-
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
     th:first-child, td:first-child { text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: none; }
-    .same { color: var(--muted); }
-    .up { color: var(--accent-2); }
-    .down { color: var(--ok); }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <div class="header">
-      <h1>RateRecalculator — проверка кривой</h1>
-      <div class="meta">MARGIN = 0.01 · MAX_RATE_SMOOTH = 10 · D12 &gt;= eff_rate</div>
-    </div>
+  <div class="wrap">
+    <h1>RateRecalculator — проверка кривой</h1>
+    <p class="meta">MARGIN = 0.01 · MAX_RATE_SMOOTH = 10 · D12 &gt;= eff_rate</p>
 
-    <div class="grid">
-      <section class="card">
-        <svg id="chart" viewBox="0 0 520 520" role="img" aria-label="График пересчёта rate в eff_rate"></svg>
-      </section>
-
-      <section class="card controls">
+    <div class="layout">
+      <div class="card">
         <div class="control">
-          <div class="control-top">
-            <label for="randFactor">randFactor</label>
-            <output id="randFactorVal" for="randFactor">1.00</output>
+          <div class="control-head">
+            <span class="control-name">randFactor</span>
+            <span class="control-val" id="randFactorLabel">1.00</span>
           </div>
-          <input id="randFactor" type="range" min="0" max="1" step="0.01" value="1" />
+          <div class="inputs">
+            <input id="randFactorRange" type="range" min="0" max="1" step="0.01" value="1">
+            <input id="randFactorNum" type="number" min="0" max="1" step="0.01" value="1">
+          </div>
           <div class="hint">Сжатие выхода по оси Y к 1</div>
         </div>
 
         <div class="control">
-          <div class="control-top">
-            <label for="rateGain">rateGain</label>
-            <output id="rateGainVal" for="rateGain">0.00</output>
+          <div class="control-head">
+            <span class="control-name">rateGain</span>
+            <span class="control-val" id="rateGainLabel">0.00</span>
           </div>
-          <input id="rateGain" type="range" min="-1" max="1" step="0.01" value="0" />
+          <div class="inputs">
+            <input id="rateGainRange" type="range" min="-1" max="1" step="0.01" value="0">
+            <input id="rateGainNum" type="number" min="-1" max="1" step="0.01" value="0">
+          </div>
           <div class="hint">Перпендикулярное смещение от y = u (&gt; 0 строже, &lt; 0 мягче)</div>
         </div>
 
         <div class="control">
-          <div class="control-top">
-            <label for="rateBand">rateBand</label>
-            <output id="rateBandVal" for="rateBand">0.50</output>
+          <div class="control-head">
+            <span class="control-name">rateBand</span>
+            <span class="control-val" id="rateBandLabel">0.50</span>
           </div>
-          <input id="rateBand" type="range" min="0" max="1" step="0.01" value="0.5" />
+          <div class="inputs">
+            <input id="rateBandRange" type="range" min="0" max="1" step="0.01" value="0.5">
+            <input id="rateBandNum" type="number" min="0" max="1" step="0.01" value="0.5">
+          </div>
           <div class="hint">Положение вдоль допустимого отрезка [minOffset, maxOffset]</div>
         </div>
 
         <div class="control">
-          <div class="control-top">
-            <label for="rateSmooth">rateSmooth</label>
-            <output id="rateSmoothVal" for="rateSmooth">1.00</output>
+          <div class="control-head">
+            <span class="control-name">rateSmooth</span>
+            <span class="control-val" id="rateSmoothLabel">1.00</span>
           </div>
-          <input id="rateSmooth" type="range" min="1" max="10" step="0.05" value="1" />
-          <div class="hint">Вес притяжения кривой к точке (x0, y0)</div>
+          <div class="inputs">
+            <input id="rateSmoothRange" type="range" min="0" max="1" step="0.01" value="1">
+            <input id="rateSmoothNum" type="number" min="0" max="1" step="0.01" value="1">
+          </div>
+          <div class="hint">Плавность изгиба (1 → weight 1, 0 → weight 10)</div>
         </div>
 
-        <div class="actions">
-          <button type="button" id="resetBtn">Сброс</button>
-          <button type="button" data-preset="strict">Строже</button>
-          <button type="button" data-preset="soft">Мягче</button>
+        <div class="buttons">
+          <button type="button" id="btnReset">Сброс</button>
+          <button type="button" id="btnHarder">Строже</button>
+          <button type="button" id="btnEasier">Мягче</button>
         </div>
 
-        <div class="readout" id="readout"></div>
-      </section>
+        <div class="derived" id="derivedInfo"></div>
+      </div>
+
+      <div class="card">
+        <svg id="chart" viewBox="0 0 440 320" aria-label="Кривая перерасчёта рейтинга"></svg>
+        <div class="legend">
+          <span class="legend-item"><span class="line-sample" style="background: var(--curve)"></span>непрерывная кривая до округления</span>
+          <span class="legend-item"><span class="dot" style="background: var(--discrete)"></span>eff_rate (дискретный выход Java)</span>
+          <span class="legend-item"><span class="dot" style="background: var(--pivot)"></span>точка притяжения (x0, y0)</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>rate</th>
+              <th>adjustedRate</th>
+              <th>eff_rate</th>
+              <th>Δ (eff - rate)</th>
+              <th>шанс D12 &gt;= eff</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
     </div>
-
-    <section class="card">
-      <table>
-        <thead>
-          <tr>
-            <th>rate</th>
-            <th>adjustedRate</th>
-            <th>eff_rate</th>
-            <th>Δ (eff - rate)</th>
-            <th>шанс D12 &gt;= eff</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </section>
-  </main>
+  </div>
 
   <script>
     const MARGIN = 0.01;
     const MAX_RATE_SMOOTH = 10.0;
 
-    function roundHalfUp(value) {
-      return Math.floor(value + 0.5);
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
     }
 
-    function computeAttraction(rateGain, rateBand) {
+    function roundHalfUp(value) {
+      if (value >= 0) {
+        return Math.floor(value + 0.5 + 1e-12);
+      }
+      return -Math.floor(-value + 0.5 + 1e-12);
+    }
+
+    function computePivot(rateGain, rateBand, rateSmooth) {
+      const weight = 1.0 + (MAX_RATE_SMOOTH - 1.0) * (1.0 - rateSmooth);
       const distance = (0.5 - MARGIN) * rateGain;
       const absDistance = Math.abs(distance);
       const minOffset = MARGIN + absDistance;
       const maxOffset = 1.0 - MARGIN - absDistance;
       const offset = minOffset + (maxOffset - minOffset) * rateBand;
-      return {
-        distance,
-        minOffset,
-        maxOffset,
-        offset,
-        x0: offset - distance,
-        y0: offset + distance,
-      };
+      const x0 = offset - distance;
+      const y0 = offset + distance;
+      return { weight, x0, y0 };
     }
 
-    function evaluatePoint(rate, randFactor, rateGain, rateBand, rateSmooth) {
-      if (rate <= 1.0) {
-        return { adjustedRate: rate, scaledRate: rate, effRate: rate };
-      }
-
-      const u = (rate - 1.0) / 11.0;
-      const { x0, y0 } = computeAttraction(rateGain, rateBand);
-
-      const b = 2.0 * rateSmooth * x0 - 2.0 * (rateSmooth - 1.0) * u;
+    function evalCurve(u, pivot) {
+      const { weight, x0, y0 } = pivot;
+      const b = 2.0 * weight * x0 - 2.0 * (weight - 1.0) * u;
       const a = 1.0 - b;
       const disc = Math.max(0.0, b * b + 4.0 * a * u);
       const t = (2.0 * u) / (b + Math.sqrt(disc));
 
       const oneMinusT = 1.0 - t;
-      const mid = 2.0 * rateSmooth * oneMinusT * t;
+      const mid = 2.0 * weight * oneMinusT * t;
       const t2 = t * t;
       const denom = oneMinusT * oneMinusT + mid + t2;
-      const curved = (mid * y0 + t2) / denom;
+      return (mid * y0 + t2) / denom;
+    }
 
+    function effectiveRateDetails(rate, randFactor, rateGain, rateBand, rateSmooth) {
+      if (rate <= 1.0) {
+        return { adjustedRate: rate, effRate: rate };
+      }
+      const u = (rate - 1.0) / 11.0;
+      const pivot = computePivot(rateGain, rateBand, rateSmooth);
+      const curved = evalCurve(u, pivot);
       const adjustedRate = 1.0 + 11.0 * curved;
-      const scaledRate = 1.0 + randFactor * (adjustedRate - 1.0);
+      const effRate = roundHalfUp(1.0 + randFactor * (adjustedRate - 1.0));
+      return { adjustedRate, effRate };
+    }
+
+    function chanceD12(effRate) {
+      let wins = 0;
+      for (let roll = 1; roll <= 12; roll += 1) {
+        if (roll >= effRate) {
+          wins += 1;
+        }
+      }
+      return (wins / 12) * 100;
+    }
+
+    const params = [
+      { id: "randFactor", min: 0, max: 1 },
+      { id: "rateGain", min: -1, max: 1 },
+      { id: "rateBand", min: 0, max: 1 },
+      { id: "rateSmooth", min: 0, max: 1 },
+    ];
+
+    function readState() {
       return {
-        adjustedRate,
-        scaledRate,
-        effRate: roundHalfUp(scaledRate),
+        randFactor: clamp(parseFloat(document.getElementById("randFactorNum").value) || 0, 0, 1),
+        rateGain: clamp(parseFloat(document.getElementById("rateGainNum").value) || 0, -1, 1),
+        rateBand: clamp(parseFloat(document.getElementById("rateBandNum").value) || 0, 0, 1),
+        rateSmooth: clamp(parseFloat(document.getElementById("rateSmoothNum").value) || 0, 0, 1),
       };
     }
 
-    const ids = ["randFactor", "rateGain", "rateBand", "rateSmooth"];
-    const inputs = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
-    const outputs = Object.fromEntries(ids.map((id) => [id, document.getElementById(id + "Val")]));
-    const svg = document.getElementById("chart");
-    const readout = document.getElementById("readout");
-    const tableBody = document.getElementById("tableBody");
-
-    const PAD = 48;
-    const SIZE = 520;
-    const INNER = SIZE - PAD * 2;
-    const mapX = (rate) => PAD + (rate / 12) * INNER;
-    const mapY = (rate) => SIZE - PAD - (rate / 12) * INNER;
-
-    function svgEl(tag, attrs = {}, text = "") {
-      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-      if (text) el.textContent = text;
-      return el;
+    function applyState(state) {
+      for (const p of params) {
+        const val = clamp(state[p.id], p.min, p.max);
+        document.getElementById(p.id + "Range").value = String(val);
+        document.getElementById(p.id + "Num").value = String(val);
+        document.getElementById(p.id + "Label").textContent = val.toFixed(2);
+      }
+      render(state);
     }
 
-    function passChance(effRate) {
-      if (effRate <= 1) return 100;
-      if (effRate > 12) return 0;
-      return ((13 - effRate) / 12) * 100;
-    }
+    function renderChart(state, pivot) {
+      const svg = document.getElementById("chart");
+      const padL = 42;
+      const padR = 16;
+      const padT = 16;
+      const padB = 32;
+      const w = 440 - padL - padR;
+      const h = 320 - padT - padB;
+      const sx = (r) => padL + ((r - 1) / 11) * w;
+      const sy = (r) => padT + (1 - (r - 1) / 11) * h;
 
-    function render() {
-      const randFactor = Number(inputs.randFactor.value);
-      const rateGain = Number(inputs.rateGain.value);
-      const rateBand = Number(inputs.rateBand.value);
-      const rateSmooth = Math.min(MAX_RATE_SMOOTH, Math.max(1, Number(inputs.rateSmooth.value)));
-
-      outputs.randFactor.textContent = randFactor.toFixed(2);
-      outputs.rateGain.textContent = rateGain.toFixed(2);
-      outputs.rateBand.textContent = rateBand.toFixed(2);
-      outputs.rateSmooth.textContent = rateSmooth.toFixed(2);
-
-      const att = computeAttraction(rateGain, rateBand);
-      const x0Rate = 1 + 11 * att.x0;
-      const y0Rate = 1 + 11 * att.y0;
-
-      svg.replaceChildren();
-
-      for (let i = 0; i <= 12; i++) {
-        const x = mapX(i);
-        const y = mapY(i);
-        svg.appendChild(svgEl("line", { x1: x, y1: PAD, x2: x, y2: SIZE - PAD, stroke: "#202530" }));
-        svg.appendChild(svgEl("line", { x1: PAD, y1: y, x2: SIZE - PAD, y2: y, stroke: "#202530" }));
-
-        if (i % 2 === 0) {
-          svg.appendChild(svgEl("text", { x, y: SIZE - PAD + 18, fill: "#939bb0", "font-size": 11, "text-anchor": "middle" }, String(i)));
-          svg.appendChild(svgEl("text", { x: PAD - 10, y: y + 4, fill: "#939bb0", "font-size": 11, "text-anchor": "end" }, String(i)));
-        }
+      let grid = "";
+      for (let r = 1; r <= 12; r += 1) {
+        const x = sx(r).toFixed(1);
+        const y = sy(r).toFixed(1);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + h}" stroke="var(--border)" stroke-width="1"/>`;
+        grid += `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+        grid += `<text x="${x}" y="${padT + h + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${r}</text>`;
+        grid += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${r}</text>`;
       }
 
-      const segX1 = mapX(1 + 11 * (att.minOffset - att.distance));
-      const segY1 = mapY(1 + 11 * (att.minOffset + att.distance));
-      const segX2 = mapX(1 + 11 * (att.maxOffset - att.distance));
-      const segY2 = mapY(1 + 11 * (att.maxOffset + att.distance));
-
-      svg.appendChild(svgEl("line", {
-        x1: mapX(0), y1: mapY(0), x2: mapX(12), y2: mapY(12),
-        stroke: "#495057", "stroke-dasharray": "5 5", "stroke-width": 1.5,
-      }));
-
-      svg.appendChild(svgEl("line", {
-        x1: segX1, y1: segY1, x2: segX2, y2: segY2,
-        stroke: "#f59f00", "stroke-opacity": 0.45, "stroke-width": 3, "stroke-linecap": "round",
-      }));
-
-      const smoothPts = [[0, 0], [1, 1]];
-      for (let i = 1; i <= 110; i++) {
-        const r = 1 + (11 * i) / 110;
-        const { scaledRate } = evaluatePoint(r, randFactor, rateGain, rateBand, rateSmooth);
-        smoothPts.push([r, scaledRate]);
-      }
-      svg.appendChild(svgEl("polyline", {
-        fill: "none",
-        stroke: "#6ea8fe",
-        "stroke-width": 2.5,
-        points: smoothPts.map(([rx, ry]) => `${mapX(rx).toFixed(1)},${mapY(ry).toFixed(1)}`).join(" "),
-      }));
-
-      const rows = [];
-      for (let r = 0; r <= 12; r++) {
-        const res = evaluatePoint(r, randFactor, rateGain, rateBand, rateSmooth);
-        rows.push({ rate: r, ...res });
-        svg.appendChild(svgEl("circle", {
-          cx: mapX(r), cy: mapY(res.effRate), r: 4, fill: "#e6e9ef", stroke: "#0f1115", "stroke-width": 1.5,
-        }));
+      const adjPts = [];
+      const finalPts = [];
+      for (let i = 0; i <= 110; i += 1) {
+        const rate = 1 + (11 * i) / 110;
+        const u = (rate - 1) / 11;
+        const curved = evalCurve(u, pivot);
+        const adjustedRate = 1 + 11 * curved;
+        const scaled = 1 + state.randFactor * (adjustedRate - 1);
+        adjPts.push(`${sx(rate).toFixed(1)},${sy(adjustedRate).toFixed(1)}`);
+        finalPts.push(`${sx(rate).toFixed(1)},${sy(scaled).toFixed(1)}`);
       }
 
-      svg.appendChild(svgEl("circle", {
-        cx: mapX(x0Rate), cy: mapY(y0Rate), r: 6.5, fill: "#f59f00", stroke: "#0f1115", "stroke-width": 2,
-      }));
-      svg.appendChild(svgEl("text", {
-        x: Math.min(SIZE - PAD - 8, mapX(x0Rate) + 10),
-        y: Math.max(PAD + 14, mapY(y0Rate) - 8),
-        fill: "#f59f00",
-        "font-size": 11,
-        "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-      }, `(${att.x0.toFixed(2)}, ${att.y0.toFixed(2)})`));
-
-      readout.innerHTML =
-        `<div><span>(x0, y0) norm</span>${att.x0.toFixed(3)}, ${att.y0.toFixed(3)}</div>` +
-        `<div><span>(x0, y0) rate</span>${x0Rate.toFixed(2)}, ${y0Rate.toFixed(2)}</div>` +
-        `<div><span>offset интервал</span>[${att.minOffset.toFixed(3)}, ${att.maxOffset.toFixed(3)}]</div>` +
-        `<div><span>offset / distance</span>${att.offset.toFixed(3)} / ${att.distance.toFixed(3)}</div>`;
-
-      tableBody.innerHTML = rows.map(({ rate, adjustedRate, effRate }) => {
-        const delta = effRate - rate;
-        const cls = delta === 0 ? "same" : delta > 0 ? "up" : "down";
-        const deltaText = delta > 0 ? `+${delta}` : String(delta);
-        return (
-          `<tr>` +
-          `<td>${rate}</td>` +
-          `<td>${adjustedRate.toFixed(2)}</td>` +
-          `<td><strong>${effRate}</strong></td>` +
-          `<td class="${cls}">${deltaText}</td>` +
-          `<td>${passChance(effRate).toFixed(1)}%</td>` +
-          `</tr>`
+      let discreteDots = "";
+      for (let rate = 1; rate <= 12; rate += 1) {
+        const { effRate } = effectiveRateDetails(
+          rate,
+          state.randFactor,
+          state.rateGain,
+          state.rateBand,
+          state.rateSmooth
         );
-      }).join("");
+        const cx = sx(rate).toFixed(1);
+        const cy = sy(effRate).toFixed(1);
+        discreteDots += `<circle cx="${cx}" cy="${cy}" r="4.2" fill="var(--discrete)" stroke="var(--card)" stroke-width="1.5"><title>rate=${rate} → eff_rate=${effRate}</title></circle>`;
+      }
+
+      const px = sx(1 + 11 * pivot.x0).toFixed(1);
+      const py = sy(1 + 11 * pivot.y0).toFixed(1);
+
+      svg.innerHTML = `
+        ${grid}
+        <line x1="${sx(1).toFixed(1)}" y1="${sy(1).toFixed(1)}" x2="${sx(12).toFixed(1)}" y2="${sy(12).toFixed(1)}"
+              stroke="var(--diag)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="var(--diag)" stroke-width="1.5" points="${adjPts.join(" ")}"/>
+        <polyline fill="none" stroke="var(--curve)" stroke-width="2.5" points="${finalPts.join(" ")}"/>
+        ${discreteDots}
+        <circle cx="${px}" cy="${py}" r="4.5" fill="var(--pivot)"/>
+      `;
     }
 
-    for (const input of Object.values(inputs)) {
-      input.addEventListener("input", render);
+    function render(state) {
+      const pivot = computePivot(state.rateGain, state.rateBand, state.rateSmooth);
+      document.getElementById("derivedInfo").textContent =
+        `weight = ${pivot.weight.toFixed(2)} · x0 = ${pivot.x0.toFixed(3)} · y0 = ${pivot.y0.toFixed(3)}`;
+
+      renderChart(state, pivot);
+
+      const tbody = document.getElementById("rows");
+      let html = "";
+      for (let rate = 0; rate <= 12; rate += 1) {
+        const { adjustedRate, effRate } = effectiveRateDetails(
+          rate,
+          state.randFactor,
+          state.rateGain,
+          state.rateBand,
+          state.rateSmooth
+        );
+        const delta = effRate - rate;
+        const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+        html += `<tr>
+          <td>${rate}</td>
+          <td>${adjustedRate.toFixed(2)}</td>
+          <td>${effRate}</td>
+          <td>${deltaStr}</td>
+          <td>${chanceD12(effRate).toFixed(1)}%</td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
     }
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      inputs.randFactor.value = "1";
-      inputs.rateGain.value = "0";
-      inputs.rateBand.value = "0.5";
-      inputs.rateSmooth.value = "1";
-      render();
-    });
+    for (const p of params) {
+      const rangeEl = document.getElementById(p.id + "Range");
+      const numEl = document.getElementById(p.id + "Num");
 
-    document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.preset === "strict") {
-          inputs.randFactor.value = "1";
-          inputs.rateGain.value = "0.55";
-          inputs.rateBand.value = "0.5";
-          inputs.rateSmooth.value = "2.5";
-        } else {
-          inputs.randFactor.value = "1";
-          inputs.rateGain.value = "-0.55";
-          inputs.rateBand.value = "0.5";
-          inputs.rateSmooth.value = "2.5";
-        }
-        render();
+      rangeEl.addEventListener("input", () => {
+        numEl.value = rangeEl.value;
+        const val = parseFloat(rangeEl.value);
+        document.getElementById(p.id + "Label").textContent = val.toFixed(2);
+        render(readState());
       });
+
+      numEl.addEventListener("input", () => {
+        const raw = parseFloat(numEl.value);
+        if (Number.isNaN(raw)) {
+          return;
+        }
+        const val = clamp(raw, p.min, p.max);
+        rangeEl.value = String(val);
+        document.getElementById(p.id + "Label").textContent = val.toFixed(2);
+        render(readState());
+      });
+    }
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      applyState({ randFactor: 1, rateGain: 0, rateBand: 0.5, rateSmooth: 1 });
+    });
+    document.getElementById("btnHarder").addEventListener("click", () => {
+      applyState({ randFactor: 1, rateGain: 0.5, rateBand: 0.5, rateSmooth: 0.6 });
+    });
+    document.getElementById("btnEasier").addEventListener("click", () => {
+      applyState({ randFactor: 1, rateGain: -0.5, rateBand: 0.5, rateSmooth: 0.6 });
     });
 
-    render();
+    applyState({ randFactor: 1, rateGain: 0, rateBand: 0.5, rateSmooth: 1 });
   </script>
 </body>
 </html>
