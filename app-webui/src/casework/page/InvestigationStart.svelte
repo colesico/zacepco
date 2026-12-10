@@ -116,7 +116,7 @@
 
       <div class="row mt-3">
         <div class="col-xl-3 col-lg-4 col-md-5">
-          <UiLabel caption="Случайность обнаружения улик:" required={false} forId="randFactor" />
+          <UiLabel caption="Влияние D12 на обнаружение улик:" required={false} forId="randFactor" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
           <select class="form-control me-sm-2" id="randFactor" bind:value={randFactor}>
@@ -132,7 +132,7 @@
           <UiLabel caption="Трудность обнаружения улик:" required={false} forId="rateShift" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
-          <select class="form-control me-sm-2" id="rateShift" bind:value={rateShift}>
+          <select class="form-control me-sm-2" id="rateShift" bind:value={rateShift} disabled={randFactor === 0.0}>
             <option value={-1.0}>50%</option>
             <option value={-0.5}>70%</option>
             <option value={0.0}>100% (По сценарию)</option>
