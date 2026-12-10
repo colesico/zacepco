@@ -13,6 +13,7 @@ public class InvestigationStateBuilder {
     // Задаем дефолтное значение, чтобы избежать NullPointerException
     private Integer detectivesNum = 4;
     private Double randFactor = 1.0;
+    private Double rateShift = 0.0;
     private Double budgetScale = 1.0;
 
     public InvestigationStateBuilder(ScriptDocument script) {
@@ -31,6 +32,14 @@ public class InvestigationStateBuilder {
             throw new IllegalArgumentException("Rand factor out of bounds [0-1]: " + randFactor);
         }
         this.randFactor = randFactor;
+        return this;
+    }
+
+    public InvestigationStateBuilder rateShift(Double rateShift) {
+        if (rateShift < -1 || rateShift > 1) {
+            throw new IllegalArgumentException("Rate shift out of bounds [-1 - +1]: " + rateShift);
+        }
+        this.rateShift = rateShift;
         return this;
     }
 
@@ -54,6 +63,7 @@ public class InvestigationStateBuilder {
 
         invState.budget = (int) Math.ceil(script.investigation.budget * budgetScale);
         invState.randFactor = randFactor;
+        invState.rateShift = rateShift;
 
         invState.personages.putAll(buildPersonageStates());
         invState.scene.locations.putAll(buildLocationStates());

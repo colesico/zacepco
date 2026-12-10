@@ -72,6 +72,7 @@ public class InvestigationService {
         stateBuilder
                 .detectivesNum(request.detectivesNum)
                 .randFactor(request.randFactor)
+                .rateShift(request.rateShift)
                 .budgetScale(request.budgetScale);
 
         investigation.setState(stateBuilder.build());

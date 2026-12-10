@@ -4,6 +4,7 @@ public class CreateInvestigationRequest {
     public Long scriptId;
     public Integer detectivesNum;
     public Double randFactor = 1.0;
+    public Double rateShift = 0.0;
     public Double budgetScale = 1.0;
 
     public Long getScriptId() {
@@ -28,6 +29,14 @@ public class CreateInvestigationRequest {
 
     public void setRandFactor(Double randFactor) {
         this.randFactor = randFactor;
+    }
+
+    public Double getRateShift() {
+        return rateShift;
+    }
+
+    public void setRateShift(Double rateShift) {
+        this.rateShift = rateShift;
     }
 
     public Double getBudgetScale() {
