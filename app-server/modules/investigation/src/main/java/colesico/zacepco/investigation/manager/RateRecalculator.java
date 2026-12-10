@@ -43,16 +43,16 @@ public final class RateRecalculator {
         double u = (rate - 1.0) / 11.0;
 
         // Rotate from (rateBand, rateGain) into attraction point coordinates.
-        double diag = MARGIN + (1.0 - 2.0 * MARGIN) * rateBand;
-        double offset = (0.5 - MARGIN) * rateGain;
+        double offset = MARGIN + (1.0 - 2.0 * MARGIN) * rateBand;
+        double distance = (0.5 - MARGIN) * rateGain;
 
         // Attraction point X coordinate (normalized input rate, [MARGIN, 1 - MARGIN]).
-        double u0 = Math.max(MARGIN, Math.min(1.0 - MARGIN, diag - offset));
+        double x0 = Math.max(MARGIN, Math.min(1.0 - MARGIN, offset - distance));
         // Attraction point Y coordinate (normalized output rate, [MARGIN, 1 - MARGIN]).
-        double y0 = Math.max(MARGIN, Math.min(1.0 - MARGIN, diag + offset));
+        double y0 = Math.max(MARGIN, Math.min(1.0 - MARGIN, offset + distance));
 
         // Solve u(t) = u for t in [0, 1] (Citardauq form avoids division by zero).
-        double b = 2.0 * rateSmooth * u0 - 2.0 * (rateSmooth - 1.0) * u;
+        double b = 2.0 * rateSmooth * x0 - 2.0 * (rateSmooth - 1.0) * u;
         double a = 1.0 - b;
         double disc = Math.max(0.0, b * b + 4.0 * a * u);
         double t = (2.0 * u) / (b + Math.sqrt(disc));
