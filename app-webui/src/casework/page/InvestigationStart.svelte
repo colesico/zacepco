@@ -17,11 +17,11 @@
 
   let script = $state(null);
   let investigation = $state(null);
-  	   
 
   // Состояние полей формы
   let detectivesNum = $state(1);
   let randFactor = $state(1.0);
+  let rateShift = $state(0.0);
   let budgetScale = $state(1.0);
 
   const detectiveOptions = $derived.by(() => {
@@ -32,44 +32,41 @@
   });
 
   $effect(() => {
-
     async function loadData() {
-
       loading = true;
       error = null;
 
       try {
-	    investigation = await investigationApi.findPersonalInvestigation(id);
-		
-		console.log(investigation);
-		if (investigation !== null){
-			 replace(`/investigation/${investigation.id}`);
-		}
-		 
+        investigation = await investigationApi.findPersonalInvestigation(id);
+
+        console.log(investigation);
+        if (investigation !== null) {
+          replace(`/investigation/${investigation.id}`);
+        }
+
         script = await scriptApi.scriptDocument(id);
         detectivesNum = script.metainfo.playersNum.min;
       } catch (ex) {
-         error = ex.data;
-         script = null;
+        error = ex.data;
+        script = null;
       } finally {
-          loading = false;
+        loading = false;
       }
     }
 
     loadData();
-
   });
 
   async function onStart(e) {
     e?.preventDefault();
 
     const formData = {
-	  scriptId: Number(id),
+      scriptId: Number(id),
       detectivesNum: Number(detectivesNum),
       randFactor: Number(randFactor),
+      rateShift: Number(rateShift),
       budgetScale: Number(budgetScale),
     };
-
 
     loading = true;
     error = null;
@@ -87,7 +84,6 @@
   function onCancel() {
     replace(`/script/${id}`);
   }
-  
 </script>
 
 <div class="container">
@@ -120,13 +116,28 @@
 
       <div class="row mt-3">
         <div class="col-xl-3 col-lg-4 col-md-5">
-          <UiLabel caption="Влияние случайности:" required={false} forId="randFactor" />
+          <UiLabel caption="Случайность обнаружения улик:" required={false} forId="randFactor" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
           <select class="form-control me-sm-2" id="randFactor" bind:value={randFactor}>
-            <option value={1.0}>100%</option>
+            <option value={1.0}>100% (По сценарию)</option>
             <option value={0.5}>50%</option>
             <option value={0.0}>0%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col-xl-3 col-lg-4 col-md-5">
+          <UiLabel caption="Трудность обнаружения улик:" required={false} forId="rateShift" />
+        </div>
+        <div class="col-xl-9 col-lg-8 col-md-7">
+          <select class="form-control me-sm-2" id="rateShift" bind:value={rateShift}>
+            <option value={-1.0}>50%</option>
+            <option value={-0.5}>70%</option>
+            <option value={0.0}>100% (По сценарию)</option>
+            <option value={0.5}>140%</option>
+            <option value={1.0}>200%</option>
           </select>
         </div>
       </div>
@@ -137,7 +148,7 @@
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
           <select class="form-control me-sm-2" id="budgetScale" bind:value={budgetScale}>
-            <option value={1.0}>100%</option>
+            <option value={1.0}>100% (По сценарию)</option>
             <option value={1.5}>150%</option>
             <option value={2.0}>200%</option>
           </select>
