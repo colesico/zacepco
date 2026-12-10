@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RateRecalculator — проверка кривой</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #262b36;
+      --text: #e6e9ef;
+      --muted: #939bb0;
+      --accent: #6ea8fe;
+      --accent-2: #f59f00;
+      --diag: #495057;
+      --ok: #51cf66;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.25fr) minmax(290px, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .control {
+      display: grid;
+      gap: 6px;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .control output {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #202530;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .readout div {
+      background: #12151b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .readout span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .same { color: var(--muted); }
+    .up { color: var(--accent-2); }
+    .down { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="header">
+      <h1>RateRecalculator — проверка кривой</h1>
+      <div class="meta">MARGIN = 0.01 · MAX_RATE_SMOOTH = 10 · D12 &gt;= eff_rate</div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <svg id="chart" viewBox="0 0 520 520" role="img" aria-label="График пересчёта rate в eff_rate"></svg>
+      </section>
+
+      <section class="card controls">
+        <div class="control">
+          <div class="control-top">
+            <label for="randFactor">randFactor</label>
+            <output id="randFactorVal" for="randFactor">1.00</output>
+          </div>
+          <input id="randFactor" type="range" min="0" max="1" step="0.01" value="1" />
+          <div class="hint">Сжатие выхода по оси Y к 1</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="rateGain">rateGain</label>
+            <output id="rateGainVal" for="rateGain">0.00</output>
+          </div>
+          <input id="rateGain" type="range" min="-1" max="1" step="0.01" value="0" />
+          <div class="hint">Перпендикулярное смещение от y = u (&gt; 0 строже, &lt; 0 мягче)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="rateBand">rateBand</label>
+            <output id="rateBandVal" for="rateBand">0.50</output>
+          </div>
+          <input id="rateBand" type="range" min="0" max="1" step="0.01" value="0.5" />
+          <div class="hint">Положение вдоль допустимого отрезка [minOffset, maxOffset]</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="rateSmooth">rateSmooth</label>
+            <output id="rateSmoothVal" for="rateSmooth">1.00</output>
+          </div>
+          <input id="rateSmooth" type="range" min="1" max="10" step="0.05" value="1" />
+          <div class="hint">Вес притяжения кривой к точке (x0, y0)</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="resetBtn">Сброс</button>
+          <button type="button" data-preset="strict">Строже</button>
+          <button type="button" data-preset="soft">Мягче</button>
+        </div>
+
+        <div class="readout" id="readout"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>rate</th>
+            <th>adjustedRate</th>
+            <th>eff_rate</th>
+            <th>Δ (eff - rate)</th>
+            <th>шанс D12 &gt;= eff</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const MARGIN = 0.01;
+    const MAX_RATE_SMOOTH = 10.0;
+
+    function roundHalfUp(value) {
+      return Math.floor(value + 0.5);
+    }
+
+    function computeAttraction(rateGain, rateBand) {
+      const distance = (0.5 - MARGIN) * rateGain;
+      const absDistance = Math.abs(distance);
+      const minOffset = MARGIN + absDistance;
+      const maxOffset = 1.0 - MARGIN - absDistance;
+      const offset = minOffset + (maxOffset - minOffset) * rateBand;
+      return {
+        distance,
+        minOffset,
+        maxOffset,
+        offset,
+        x0: offset - distance,
+        y0: offset + distance,
+      };
+    }
+
+    function evaluatePoint(rate, randFactor, rateGain, rateBand, rateSmooth) {
+      if (rate <= 1.0) {
+        return { adjustedRate: rate, scaledRate: rate, effRate: rate };
+      }
+
+      const u = (rate - 1.0) / 11.0;
+      const { x0, y0 } = computeAttraction(rateGain, rateBand);
+
+      const b = 2.0 * rateSmooth * x0 - 2.0 * (rateSmooth - 1.0) * u;
+      const a = 1.0 - b;
+      const disc = Math.max(0.0, b * b + 4.0 * a * u);
+      const t = (2.0 * u) / (b + Math.sqrt(disc));
+
+      const oneMinusT = 1.0 - t;
+      const mid = 2.0 * rateSmooth * oneMinusT * t;
+      const t2 = t * t;
+      const denom = oneMinusT * oneMinusT + mid + t2;
+      const curved = (mid * y0 + t2) / denom;
+
+      const adjustedRate = 1.0 + 11.0 * curved;
+      const scaledRate = 1.0 + randFactor * (adjustedRate - 1.0);
+      return {
+        adjustedRate,
+        scaledRate,
+        effRate: roundHalfUp(scaledRate),
+      };
+    }
+
+    const ids = ["randFactor", "rateGain", "rateBand", "rateSmooth"];
+    const inputs = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+    const outputs = Object.fromEntries(ids.map((id) => [id, document.getElementById(id + "Val")]));
+    const svg = document.getElementById("chart");
+    const readout = document.getElementById("readout");
+    const tableBody = document.getElementById("tableBody");
+
+    const PAD = 48;
+    const SIZE = 520;
+    const INNER = SIZE - PAD * 2;
+    const mapX = (rate) => PAD + (rate / 12) * INNER;
+    const mapY = (rate) => SIZE - PAD - (rate / 12) * INNER;
+
+    function svgEl(tag, attrs = {}, text = "") {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function passChance(effRate) {
+      if (effRate <= 1) return 100;
+      if (effRate > 12) return 0;
+      return ((13 - effRate) / 12) * 100;
+    }
+
+    function render() {
+      const randFactor = Number(inputs.randFactor.value);
+      const rateGain = Number(inputs.rateGain.value);
+      const rateBand = Number(inputs.rateBand.value);
+      const rateSmooth = Math.min(MAX_RATE_SMOOTH, Math.max(1, Number(inputs.rateSmooth.value)));
+
+      outputs.randFactor.textContent = randFactor.toFixed(2);
+      outputs.rateGain.textContent = rateGain.toFixed(2);
+      outputs.rateBand.textContent = rateBand.toFixed(2);
+      outputs.rateSmooth.textContent = rateSmooth.toFixed(2);
+
+      const att = computeAttraction(rateGain, rateBand);
+      const x0Rate = 1 + 11 * att.x0;
+      const y0Rate = 1 + 11 * att.y0;
+
+      svg.replaceChildren();
+
+      for (let i = 0; i <= 12; i++) {
+        const x = mapX(i);
+        const y = mapY(i);
+        svg.appendChild(svgEl("line", { x1: x, y1: PAD, x2: x, y2: SIZE - PAD, stroke: "#202530" }));
+        svg.appendChild(svgEl("line", { x1: PAD, y1: y, x2: SIZE - PAD, y2: y, stroke: "#202530" }));
+
+        if (i % 2 === 0) {
+          svg.appendChild(svgEl("text", { x, y: SIZE - PAD + 18, fill: "#939bb0", "font-size": 11, "text-anchor": "middle" }, String(i)));
+          svg.appendChild(svgEl("text", { x: PAD - 10, y: y + 4, fill: "#939bb0", "font-size": 11, "text-anchor": "end" }, String(i)));
+        }
+      }
+
+      const segX1 = mapX(1 + 11 * (att.minOffset - att.distance));
+      const segY1 = mapY(1 + 11 * (att.minOffset + att.distance));
+      const segX2 = mapX(1 + 11 * (att.maxOffset - att.distance));
+      const segY2 = mapY(1 + 11 * (att.maxOffset + att.distance));
+
+      svg.appendChild(svgEl("line", {
+        x1: mapX(0), y1: mapY(0), x2: mapX(12), y2: mapY(12),
+        stroke: "#495057", "stroke-dasharray": "5 5", "stroke-width": 1.5,
+      }));
+
+      svg.appendChild(svgEl("line", {
+        x1: segX1, y1: segY1, x2: segX2, y2: segY2,
+        stroke: "#f59f00", "stroke-opacity": 0.45, "stroke-width": 3, "stroke-linecap": "round",
+      }));
+
+      const smoothPts = [[0, 0], [1, 1]];
+      for (let i = 1; i <= 110; i++) {
+        const r = 1 + (11 * i) / 110;
+        const { scaledRate } = evaluatePoint(r, randFactor, rateGain, rateBand, rateSmooth);
+        smoothPts.push([r, scaledRate]);
+      }
+      svg.appendChild(svgEl("polyline", {
+        fill: "none",
+        stroke: "#6ea8fe",
+        "stroke-width": 2.5,
+        points: smoothPts.map(([rx, ry]) => `${mapX(rx).toFixed(1)},${mapY(ry).toFixed(1)}`).join(" "),
+      }));
+
+      const rows = [];
+      for (let r = 0; r <= 12; r++) {
+        const res = evaluatePoint(r, randFactor, rateGain, rateBand, rateSmooth);
+        rows.push({ rate: r, ...res });
+        svg.appendChild(svgEl("circle", {
+          cx: mapX(r), cy: mapY(res.effRate), r: 4, fill: "#e6e9ef", stroke: "#0f1115", "stroke-width": 1.5,
+        }));
+      }
+
+      svg.appendChild(svgEl("circle", {
+        cx: mapX(x0Rate), cy: mapY(y0Rate), r: 6.5, fill: "#f59f00", stroke: "#0f1115", "stroke-width": 2,
+      }));
+      svg.appendChild(svgEl("text", {
+        x: Math.min(SIZE - PAD - 8, mapX(x0Rate) + 10),
+        y: Math.max(PAD + 14, mapY(y0Rate) - 8),
+        fill: "#f59f00",
+        "font-size": 11,
+        "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      }, `(${att.x0.toFixed(2)}, ${att.y0.toFixed(2)})`));
+
+      readout.innerHTML =
+        `<div><span>(x0, y0) norm</span>${att.x0.toFixed(3)}, ${att.y0.toFixed(3)}</div>` +
+        `<div><span>(x0, y0) rate</span>${x0Rate.toFixed(2)}, ${y0Rate.toFixed(2)}</div>` +
+        `<div><span>offset интервал</span>[${att.minOffset.toFixed(3)}, ${att.maxOffset.toFixed(3)}]</div>` +
+        `<div><span>offset / distance</span>${att.offset.toFixed(3)} / ${att.distance.toFixed(3)}</div>`;
+
+      tableBody.innerHTML = rows.map(({ rate, adjustedRate, effRate }) => {
+        const delta = effRate - rate;
+        const cls = delta === 0 ? "same" : delta > 0 ? "up" : "down";
+        const deltaText = delta > 0 ? `+${delta}` : String(delta);
+        return (
+          `<tr>` +
+          `<td>${rate}</td>` +
+          `<td>${adjustedRate.toFixed(2)}</td>` +
+          `<td><strong>${effRate}</strong></td>` +
+          `<td class="${cls}">${deltaText}</td>` +
+          `<td>${passChance(effRate).toFixed(1)}%</td>` +
+          `</tr>`
+        );
+      }).join("");
+    }
+
+    for (const input of Object.values(inputs)) {
+      input.addEventListener("input", render);
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      inputs.randFactor.value = "1";
+      inputs.rateGain.value = "0";
+      inputs.rateBand.value = "0.5";
+      inputs.rateSmooth.value = "1";
+      render();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.preset === "strict") {
+          inputs.randFactor.value = "1";
+          inputs.rateGain.value = "0.55";
+          inputs.rateBand.value = "0.5";
+          inputs.rateSmooth.value = "2.5";
+        } else {
+          inputs.randFactor.value = "1";
+          inputs.rateGain.value = "-0.55";
+          inputs.rateBand.value = "0.5";
+          inputs.rateSmooth.value = "2.5";
+        }
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
