@@ -2,8 +2,7 @@ package colesico.zacepco.investigation.manager;
 
 public final class RateRecalculator {
 
-    private static final double BAND_MARGIN = 0.46;
-    private static final double MAX_OFFSET = 0.45;
+    private static final double MARGIN = 0.01;
     private static final double MAX_RATE_SMOOTH = 10.0;
 
     private RateRecalculator() {}
@@ -27,10 +26,11 @@ public final class RateRecalculator {
 
         double u = (rate - 1.0) / 11.0;
 
-        double offset = MAX_OFFSET * rateGain;
-        double band = BAND_MARGIN + (1.0 - 2.0 * BAND_MARGIN) * rateBand;
-        double u0 = band - offset;
-        double y0 = band + offset;
+        double diag = MARGIN + (1.0 - 2.0 * MARGIN) * rateBand;
+        double halfSpan = (0.5 - MARGIN) - Math.abs(diag - 0.5);
+        double offset = rateGain * halfSpan;
+        double u0 = diag - offset;
+        double y0 = diag + offset;
 
         double b = 2.0 * rateSmooth * u0 - 2.0 * (rateSmooth - 1.0) * u;
         double a = 1.0 - b;
