@@ -2,54 +2,43 @@ package colesico.zacepco.investigation.manager;
 
 public final class RateRecalculator {
 
-    /**
-     * Effect strength constant ({@code S = ln 2 ≈ 0.693}).
-     * Scales success probability by {@code exp(-difficulty * S)}: each {@code ±1} step
-     * halves or doubles the baseline pass probability {@code p}.
-     */
-    public static final double S = Math.log(2.0);
+    private static final double BAND_MARGIN = 0.25;
+    private static final double MAX_OFFSET = 0.22;
 
     private RateRecalculator() {}
 
-    /**
-     * Computes the effective threshold  for the {@code D12} check.
-     * @param rate       clue rate from the script table, [0, 12]
-     * @param randFactor randomness factor from existing mechanics, [0, 1]
-     * @param rateShift probability shift, [-1, +1] ({@code 0} = script author's intent)
-     * @return recalculated rate
-     */
-    public static double effectiveRate(double rate, double randFactor, double rateShift) {
+    public static double effectiveRate(
+            double rate,
+            double randFactor,
+            double rateStrictness,
+            double rateBand
+    ) {
         checkRange(rate, 0, 12, "rate");
         checkRange(randFactor, 0, 1, "randFactor");
-        checkRange(rateShift, -1, 1, "rateShift");
+        checkRange(rateStrictness, -1, 1, "rateStrictness");
+        checkRange(rateBand, 0.0, 1.0, "rateBand");
 
-        // 1. Standard randomness factor
-        double randFactoredRate = rate * randFactor;
-
-        if (randFactoredRate <= 1.0) {
-            return randFactoredRate; // Guaranteed pass on D12 (1..12); skip difficulty scaling.
+        if (rate <= 1.0) {
+            return rate;
         }
 
-        // 2. Baseline passing D12 face count
-        int basePassingFaces = clamp((int) (13 - Math.ceil(randFactoredRate)), 1, 12);
+        double u = (rate - 1.0) / 11.0;
 
-        // 3. Relative difficulty multiplier: +1 -> 0.5, 0 -> 1.0, -1 -> 2.0.
-        double difficultyMultiplier = Math.exp(-rateShift * S);
+        double offset = MAX_OFFSET * rateStrictness;
+        double band = BAND_MARGIN + (1.0 - 2.0 * BAND_MARGIN) * rateBand;
+        double u0 = band - offset;
+        double y0 = band + offset;
 
-        // Adjusted passing face count
-        int adjustedPassingFaces = clamp(roundHalfUp(difficultyMultiplier * basePassingFaces), 1, 12);
+        double a = y0 * (1.0 - u0) * u;
+        double b = u0 * (1.0 - y0) * (1.0 - u);
+        double curved = a / (a + b);
 
-        // 4. Inverse mapping back to threshold
-        return 13 - adjustedPassingFaces;
+        double adjustedRate = 1.0 + 11.0 * curved;
+        return roundHalfUp(1.0 + randFactor * (adjustedRate - 1.0));
     }
 
-    /** Half-up: 2.5 → 3, 3.5 → 4.  */
     private static int roundHalfUp(double value) {
         return (int) Math.floor(value + 0.5);
-    }
-
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     private static void checkRange(double value, double min, double max, String paramName) {

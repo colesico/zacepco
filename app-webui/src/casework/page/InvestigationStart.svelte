@@ -42,6 +42,7 @@
         console.log(investigation);
         if (investigation !== null) {
           replace(`/investigation/${investigation.id}`);
+          return;
         }
 
         script = await scriptApi.scriptDocument(id);
@@ -56,6 +57,12 @@
 
     loadData();
   });
+
+  function onRandFactorChange() {
+    if (randFactor === 0.0) {
+      rateShift = 0.0;
+    }
+  }
 
   async function onStart(e) {
     e?.preventDefault();
@@ -116,10 +123,15 @@
 
       <div class="row mt-3">
         <div class="col-xl-3 col-lg-4 col-md-5">
-          <UiLabel caption="Влияние D12 на обнаружение улик:" required={false} forId="randFactor" />
+          <UiLabel caption="Случайность обнаружения улик:" required={false} forId="randFactor" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
-          <select class="form-control me-sm-2" id="randFactor" bind:value={randFactor}>
+          <select
+            class="form-control me-sm-2"
+            id="randFactor"
+            bind:value={randFactor}
+            onchange={onRandFactorChange}
+          >
             <option value={1.0}>100% (По сценарию)</option>
             <option value={0.5}>50%</option>
             <option value={0.0}>0%</option>
@@ -132,7 +144,12 @@
           <UiLabel caption="Трудность обнаружения улик:" required={false} forId="rateShift" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
-          <select class="form-control me-sm-2" id="rateShift" bind:value={rateShift} disabled={randFactor === 0.0}>
+          <select
+            class="form-control me-sm-2"
+            id="rateShift"
+            bind:value={rateShift}
+            disabled={randFactor === 0.0}
+          >
             <option value={-1.0}>50%</option>
             <option value={-0.5}>70%</option>
             <option value={0.0}>100% (По сценарию)</option>
