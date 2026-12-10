@@ -2,20 +2,20 @@ package colesico.zacepco.investigation.manager;
 
 public final class RateRecalculator {
 
-    private static final double BAND_MARGIN = 0.25;
-    private static final double MAX_OFFSET = 0.22;
+    private static final double BAND_MARGIN = 0.36;
+    private static final double MAX_OFFSET = 0.35;
 
     private RateRecalculator() {}
 
     public static double effectiveRate(
             double rate,
             double randFactor,
-            double rateStrictness,
+            double rateGain,
             double rateBand
     ) {
         checkRange(rate, 0, 12, "rate");
         checkRange(randFactor, 0, 1, "randFactor");
-        checkRange(rateStrictness, -1, 1, "rateStrictness");
+        checkRange(rateGain, -1, 1, "rateGain");
         checkRange(rateBand, 0.0, 1.0, "rateBand");
 
         if (rate <= 1.0) {
@@ -24,7 +24,7 @@ public final class RateRecalculator {
 
         double u = (rate - 1.0) / 11.0;
 
-        double offset = MAX_OFFSET * rateStrictness;
+        double offset = MAX_OFFSET * rateGain;
         double band = BAND_MARGIN + (1.0 - 2.0 * BAND_MARGIN) * rateBand;
         double u0 = band - offset;
         double y0 = band + offset;
