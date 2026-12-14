@@ -86,6 +86,9 @@
         <sqlite.version>3.53.4.0</sqlite.version>
         <jdbi3.version>3.54.0</jdbi3.version>
 
+        <!-- Graphics -->
+        <pdfbox.version>2.0.37</pdfbox.version>
+                
         <!-- Code generation mode for colesico -->
         <!-- default|optimized -->
         <codegen-mode>default</codegen-mode>
