@@ -10,7 +10,9 @@ module colesico.zacepco.script {
     exports colesico.zacepco.script.pkg;
     exports colesico.zacepco.script.model.scriptdoc;
     exports colesico.zacepco.script.model.answersdoc;
+    exports colesico.zacepco.script.model.pnpdoc;
 
     opens colesico.zacepco.script.model.scriptdoc;
     opens colesico.zacepco.script.model.answersdoc;
+    opens colesico.zacepco.script.model.pnpdoc;
 }

@@ -26,19 +26,30 @@ public class ScriptPackage implements Closeable {
     public static final String ANSWERS_DOCUMENT = "answers.yaml";
 
     /**
+     * Print and play document yaml file
+     */
+    public static final String PNP_DOCUMENT = "pnp.yaml";
+
+    /**
      * Script poster
      */
     public static final String SCRIPT_IMAGE = "script.png";
 
     static final String ENTITY_IMAGE_SUFFIX = ".png";
 
+    static final String CARD_FRONT_SUFFIX = "-FRONT.png";
+
+    static final String CARD_BACK_SUFFIX = "-BACK.png";
+
     static final String ENTITY_TEMPLATE_IMAGE = "template.png";
 
     protected static final Pattern[] validResources = {
             Pattern.compile("^script\\.(yaml|png)$"),
             Pattern.compile("^answers\\.(yaml)$"),
-            Pattern.compile("^(P/P|C/C|L/L|D/D)[A-Z0-9]{1,3}(\\.png)$"),
-            Pattern.compile("^([PCLD])/card\\.png$"),
+            Pattern.compile("^pnp\\.(yaml)$"),
+            Pattern.compile("^(P/P|C/C|L/L|D/D|W/W)[A-Z0-9]{1,3}(\\.png)$"),
+            Pattern.compile("^([PCLDW])/card\\.png$"),
+            Pattern.compile("^([PCLDW])/\\1-(FRONT|BACK)\\.png$"),
     };
 
     /**
@@ -92,6 +103,17 @@ public class ScriptPackage implements Closeable {
     }
 
     /**
+     * Returns print and play document resource
+     */
+    public PnpDocumentResource pnpDocument() {
+        return new PnpDocumentResource(
+                ResourcePath.of(PNP_DOCUMENT),
+                packageDriver,
+                reader,
+                writer);
+    }
+
+    /**
      * Returns script poster resource
      */
     public Resource scriptImage() {
@@ -100,6 +122,18 @@ public class ScriptPackage implements Closeable {
 
     public Resource entityImage(TId entityId) {
         return new Resource(ResourcePath.of(entityId.type().code + "/" + entityId + ENTITY_IMAGE_SUFFIX), packageDriver);
+    }
+
+    public Resource cardFront(TId.Type type) {
+        return new Resource(ResourcePath.of(type.code + "/" + type.code + CARD_FRONT_SUFFIX), packageDriver);
+    }
+
+    public Resource cardBack(TId.Type type) {
+        return new Resource(ResourcePath.of(type.code + "/" + type.code + CARD_BACK_SUFFIX), packageDriver);
+    }
+
+    public Resource resource(ResourcePath path) {
+        return new Resource(path, packageDriver);
     }
 
     /**

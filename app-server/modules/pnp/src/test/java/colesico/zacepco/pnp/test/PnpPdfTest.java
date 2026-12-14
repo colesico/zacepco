@@ -1,0 +1,95 @@
+package colesico.zacepco.pnp.test;
+
+import colesico.framework.ioc.Ioc;
+import colesico.framework.ioc.IocBuilder;
+import colesico.framework.ioc.key.ClassedKey;
+import colesico.zacepco.pnp.PnpPdfGenerator;
+import colesico.zacepco.script.pkg.DirectoryPackageDriver;
+import colesico.zacepco.script.pkg.ScriptPackage;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Comparator;
+import java.util.stream.Stream;
+
+public class PnpPdfTest {
+
+    private Ioc ioc;
+    private Path userDir;
+    private Path scriptDir;
+
+    @BeforeClass
+    public void init() {
+        userDir = Paths.get(System.getProperty("user.dir"));
+        scriptDir = userDir.resolve("../../../scripts/example");
+        ioc = IocBuilder.create().build();
+    }
+
+    @Test
+    public void testGeneratePnpPdf() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp.pdf"))) {
+            new PnpPdfGenerator().generate(scriptPackage, os);
+        }
+    }
+
+    @Test
+    public void testGeneratePnpPdfFromZip() throws IOException {
+        Path sourceDir = userDir.resolve("target/example-package-zip-src");
+        Path targetDir = userDir.resolve("target/example-package-zip");
+        Path zip = userDir.resolve("target/pnp-script.zip");
+        copyDirectory(scriptDir, sourceDir);
+
+        try (var sourcePackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                sourceDir)) {
+            sourcePackage.exportTo(zip.toFile());
+        }
+
+        var targetPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                targetDir);
+
+        try (targetPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-from-zip.pdf"))) {
+            targetPackage.importFrom(zip.toFile());
+            new PnpPdfGenerator().generate(targetPackage, os);
+        }
+    }
+
+    private void copyDirectory(Path source, Path target) throws IOException {
+        deleteDirectory(target);
+
+        try (Stream<Path> stream = Files.walk(source)) {
+            for (Path path : stream.toList()) {
+                Path destination = target.resolve(source.relativize(path));
+                if (Files.isDirectory(path)) {
+                    Files.createDirectories(destination);
+                } else {
+                    Files.copy(path, destination);
+                }
+            }
+        }
+    }
+
+    private void deleteDirectory(Path directory) throws IOException {
+        if (!Files.exists(directory)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.walk(directory)) {
+            for (Path path : stream.sorted(Comparator.reverseOrder()).toList()) {
+                Files.delete(path);
+            }
+        }
+    }
+}

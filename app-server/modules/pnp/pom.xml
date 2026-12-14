@@ -26,11 +26,24 @@
 
     <dependencies>
 
+        <dependency>
+            <groupId>net.colesico.zacepco</groupId>
+            <artifactId>zacepco-script</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- Apache PDFBox -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>net.colesico.framework</groupId>
+            <artifactId>colesico-ioc</artifactId>
+            <version>${colesico.version}</version>
+            <scope>test</scope>
         </dependency>
 
     </dependencies>

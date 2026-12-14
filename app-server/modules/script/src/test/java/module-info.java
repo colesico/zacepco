@@ -5,5 +5,6 @@ module colesico.zacepco.script.test {
     requires org.testng;
     requires colesico.framework.ioc;
 
+    exports colesico.zacepco.script.test;
 
 }
