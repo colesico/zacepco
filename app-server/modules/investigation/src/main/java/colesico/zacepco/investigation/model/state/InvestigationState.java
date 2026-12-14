@@ -20,18 +20,9 @@ public class InvestigationState {
     public int budget = 0;
 
     /**
-     * Randomness scaling factor for transforming clue rate, [0, 1]
-     * ({@code 0} = no randomness effect, {@code 1} = standard effect as defined by the script).
+     * Rate recalculation parameters
      */
-    public double randFactor = 1.0;
-
-    /**
-     * Adjusts the probability that a clue qualifies as a discovery candidate, [-1, +1]
-     * {@code 0} = no change, as defined by the script;
-     * toward {@code -1} = higher chance to discover important clues;
-     * toward {@code +1} = lower chance.
-     */
-    public double rateShift = 0.0;
+    public RateTransformation rateTrans = RateTransformation.DEFAULT;
 
     /**
      * Current detective

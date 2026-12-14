@@ -38,7 +38,7 @@ public class SearchManager {
         // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
-                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.randFactor, state.rateShift)))
+                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateTrans)))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-6. If F is not empty -> order F and select the first row (successful focused search)
