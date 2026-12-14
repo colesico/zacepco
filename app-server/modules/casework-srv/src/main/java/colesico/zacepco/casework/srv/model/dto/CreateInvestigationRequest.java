@@ -2,7 +2,9 @@ package colesico.zacepco.casework.srv.model.dto;
 
 public class CreateInvestigationRequest {
     public Long scriptId;
+
     public Integer detectivesNum;
+
     public Double rateScale = 1.0;
     public Double focusScale = 1.0;
     public Double budgetScale = 1.0;
