@@ -22,7 +22,12 @@ public class InvestigationState {
     /**
      * Rate recalculation parameters
      */
-    public RateTransformation rateTrans = RateTransformation.DEFAULT;
+    public RateAlter rateAlter = RateAlter.DEFAULT;
+
+    /**
+     * Focus length transformation parameters
+     */
+    public FocusAlter focusAlter = FocusAlter.DEFAULT;
 
     /**
      * Current detective

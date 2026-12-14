@@ -12,9 +12,16 @@ public class InvestigationStateBuilder {
 
     // Задаем дефолтное значение, чтобы избежать NullPointerException
     private Integer detectivesNum = 4;
-    private Double randFactor = 1.0;
-    private Double rateShift = 0.0;
-    private Double budgetScale = 1.0;
+
+    // Difficulty alteration parameters
+
+    private FocusAlter focusAlter = FocusAlter.DEFAULT;
+    private RateAlter rateAlter = RateAlter.DEFAULT;
+
+    /**
+     * Budget alteration scale 0-3
+     */
+    private Double budgetAlter = 1.0;
 
     public InvestigationStateBuilder(ScriptDocument script) {
         this.script = script;
@@ -27,27 +34,21 @@ public class InvestigationStateBuilder {
         return this;
     }
 
-    public InvestigationStateBuilder randFactor(Double randFactor) {
-        if (randFactor < 0 || randFactor > 1) {
-            throw new IllegalArgumentException("Rand factor out of bounds [0-1]: " + randFactor);
-        }
-        this.randFactor = randFactor;
+    public InvestigationStateBuilder focusAlter(FocusAlter focusAlter) {
+        this.focusAlter = focusAlter;
         return this;
     }
 
-    public InvestigationStateBuilder rateShift(Double rateShift) {
-        if (rateShift < -1 || rateShift > 1) {
-            throw new IllegalArgumentException("Rate shift out of bounds [-1 - +1]: " + rateShift);
-        }
-        this.rateShift = rateShift;
+    public InvestigationStateBuilder rateAlter(RateAlter rateAlter) {
+        this.rateAlter = rateAlter;
         return this;
     }
 
-    public InvestigationStateBuilder budgetScale(Double budgetScale) {
-        if (budgetScale < 0 || budgetScale > 3) {
-            throw new IllegalArgumentException("Budget scale out of bounds [0-3]: " + budgetScale);
+    public InvestigationStateBuilder budgetAlter(Double budgetAlter) {
+        if (budgetAlter < 0 || budgetAlter > 3) {
+            throw new IllegalArgumentException("Budget alteration scale out of bounds [0-3]: " + budgetAlter);
         }
-        this.budgetScale = budgetScale;
+        this.budgetAlter = budgetAlter;
         return this;
     }
 
@@ -61,9 +62,9 @@ public class InvestigationStateBuilder {
         invState.script.uid = script.metainfo.uid;
         invState.script.version = script.metainfo.version;
 
-        invState.budget = (int) Math.ceil(script.investigation.budget * budgetScale);
-        invState.randFactor = randFactor;
-        invState.rateShift = rateShift;
+        invState.budget = (int) Math.ceil(script.investigation.budget * budgetAlter);
+        invState.focusAlter = focusAlter;
+        invState.rateAlter = rateAlter;
 
         invState.personages.putAll(buildPersonageStates());
         invState.scene.locations.putAll(buildLocationStates());

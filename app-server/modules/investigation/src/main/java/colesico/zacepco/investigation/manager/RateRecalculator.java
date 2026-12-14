@@ -1,6 +1,6 @@
 package colesico.zacepco.investigation.manager;
 
-import colesico.zacepco.investigation.model.state.RateTransformation;
+import colesico.zacepco.investigation.model.state.RateAlter;
 
 import java.util.Objects;
 
@@ -19,22 +19,22 @@ public final class RateRecalculator {
      * Computes the effective threshold {@code eff_rate} for the {@code D12 >= eff_rate} check.
      *
      * @param rate               raw clue rate, [0, 12]
-     * @param rateTransformation rate transformation parameters
+     * @param rateAlter rate transformation parameters
      */
-    public static double effectiveRate(double rate, RateTransformation rateTransformation) {
-        Objects.requireNonNull(rateTransformation, "rateTransformation must not be null");
-        RateTransformation.checkRange(rate, 0.0, MAX_RATE, "rate");
+    public static double effectiveRate(double rate, RateAlter rateAlter) {
+        Objects.requireNonNull(rateAlter, "rate shift must not be null");
+        RateAlter.checkRange(rate, 0.0, MAX_RATE, "rate");
 
         if (rate == 0.0) {
             return 0.0;
         }
 
-        double weight = rateTransformation.curvature() * MAX_CURVATURE_WEIGHT;
-        double gain = rateTransformation.gain();
+        double weight = rateAlter.curvature() * MAX_CURVATURE_WEIGHT;
+        double gain = rateAlter.gain();
 
         // Fast path: zero weight or zero gain leaves the curve on the y = x diagonal.
         if (weight == 0.0 || gain == 0.0) {
-            return roundHalfUp(rateTransformation.scale() * rate);
+            return roundHalfUp(rateAlter.scale() * rate);
         }
 
         // Normalize input rate from [0, 12] to.
@@ -45,7 +45,7 @@ public final class RateRecalculator {
         double absDistance = Math.abs(distance);
         double minOffset = MARGIN + absDistance;
         double maxOffset = 1.0 - MARGIN - absDistance;
-        double offset = minOffset + (maxOffset - minOffset) * rateTransformation.band();
+        double offset = minOffset + (maxOffset - minOffset) * rateAlter.band();
 
         // Attraction point coordinates (normalized, guaranteed within [MARGIN, 1 - MARGIN]).
         double x0 = offset - distance;
@@ -66,7 +66,7 @@ public final class RateRecalculator {
 
         // Map back to, compress Y toward 0 with scale, and round half-up.
         double adjustedRate = MAX_RATE * curved;
-        return roundHalfUp(rateTransformation.scale() * adjustedRate);
+        return roundHalfUp(rateAlter.scale() * adjustedRate);
     }
 
     private static int roundHalfUp(double value) {

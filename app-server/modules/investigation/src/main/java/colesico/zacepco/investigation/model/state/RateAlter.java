@@ -12,15 +12,15 @@ package colesico.zacepco.investigation.model.state;
  *                  ({@code 0} = weight 0, straight line; {@code 0.1} = weight 1, plain quadratic Bézier;
  *                  {@code 1} = weight {@code MAX_CURVATURE_WEIGHT}, strongest pull)
  */
-public record RateTransformation(
+public record RateAlter(
         double scale,
         double gain,
         double band,
         double curvature
 ) {
-    public static final RateTransformation DEFAULT = new RateTransformation(1.0, 0.0, 0.5, 0.0);
+    public static final RateAlter DEFAULT = new RateAlter(1.0, 0.0, 0.5, 0.0);
 
-    public RateTransformation {
+    public RateAlter {
         checkRange(scale, 0.0, 1.0, "scale");
         checkRange(gain, -1.0, 1.0, "gain");
         checkRange(band, 0.0, 1.0, "band");
