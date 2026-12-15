@@ -5,9 +5,13 @@ import colesico.framework.ioc.IocBuilder;
 import colesico.framework.ioc.key.ClassedKey;
 import colesico.zacepco.pnp.PnpPageSize;
 import colesico.zacepco.pnp.PnpPdfGenerator;
+import colesico.zacepco.pnp.PnpPrintOptions;
 import colesico.zacepco.script.pkg.DirectoryPackageDriver;
 import colesico.zacepco.script.pkg.ScriptPackage;
 import colesico.zacepco.script.pkg.YamlWriter;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -56,7 +60,8 @@ public class PnpPdfTest {
                 packageDir);
 
         try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-small.pdf"))) {
-            new PnpPdfGenerator().generate(scriptPackage, new PnpPageSize(100f, 150f), os);
+            new PnpPdfGenerator().generate(scriptPackage,
+                    new PnpPrintOptions(new PnpPageSize(100f, 150f)), os);
         }
     }
 
@@ -72,6 +77,29 @@ public class PnpPdfTest {
 
         try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-generated.yaml"))) {
             writer.write(scriptPackage.pnpDocument().read(), os);
+        }
+    }
+
+    @Test
+    public void testSkipReferencedCards() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-refs");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        Path pdfPath = userDir.resolve("target/pnp-no-refs.pdf");
+        try (scriptPackage; OutputStream os = Files.newOutputStream(pdfPath)) {
+            new PnpPdfGenerator().generate(scriptPackage, new PnpPrintOptions(PnpPageSize.A4, false), os);
+        }
+
+        try (PDDocument pdf = PDDocument.load(pdfPath.toFile())) {
+            String text = new PDFTextStripper().getText(pdf);
+            Assert.assertFalse(text.contains("PFCE"), "Referenced personage card must be skipped");
+            Assert.assertFalse(text.contains("CFPR"), "Referenced clue card must be skipped");
+            Assert.assertFalse(text.contains("LCST"), "Referenced location card must be skipped");
+            Assert.assertTrue(text.contains("PJOY"), "Own personage card must be printed");
         }
     }
 

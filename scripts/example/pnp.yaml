@@ -18,16 +18,22 @@ pnp:
   
   # Bleed margin around card trim area, millimeters.
   # Cut lines are drawn along the trim area.
-  # Default: 1
-  bleedMm: 1.0
+  # Default: 2
+  bleed: 2.0
   
   # Page margin, millimeters
   # Default: 5
-  pageMarginMm: 5.0
+  pageMargin: 5.0
+  
+  # Card resolution, dots per inch
+  # Template size in pixels is calculated from the card size and this resolution
+  # Default: 300
+  dpi: 300
   
   # 
   # Detective cards layout
-  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Size: Mini Euro 44 x 68
+  # Dimensions are in millimeters
   # Backgrounds: D/D-FRONT.png and D/D-BACK.png
   # 
   detectives:
@@ -36,14 +42,10 @@ pnp:
     size:
       
       # Card trim width, millimeters
-      widthMm: 44.0
+      width: 44.0
       
       # Card trim height, millimeters
-      heightMm: 68.0
-      
-      # Card template resolution, dots per inch
-      # Template size in pixels is calculated from the card size and this resolution
-      dpi: 300
+      height: 68.0
     
     # Card face content areas
     face:
@@ -117,14 +119,14 @@ pnp:
   
   # 
   # Personage cards layout
-  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Size: Mini Euro 44 x 68
+  # Dimensions are in millimeters
   # Backgrounds: P/P-FRONT.png and P/P-BACK.png
   # 
   personages:
     size:
-      widthMm: 44.0
-      heightMm: 68.0
-      dpi: 300
+      width: 44.0
+      height: 68.0
     face:
       image:
         x: 40.0
@@ -169,14 +171,14 @@ pnp:
   
   # 
   # Clue cards layout
-  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Size: Mini Euro 44 x 68
+  # Dimensions are in millimeters
   # Backgrounds: C/C-FRONT.png and C/C-BACK.png
   # 
   clues:
     size:
-      widthMm: 44.0
-      heightMm: 68.0
-      dpi: 300
+      width: 44.0
+      height: 68.0
     face:
       image:
         x: 40.0
@@ -221,14 +223,14 @@ pnp:
   
   # 
   # Location cards layout
-  # Size: 80 x 80 mm, 300 DPI
+  # Size: 80 x 80
+  # Dimensions are in millimeters
   # Backgrounds: L/L-FRONT.png and L/L-BACK.png
   # 
   locations:
     size:
-      widthMm: 80.0
-      heightMm: 80.0
-      dpi: 300
+      width: 80.0
+      height: 80.0
     face:
       image:
         x: 60.0
@@ -273,51 +275,51 @@ pnp:
   
   # 
   # Way cards layout
-  # Size: quarter of the personage card 22 x 34 mm, 300 DPI
+  # Size: 25 x 25
+  # Dimensions are in millimeters
   # Backgrounds: W/W-FRONT.png and W/W-BACK.png
   # 
   ways:
     size:
-      widthMm: 22.0
-      heightMm: 34.0
-      dpi: 300
+      width: 25.0
+      height: 25.0
     face:
       image:
         x: 20.0
-        y: 66.0
-        width: 220.0
-        height: 160.0
+        y: 70.0
+        width: 255.0
+        height: 120.0
       name:
         x: 20.0
-        y: 18.0
-        width: 220.0
-        height: 36.0
-        fontSize: 9.0
+        y: 16.0
+        width: 255.0
+        height: 46.0
+        fontSize: 10.0
         align: CENTER
-        lineSpacing: 1.2
+        lineSpacing: 1.0
         bold: true
       id:
         x: 20.0
-        y: 238.0
-        width: 220.0
-        height: 24.0
+        y: 198.0
+        width: 255.0
+        height: 26.0
         fontSize: 7.0
         align: CENTER
         lineSpacing: 1.2
       description:
         x: 20.0
-        y: 272.0
-        width: 220.0
-        height: 84.0
+        y: 232.0
+        width: 255.0
+        height: 44.0
         fontSize: 6.0
         align: LEFT
-        lineSpacing: 1.2
+        lineSpacing: 1.0
     back:
       id:
         x: 20.0
-        y: 330.0
-        width: 220.0
-        height: 44.0
+        y: 220.0
+        width: 255.0
+        height: 50.0
         fontSize: 8.0
         align: CENTER
         lineSpacing: 1.2

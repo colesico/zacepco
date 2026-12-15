@@ -47,16 +47,16 @@ public final class PnpPdfGenerator {
     private static final float MM_TO_PT = 72f / 25.4f;
 
     /**
-     * Generate pnp.pdf with A4 pages.
+     * Generate pnp.pdf with default print options.
      */
     public void generate(ScriptPackage scriptPackage, OutputStream out) {
-        generate(scriptPackage, PnpPageSize.A4, out);
+        generate(scriptPackage, PnpPrintOptions.DEFAULT, out);
     }
 
     /**
-     * Generate pnp.pdf with the specified page size.
+     * Generate pnp.pdf with the specified print options.
      */
-    public void generate(ScriptPackage scriptPackage, PnpPageSize pageSize, OutputStream out) {
+    public void generate(ScriptPackage scriptPackage, PnpPrintOptions options, OutputStream out) {
         ScriptDocument script = scriptPackage.scriptDocument().read();
         PnpDocument pnpDocument = scriptPackage.pnpDocument().read();
         PnpSpec pnp = pnpDocument.pnp;
@@ -65,8 +65,8 @@ public final class PnpPdfGenerator {
         try (PDDocument pdf = new PDDocument()) {
             PDFont font = FontResolver.load(pdf, scriptPackage, resources, pnp);
 
-            for (List<CardJob> jobs : groupCards(script, pnp).values()) {
-                renderGroup(pdf, font, scriptPackage, resources, pnp, pageSize, jobs);
+            for (List<CardJob> jobs : groupCards(script, pnp, options.printRefs()).values()) {
+                renderGroup(pdf, font, scriptPackage, resources, pnp, options.pageSize(), jobs);
             }
 
             pdf.save(out);
@@ -75,21 +75,25 @@ public final class PnpPdfGenerator {
         }
     }
 
-    private Map<SizeKey, List<CardJob>> groupCards(ScriptDocument script, PnpSpec pnp) {
+    private Map<SizeKey, List<CardJob>> groupCards(ScriptDocument script, PnpSpec pnp, boolean printRefs) {
         Map<SizeKey, List<CardJob>> groups = new LinkedHashMap<>();
-        addCards(groups, script.investigation.detectives.values(), pnp.detectives);
-        addCards(groups, script.crime.personages.values(), pnp.personages);
-        addCards(groups, script.crime.clues.values(), pnp.clues);
-        addCards(groups, script.crime.scene.locations.values(), pnp.locations);
-        addCards(groups, script.crime.scene.ways.values(), pnp.ways);
+        addCards(groups, script.investigation.detectives.values(), pnp.detectives, printRefs);
+        addCards(groups, script.crime.personages.values(), pnp.personages, printRefs);
+        addCards(groups, script.crime.clues.values(), pnp.clues, printRefs);
+        addCards(groups, script.crime.scene.locations.values(), pnp.locations, printRefs);
+        addCards(groups, script.crime.scene.ways.values(), pnp.ways, printRefs);
         return groups;
     }
 
     private void addCards(Map<SizeKey, List<CardJob>> groups,
                           Collection<? extends EntitySpec<?>> entities,
-                          CardLayoutSpec layout) {
-        SizeKey key = new SizeKey(layout.size.widthMm, layout.size.heightMm, layout.size.dpi);
+                          CardLayoutSpec layout,
+                          boolean printRefs) {
+        SizeKey key = new SizeKey(layout.size.width, layout.size.height);
         for (EntitySpec<?> entity : entities) {
+            if (!printRefs && entity.ref != null && !entity.ref.isBlank()) {
+                continue;
+            }
             groups.computeIfAbsent(key, k -> new ArrayList<>()).add(new CardJob(layout, entity));
         }
     }
@@ -103,22 +107,23 @@ public final class PnpPdfGenerator {
                              List<CardJob> jobs) throws IOException {
 
         CardSizeSpec size = jobs.get(0).layout().size;
-        float bleed = Math.max(0f, pnp.bleedMm);
-        float footprintWidth = Math.max(1f, size.widthMm) + 2f * bleed;
-        float footprintHeight = Math.max(1f, size.heightMm) + 2f * bleed;
-        float margin = Math.max(0f, pnp.pageMarginMm);
+        float bleed = Math.max(0f, pnp.bleed);
+        float footprintWidth = Math.max(1f, size.width) + 2f * bleed;
+        float footprintHeight = Math.max(1f, size.height) + 2f * bleed;
+        float margin = Math.max(0f, pnp.pageMargin);
+        int dpi = Math.max(1, pnp.dpi);
 
-        int maxColumns = Math.max(1, (int) Math.floor((pageSize.widthMm() - 2f * margin) / footprintWidth));
-        int maxRows = Math.max(1, (int) Math.floor((pageSize.heightMm() - 2f * margin) / footprintHeight));
+        int maxColumns = Math.max(1, (int) Math.floor((pageSize.width() - 2f * margin) / footprintWidth));
+        int maxRows = Math.max(1, (int) Math.floor((pageSize.height() - 2f * margin) / footprintHeight));
         int capacity = maxColumns * maxRows;
 
         for (int start = 0; start < jobs.size(); start += capacity) {
             List<CardJob> chunk = jobs.subList(start, Math.min(start + capacity, jobs.size()));
             Grid grid = chooseGrid(chunk.size(), maxColumns, maxRows, footprintWidth, footprintHeight, pageSize);
             renderPage(pdf, font, scriptPackage, resources, pageSize, chunk, true,
-                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed);
+                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed, dpi);
             renderPage(pdf, font, scriptPackage, resources, pageSize, chunk, false,
-                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed);
+                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed, dpi);
         }
     }
 
@@ -129,7 +134,7 @@ public final class PnpPdfGenerator {
                             float footprintHeight,
                             PnpPageSize pageSize) {
 
-        double pageAspect = (double) pageSize.widthMm() / pageSize.heightMm();
+        double pageAspect = (double) pageSize.width() / pageSize.height();
         Grid best = new Grid(1, 1);
         double bestScore = Double.MAX_VALUE;
 
@@ -160,15 +165,16 @@ public final class PnpPdfGenerator {
                             int rows,
                             float footprintWidth,
                             float footprintHeight,
-                            float bleed) throws IOException {
+                            float bleed,
+                            int dpi) throws IOException {
 
-        PDPage page = new PDPage(new PDRectangle(mmToPt(pageSize.widthMm()), mmToPt(pageSize.heightMm())));
+        PDPage page = new PDPage(new PDRectangle(mmToPt(pageSize.width()), mmToPt(pageSize.height())));
         pdf.addPage(page);
 
         float gridWidth = columns * footprintWidth;
         float gridHeight = rows * footprintHeight;
-        float originX = (pageSize.widthMm() - gridWidth) / 2f;
-        float originTop = (pageSize.heightMm() - gridHeight) / 2f;
+        float originX = (pageSize.width() - gridWidth) / 2f;
+        float originTop = (pageSize.height() - gridHeight) / 2f;
 
         try (PDPageContentStream cs = new PDPageContentStream(pdf, page)) {
             initPage(cs, pageSize);
@@ -180,7 +186,7 @@ public final class PnpPdfGenerator {
                 float cardTop = originTop + row * footprintHeight;
 
                 CardJob job = jobs.get(i);
-                AreaScale scale = areaScale(job.layout().size, footprintWidth, footprintHeight);
+                AreaScale scale = areaScale(job.layout().size, dpi, footprintWidth, footprintHeight);
 
                 if (face) {
                     drawFace(cs, pdf, font, scriptPackage, resources, pageSize, job,
@@ -244,7 +250,7 @@ public final class PnpPdfGenerator {
 
     private void initPage(PDPageContentStream cs, PnpPageSize pageSize) throws IOException {
         cs.setNonStrokingColor(255, 255, 255);
-        cs.addRect(0f, 0f, mmToPt(pageSize.widthMm()), mmToPt(pageSize.heightMm()));
+        cs.addRect(0f, 0f, mmToPt(pageSize.width()), mmToPt(pageSize.height()));
         cs.fill();
     }
 
@@ -328,7 +334,7 @@ public final class PnpPdfGenerator {
         List<String> lines = wrap(font, area.fontSize, text, areaWidth, maxLines);
 
         float x = mmToPt(rect.x);
-        float y = mmToPt(pageSize.heightMm() - rect.top);
+        float y = mmToPt(pageSize.height() - rect.top);
 
         cs.setRenderingMode(area.bold ? RenderingMode.FILL_STROKE : RenderingMode.FILL);
         cs.setLineWidth(area.fontSize / 30f);
@@ -365,12 +371,14 @@ public final class PnpPdfGenerator {
 
         cs.setStrokingColor(128, 128, 128);
         cs.setLineWidth(0.3f);
+        cs.setLineDashPattern(new float[]{2f, 2f}, 0f);
         cs.addRect(
                 mmToPt(trimX),
-                pageY(pageSize, trimTop, size.heightMm),
-                mmToPt(size.widthMm),
-                mmToPt(size.heightMm));
+                pageY(pageSize, trimTop, size.height),
+                mmToPt(size.width),
+                mmToPt(size.height));
         cs.stroke();
+        cs.setLineDashPattern(new float[]{}, 0f);
     }
 
     private List<String> wrap(PDFont font, float fontSize, String text, float maxWidth, int maxLines) throws IOException {
@@ -434,9 +442,9 @@ public final class PnpPdfGenerator {
                 : entity.name;
     }
 
-    private AreaScale areaScale(CardSizeSpec size, float footprintWidth, float footprintHeight) {
-        float widthPx = Math.max(1f, Math.round(size.widthMm * size.dpi / 25.4f));
-        float heightPx = Math.max(1f, Math.round(size.heightMm * size.dpi / 25.4f));
+    private AreaScale areaScale(CardSizeSpec size, int dpi, float footprintWidth, float footprintHeight) {
+        float widthPx = Math.max(1f, Math.round(size.width * dpi / 25.4f));
+        float heightPx = Math.max(1f, Math.round(size.height * dpi / 25.4f));
         return new AreaScale(footprintWidth / widthPx, footprintHeight / heightPx);
     }
 
@@ -452,11 +460,11 @@ public final class PnpPdfGenerator {
         return mm * MM_TO_PT;
     }
 
-    private float pageY(PnpPageSize pageSize, float topMm, float heightMm) {
-        return mmToPt(pageSize.heightMm() - topMm - heightMm);
+    private float pageY(PnpPageSize pageSize, float top, float height) {
+        return mmToPt(pageSize.height() - top - height);
     }
 
-    private record SizeKey(float widthMm, float heightMm, int dpi) {
+    private record SizeKey(float width, float height) {
     }
 
     private record Grid(int columns, int rows) {

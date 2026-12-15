@@ -24,20 +24,28 @@ public final class PnpSpec {
     @YamlComment(text = {
             "Bleed margin around card trim area, millimeters.",
             "Cut lines are drawn along the trim area.",
-            "Default: 1"
+            "Default: 2"
     })
-    public float bleedMm = 1f;
+    public float bleed = 2f;
 
     @YamlComment(text = {
             "Page margin, millimeters",
             "Default: 5"
     })
-    public float pageMarginMm = 5f;
+    public float pageMargin = 5f;
+
+    @YamlComment(text = {
+            "Card resolution, dots per inch",
+            "Template size in pixels is calculated from the card size and this resolution",
+            "Default: 300"
+    })
+    public int dpi = 300;
 
     @YamlComment(text = {
             "",
             "Detective cards layout",
-            "Size: Mini Euro 44 x 68 mm, 300 DPI",
+            "Size: Mini Euro 44 x 68",
+            "Dimensions are in millimeters",
             "Backgrounds: D/D-FRONT.png and D/D-BACK.png",
             ""
     })
@@ -46,7 +54,8 @@ public final class PnpSpec {
     @YamlComment(text = {
             "",
             "Personage cards layout",
-            "Size: Mini Euro 44 x 68 mm, 300 DPI",
+            "Size: Mini Euro 44 x 68",
+            "Dimensions are in millimeters",
             "Backgrounds: P/P-FRONT.png and P/P-BACK.png",
             ""
     })
@@ -55,7 +64,8 @@ public final class PnpSpec {
     @YamlComment(text = {
             "",
             "Clue cards layout",
-            "Size: Mini Euro 44 x 68 mm, 300 DPI",
+            "Size: Mini Euro 44 x 68",
+            "Dimensions are in millimeters",
             "Backgrounds: C/C-FRONT.png and C/C-BACK.png",
             ""
     })
@@ -64,7 +74,8 @@ public final class PnpSpec {
     @YamlComment(text = {
             "",
             "Location cards layout",
-            "Size: 80 x 80 mm, 300 DPI",
+            "Size: 80 x 80",
+            "Dimensions are in millimeters",
             "Backgrounds: L/L-FRONT.png and L/L-BACK.png",
             ""
     })
@@ -73,11 +84,19 @@ public final class PnpSpec {
     @YamlComment(text = {
             "",
             "Way cards layout",
-            "Size: quarter of the personage card 22 x 34 mm, 300 DPI",
+            "Size: 25 x 25",
+            "Dimensions are in millimeters",
             "Backgrounds: W/W-FRONT.png and W/W-BACK.png",
             ""
     })
     public CardLayoutSpec ways = new CardLayoutSpec();
+
+    public PnpSpec() {
+        locations.size.width = 80f;
+        locations.size.height = 80f;
+        ways.size.width = 25f;
+        ways.size.height = 25f;
+    }
 
     public CardLayoutSpec forType(TId.Type type) {
         return switch (type) {
