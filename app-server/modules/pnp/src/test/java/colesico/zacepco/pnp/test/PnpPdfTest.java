@@ -3,9 +3,11 @@ package colesico.zacepco.pnp.test;
 import colesico.framework.ioc.Ioc;
 import colesico.framework.ioc.IocBuilder;
 import colesico.framework.ioc.key.ClassedKey;
+import colesico.zacepco.pnp.PnpPageSize;
 import colesico.zacepco.pnp.PnpPdfGenerator;
 import colesico.zacepco.script.pkg.DirectoryPackageDriver;
 import colesico.zacepco.script.pkg.ScriptPackage;
+import colesico.zacepco.script.pkg.YamlWriter;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -41,6 +43,35 @@ public class PnpPdfTest {
 
         try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp.pdf"))) {
             new PnpPdfGenerator().generate(scriptPackage, os);
+        }
+    }
+
+    @Test
+    public void testGeneratePnpPdfCustomPageSize() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-small");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-small.pdf"))) {
+            new PnpPdfGenerator().generate(scriptPackage, new PnpPageSize(100f, 150f), os);
+        }
+    }
+
+    @Test
+    public void testWritePnpDocument() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-write");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+        var writer = ioc.instance(YamlWriter.class);
+
+        try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-generated.yaml"))) {
+            writer.write(scriptPackage.pnpDocument().read(), os);
         }
     }
 

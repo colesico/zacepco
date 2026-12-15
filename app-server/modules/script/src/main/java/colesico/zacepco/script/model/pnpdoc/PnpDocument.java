@@ -9,10 +9,12 @@ public final class PnpDocument {
 
     @YamlComment(text = {
             "",
-            "Print and play card layout specification",
-            "Defines card sizes, templates and content areas",
+            "Print and play specification",
+            "Defines card sizes, content areas and print settings",
+            "used to generate pnp.pdf",
+            "PDF page size is specified by the renderer, A4 by default.",
             ""
     })
-    public PnpCardsSpec cards = new PnpCardsSpec();
+    public PnpSpec pnp = new PnpSpec();
 
 }

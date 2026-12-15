@@ -3,23 +3,20 @@ package colesico.zacepco.script.model.pnpdoc;
 import colesico.zacepco.script.yaml.YamlComment;
 
 /**
- * Card physical size and template resolution
+ * Card physical size and resolution
  */
 public final class CardSizeSpec {
 
-    @YamlComment(text = "Card width, millimeters")
+    @YamlComment(text = "Card trim width, millimeters")
     public float widthMm = 44f;
 
-    @YamlComment(text = "Card height, millimeters")
+    @YamlComment(text = "Card trim height, millimeters")
     public float heightMm = 68f;
 
-    @YamlComment(text = "Template resolution, dots per inch")
+    @YamlComment(text = {
+            "Card template resolution, dots per inch",
+            "Template size in pixels is calculated from the card size and this resolution"
+    })
     public int dpi = 300;
-
-    @YamlComment(text = "Template width, pixels")
-    public int widthPx = 520;
-
-    @YamlComment(text = "Template height, pixels")
-    public int heightPx = 803;
 
 }

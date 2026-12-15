@@ -1,9 +1,12 @@
 package colesico.zacepco.pnp;
 
 import colesico.zacepco.script.model.pnpdoc.AreaSpec;
+import colesico.zacepco.script.model.pnpdoc.CardBackSpec;
+import colesico.zacepco.script.model.pnpdoc.CardFaceSpec;
 import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
 import colesico.zacepco.script.model.pnpdoc.CardSizeSpec;
 import colesico.zacepco.script.model.pnpdoc.PnpDocument;
+import colesico.zacepco.script.model.pnpdoc.PnpSpec;
 import colesico.zacepco.script.model.pnpdoc.TextAreaSpec;
 import colesico.zacepco.script.model.scriptdoc.ClueSpec;
 import colesico.zacepco.script.model.scriptdoc.DetectiveSpec;
@@ -20,8 +23,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 
@@ -30,8 +31,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -42,37 +46,27 @@ public final class PnpPdfGenerator {
 
     private static final float MM_TO_PT = 72f / 25.4f;
 
-    private static final String REGULAR_FONT_RESOURCE = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
-
     /**
-     * Generate pnp.pdf using documents and resources of the given script package.
+     * Generate pnp.pdf with A4 pages.
      */
     public void generate(ScriptPackage scriptPackage, OutputStream out) {
+        generate(scriptPackage, PnpPageSize.A4, out);
+    }
+
+    /**
+     * Generate pnp.pdf with the specified page size.
+     */
+    public void generate(ScriptPackage scriptPackage, PnpPageSize pageSize, OutputStream out) {
         ScriptDocument script = scriptPackage.scriptDocument().read();
-        PnpDocument pnp = scriptPackage.pnpDocument().read();
+        PnpDocument pnpDocument = scriptPackage.pnpDocument().read();
+        PnpSpec pnp = pnpDocument.pnp;
         Set<ResourcePath> resources = new HashSet<>(scriptPackage.driver().listResources());
 
         try (PDDocument pdf = new PDDocument()) {
-            FontSet fonts = new FontSet(pdf);
+            PDFont font = FontResolver.load(pdf, scriptPackage, resources, pnp);
 
-            for (DetectiveSpec detective : script.investigation.detectives.values()) {
-                addCard(pdf, fonts, scriptPackage, resources, pnp.cards.detectives, detective);
-            }
-
-            for (PersonageSpec personage : script.crime.personages.values()) {
-                addCard(pdf, fonts, scriptPackage, resources, pnp.cards.personages, personage);
-            }
-
-            for (ClueSpec clue : script.crime.clues.values()) {
-                addCard(pdf, fonts, scriptPackage, resources, pnp.cards.clues, clue);
-            }
-
-            for (LocationSpec location : script.crime.scene.locations.values()) {
-                addCard(pdf, fonts, scriptPackage, resources, pnp.cards.locations, location);
-            }
-
-            for (WaySpec way : script.crime.scene.ways.values()) {
-                addCard(pdf, fonts, scriptPackage, resources, pnp.cards.ways, way);
+            for (List<CardJob> jobs : groupCards(script, pnp).values()) {
+                renderGroup(pdf, font, scriptPackage, resources, pnp, pageSize, jobs);
             }
 
             pdf.save(out);
@@ -81,131 +75,260 @@ public final class PnpPdfGenerator {
         }
     }
 
-    private void addCard(PDDocument pdf,
-                         FontSet fonts,
-                         ScriptPackage scriptPackage,
-                         Set<ResourcePath> resources,
-                         CardLayoutSpec layout,
-                         EntitySpec<?> entity) throws IOException {
-
-        addFace(pdf, fonts, scriptPackage, resources, layout, entity);
-        addBack(pdf, fonts, scriptPackage, resources, layout, entity);
+    private Map<SizeKey, List<CardJob>> groupCards(ScriptDocument script, PnpSpec pnp) {
+        Map<SizeKey, List<CardJob>> groups = new LinkedHashMap<>();
+        addCards(groups, script.investigation.detectives.values(), pnp.detectives);
+        addCards(groups, script.crime.personages.values(), pnp.personages);
+        addCards(groups, script.crime.clues.values(), pnp.clues);
+        addCards(groups, script.crime.scene.locations.values(), pnp.locations);
+        addCards(groups, script.crime.scene.ways.values(), pnp.ways);
+        return groups;
     }
 
-    private void addFace(PDDocument pdf,
-                         FontSet fonts,
-                         ScriptPackage scriptPackage,
-                         Set<ResourcePath> resources,
-                         CardLayoutSpec layout,
-                         EntitySpec<?> entity) throws IOException {
-
-        CardSizeSpec size = layout.size;
-        PDPage page = new PDPage(new PDRectangle(widthPt(size), heightPt(size)));
-        pdf.addPage(page);
-
-        try (PDPageContentStream cs = new PDPageContentStream(pdf, page)) {
-            drawTemplate(cs, pdf, scriptPackage, resources, layout.front, size);
-            drawEntityImage(cs, pdf, scriptPackage, resources, layout.face.image, size, entity);
-            drawText(cs, fonts, entityName(entity), layout.face.name, size);
-            drawText(cs, fonts, entity.id.toString(), layout.face.id, size);
-            drawText(cs, fonts, entity.description, layout.face.description, size);
+    private void addCards(Map<SizeKey, List<CardJob>> groups,
+                          Collection<? extends EntitySpec<?>> entities,
+                          CardLayoutSpec layout) {
+        SizeKey key = new SizeKey(layout.size.widthMm, layout.size.heightMm, layout.size.dpi);
+        for (EntitySpec<?> entity : entities) {
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(new CardJob(layout, entity));
         }
     }
 
-    private void addBack(PDDocument pdf,
-                         FontSet fonts,
-                         ScriptPackage scriptPackage,
-                         Set<ResourcePath> resources,
-                         CardLayoutSpec layout,
-                         EntitySpec<?> entity) throws IOException {
+    private void renderGroup(PDDocument pdf,
+                             PDFont font,
+                             ScriptPackage scriptPackage,
+                             Set<ResourcePath> resources,
+                             PnpSpec pnp,
+                             PnpPageSize pageSize,
+                             List<CardJob> jobs) throws IOException {
 
-        CardSizeSpec size = layout.size;
-        PDPage page = new PDPage(new PDRectangle(widthPt(size), heightPt(size)));
+        CardSizeSpec size = jobs.get(0).layout().size;
+        float bleed = Math.max(0f, pnp.bleedMm);
+        float footprintWidth = Math.max(1f, size.widthMm) + 2f * bleed;
+        float footprintHeight = Math.max(1f, size.heightMm) + 2f * bleed;
+        float margin = Math.max(0f, pnp.pageMarginMm);
+
+        int maxColumns = Math.max(1, (int) Math.floor((pageSize.widthMm() - 2f * margin) / footprintWidth));
+        int maxRows = Math.max(1, (int) Math.floor((pageSize.heightMm() - 2f * margin) / footprintHeight));
+        int capacity = maxColumns * maxRows;
+
+        for (int start = 0; start < jobs.size(); start += capacity) {
+            List<CardJob> chunk = jobs.subList(start, Math.min(start + capacity, jobs.size()));
+            Grid grid = chooseGrid(chunk.size(), maxColumns, maxRows, footprintWidth, footprintHeight, pageSize);
+            renderPage(pdf, font, scriptPackage, resources, pageSize, chunk, true,
+                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed);
+            renderPage(pdf, font, scriptPackage, resources, pageSize, chunk, false,
+                    grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed);
+        }
+    }
+
+    private Grid chooseGrid(int count,
+                            int maxColumns,
+                            int maxRows,
+                            float footprintWidth,
+                            float footprintHeight,
+                            PnpPageSize pageSize) {
+
+        double pageAspect = (double) pageSize.widthMm() / pageSize.heightMm();
+        Grid best = new Grid(1, 1);
+        double bestScore = Double.MAX_VALUE;
+
+        for (int columns = 1; columns <= maxColumns; columns++) {
+            int rows = (int) Math.ceil((double) count / columns);
+            if (rows > maxRows) {
+                continue;
+            }
+            double blockAspect = (double) columns * footprintWidth / (rows * footprintHeight);
+            double score = Math.abs(Math.log(blockAspect / pageAspect));
+            if (score < bestScore) {
+                bestScore = score;
+                best = new Grid(columns, rows);
+            }
+        }
+
+        return best;
+    }
+
+    private void renderPage(PDDocument pdf,
+                            PDFont font,
+                            ScriptPackage scriptPackage,
+                            Set<ResourcePath> resources,
+                            PnpPageSize pageSize,
+                            List<CardJob> jobs,
+                            boolean face,
+                            int columns,
+                            int rows,
+                            float footprintWidth,
+                            float footprintHeight,
+                            float bleed) throws IOException {
+
+        PDPage page = new PDPage(new PDRectangle(mmToPt(pageSize.widthMm()), mmToPt(pageSize.heightMm())));
         pdf.addPage(page);
 
+        float gridWidth = columns * footprintWidth;
+        float gridHeight = rows * footprintHeight;
+        float originX = (pageSize.widthMm() - gridWidth) / 2f;
+        float originTop = (pageSize.heightMm() - gridHeight) / 2f;
+
         try (PDPageContentStream cs = new PDPageContentStream(pdf, page)) {
-            drawTemplate(cs, pdf, scriptPackage, resources, layout.back, size);
-            drawText(cs, fonts, entity.id.toString(), layout.reverse.id, size);
+            initPage(cs, pageSize);
+
+            for (int i = 0; i < jobs.size(); i++) {
+                int column = face ? i % columns : columns - 1 - i % columns;
+                int row = i / columns;
+                float cardX = originX + column * footprintWidth;
+                float cardTop = originTop + row * footprintHeight;
+
+                CardJob job = jobs.get(i);
+                AreaScale scale = areaScale(job.layout().size, footprintWidth, footprintHeight);
+
+                if (face) {
+                    drawFace(cs, pdf, font, scriptPackage, resources, pageSize, job,
+                            cardX, cardTop, footprintWidth, footprintHeight, scale);
+                } else {
+                    drawBack(cs, pdf, font, scriptPackage, resources, pageSize, job,
+                            cardX, cardTop, footprintWidth, footprintHeight, scale);
+                }
+
+                drawCutLines(cs, pageSize, cardX, cardTop, job.layout().size, bleed);
+            }
         }
+    }
+
+    private void drawFace(PDPageContentStream cs,
+                          PDDocument pdf,
+                          PDFont font,
+                          ScriptPackage scriptPackage,
+                          Set<ResourcePath> resources,
+                          PnpPageSize pageSize,
+                          CardJob job,
+                          float cardX,
+                          float cardTop,
+                          float footprintWidth,
+                          float footprintHeight,
+                          AreaScale scale) throws IOException {
+
+        CardFaceSpec face = job.layout().face;
+
+        drawTemplate(cs, pdf, scriptPackage, resources, scriptPackage.cardFront(job.type()).path(),
+                pageSize, cardX, cardTop, footprintWidth, footprintHeight);
+
+        drawEntityImage(cs, pdf, scriptPackage, resources, pageSize, cardX, cardTop, scale,
+                face.image, job.entity());
+
+        drawText(cs, font, entityName(job.entity()), face.name, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, job.entity().id.toString(), face.id, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, job.entity().description, face.description, pageSize, cardX, cardTop, scale);
+    }
+
+    private void drawBack(PDPageContentStream cs,
+                          PDDocument pdf,
+                          PDFont font,
+                          ScriptPackage scriptPackage,
+                          Set<ResourcePath> resources,
+                          PnpPageSize pageSize,
+                          CardJob job,
+                          float cardX,
+                          float cardTop,
+                          float footprintWidth,
+                          float footprintHeight,
+                          AreaScale scale) throws IOException {
+
+        CardBackSpec back = job.layout().back;
+
+        drawTemplate(cs, pdf, scriptPackage, resources, scriptPackage.cardBack(job.type()).path(),
+                pageSize, cardX, cardTop, footprintWidth, footprintHeight);
+
+        drawText(cs, font, job.entity().id.toString(), back.id, pageSize, cardX, cardTop, scale);
+    }
+
+    private void initPage(PDPageContentStream cs, PnpPageSize pageSize) throws IOException {
+        cs.setNonStrokingColor(255, 255, 255);
+        cs.addRect(0f, 0f, mmToPt(pageSize.widthMm()), mmToPt(pageSize.heightMm()));
+        cs.fill();
     }
 
     private void drawTemplate(PDPageContentStream cs,
                               PDDocument pdf,
                               ScriptPackage scriptPackage,
                               Set<ResourcePath> resources,
-                              String templatePath,
-                              CardSizeSpec size) throws IOException {
+                              ResourcePath templatePath,
+                              PnpPageSize pageSize,
+                              float cardX,
+                              float cardTop,
+                              float footprintWidth,
+                              float footprintHeight) throws IOException {
 
-        initPage(cs, size);
-
-        if (templatePath == null || templatePath.isBlank()) {
+        if (templatePath == null || !resources.contains(templatePath)) {
             return;
         }
-        ResourcePath path = ResourcePath.of(templatePath);
-        if (!resources.contains(path)) {
-            return;
-        }
-        byte[] bytes = readResource(scriptPackage, path);
-        PDImageXObject image = PDImageXObject.createFromByteArray(pdf, bytes, templatePath);
-        cs.drawImage(image, 0f, 0f, widthPt(size), heightPt(size));
-    }
 
-    private void initPage(PDPageContentStream cs, CardSizeSpec size) throws IOException {
-        cs.addRect(0f, 0f, widthPt(size), heightPt(size));
-        cs.setNonStrokingColor(255, 255, 255);
-        cs.fill();
+        byte[] bytes = readResource(scriptPackage, templatePath);
+        PDImageXObject image = PDImageXObject.createFromByteArray(pdf, bytes, templatePath.asString());
+        cs.drawImage(image,
+                mmToPt(cardX),
+                pageY(pageSize, cardTop, footprintHeight),
+                mmToPt(footprintWidth),
+                mmToPt(footprintHeight));
     }
 
     private void drawEntityImage(PDPageContentStream cs,
                                  PDDocument pdf,
                                  ScriptPackage scriptPackage,
                                  Set<ResourcePath> resources,
+                                 PnpPageSize pageSize,
+                                 float cardX,
+                                 float cardTop,
+                                 AreaScale scale,
                                  AreaSpec area,
-                                 CardSizeSpec size,
                                  EntitySpec<?> entity) throws IOException {
 
         if (area.width <= 0f || area.height <= 0f) {
             return;
         }
+
         ResourcePath path = entityImagePath(entity);
         if (!resources.contains(path)) {
             return;
         }
 
-        byte[] bytes = readResource(scriptPackage, path);
-        PDImageXObject image = PDImageXObject.createFromByteArray(pdf, bytes, path.asString());
+        MmRect rect = areaRect(area, cardX, cardTop, scale);
+        float areaWidth = mmToPt(rect.width);
+        float areaHeight = mmToPt(rect.height);
 
-        float areaWidth = xPt(size, area.width);
-        float areaHeight = yPt(size, area.height);
-        float scale = Math.min(areaWidth / image.getWidth(), areaHeight / image.getHeight());
-        float imageWidth = image.getWidth() * scale;
-        float imageHeight = image.getHeight() * scale;
-        float x = xPt(size, area.x) + (areaWidth - imageWidth) / 2f;
-        float y = yPt(size, area.y, area.height) + (areaHeight - imageHeight) / 2f;
+        PDImageXObject image = PDImageXObject.createFromByteArray(pdf, readResource(scriptPackage, path), path.asString());
+        float imageScale = Math.min(areaWidth / image.getWidth(), areaHeight / image.getHeight());
+        float imageWidth = image.getWidth() * imageScale;
+        float imageHeight = image.getHeight() * imageScale;
+        float x = mmToPt(rect.x) + (areaWidth - imageWidth) / 2f;
+        float y = pageY(pageSize, rect.top, rect.height) + (areaHeight - imageHeight) / 2f;
 
         cs.drawImage(image, x, y, imageWidth, imageHeight);
     }
 
     private void drawText(PDPageContentStream cs,
-                          FontSet fonts,
+                          PDFont font,
                           String text,
                           TextAreaSpec area,
-                          CardSizeSpec size) throws IOException {
+                          PnpPageSize pageSize,
+                          float cardX,
+                          float cardTop,
+                          AreaScale scale) throws IOException {
 
         if (text == null || text.isBlank() || area.width <= 0f || area.height <= 0f || area.fontSize <= 0f) {
             return;
         }
 
-        PDFont font = fonts.get(area.bold);
-        float areaWidth = xPt(size, area.width);
-        float areaHeight = yPt(size, area.height);
+        MmRect rect = areaRect(area, cardX, cardTop, scale);
+        float areaWidth = mmToPt(rect.width);
+        float areaHeight = mmToPt(rect.height);
         float lineHeight = area.fontSize * area.lineSpacing;
         int maxLines = Math.max(1, (int) (areaHeight / lineHeight));
 
         List<String> lines = wrap(font, area.fontSize, text, areaWidth, maxLines);
 
-        float x = xPt(size, area.x);
-        float y = heightPt(size) - yPt(size, area.y);
+        float x = mmToPt(rect.x);
+        float y = mmToPt(pageSize.heightMm() - rect.top);
 
         cs.setRenderingMode(area.bold ? RenderingMode.FILL_STROKE : RenderingMode.FILL);
         cs.setLineWidth(area.fontSize / 30f);
@@ -213,7 +336,7 @@ public final class PnpPdfGenerator {
         cs.setStrokingColor(0, 0, 0);
 
         for (String line : lines) {
-            float lineWidth = font.getStringWidth(line) / 1000f * area.fontSize;
+            float lineWidth = stringWidth(font, area.fontSize, line);
             float lineX = switch (area.align) {
                 case CENTER -> x + (areaWidth - lineWidth) / 2f;
                 case RIGHT -> x + areaWidth - lineWidth;
@@ -228,6 +351,26 @@ public final class PnpPdfGenerator {
 
             y -= lineHeight;
         }
+    }
+
+    private void drawCutLines(PDPageContentStream cs,
+                              PnpPageSize pageSize,
+                              float cardX,
+                              float cardTop,
+                              CardSizeSpec size,
+                              float bleed) throws IOException {
+
+        float trimX = cardX + bleed;
+        float trimTop = cardTop + bleed;
+
+        cs.setStrokingColor(128, 128, 128);
+        cs.setLineWidth(0.3f);
+        cs.addRect(
+                mmToPt(trimX),
+                pageY(pageSize, trimTop, size.heightMm),
+                mmToPt(size.widthMm),
+                mmToPt(size.heightMm));
+        cs.stroke();
     }
 
     private List<String> wrap(PDFont font, float fontSize, String text, float maxWidth, int maxLines) throws IOException {
@@ -291,49 +434,43 @@ public final class PnpPdfGenerator {
                 : entity.name;
     }
 
-    private float widthPt(CardSizeSpec size) {
-        return size.widthMm * MM_TO_PT;
+    private AreaScale areaScale(CardSizeSpec size, float footprintWidth, float footprintHeight) {
+        float widthPx = Math.max(1f, Math.round(size.widthMm * size.dpi / 25.4f));
+        float heightPx = Math.max(1f, Math.round(size.heightMm * size.dpi / 25.4f));
+        return new AreaScale(footprintWidth / widthPx, footprintHeight / heightPx);
     }
 
-    private float heightPt(CardSizeSpec size) {
-        return size.heightMm * MM_TO_PT;
+    private MmRect areaRect(AreaSpec area, float cardX, float cardTop, AreaScale scale) {
+        return new MmRect(
+                cardX + area.x * scale.x,
+                cardTop + area.y * scale.y,
+                area.width * scale.x,
+                area.height * scale.y);
     }
 
-    private float xPt(CardSizeSpec size, float px) {
-        return px * widthPt(size) / size.widthPx;
+    private float mmToPt(float mm) {
+        return mm * MM_TO_PT;
     }
 
-    private float yPt(CardSizeSpec size, float px) {
-        return px * heightPt(size) / size.heightPx;
+    private float pageY(PnpPageSize pageSize, float topMm, float heightMm) {
+        return mmToPt(pageSize.heightMm() - topMm - heightMm);
     }
 
-    private float yPt(CardSizeSpec size, float py, float heightPx) {
-        return heightPt(size) - (py + heightPx) * heightPt(size) / size.heightPx;
+    private record SizeKey(float widthMm, float heightMm, int dpi) {
     }
 
-    private static final class FontSet {
+    private record Grid(int columns, int rows) {
+    }
 
-        private final PDFont regular;
-        private final PDFont bold;
-
-        private FontSet(PDDocument pdf) {
-            PDFont font = loadRegular(pdf);
-            this.regular = font;
-            this.bold = font;
+    private record CardJob(CardLayoutSpec layout, EntitySpec<?> entity) {
+        TId.Type type() {
+            return entity.id.type();
         }
+    }
 
-        private PDFont get(boolean bold) {
-            return bold ? this.bold : this.regular;
-        }
+    private record AreaScale(float x, float y) {
+    }
 
-        private static PDFont loadRegular(PDDocument pdf) {
-            try (InputStream is = PnpPdfGenerator.class.getResourceAsStream(REGULAR_FONT_RESOURCE)) {
-                if (is != null) {
-                    return PDType0Font.load(pdf, is, true);
-                }
-            } catch (IOException ignored) {
-            }
-            return PDType1Font.HELVETICA;
-        }
+    private record MmRect(float x, float top, float width, float height) {
     }
 }

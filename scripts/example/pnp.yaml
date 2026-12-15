@@ -1,112 +1,324 @@
 
 # 
 # Print and play specification
-# Defines card sizes, templates and content areas
+# Defines card sizes, content areas and print settings
 # used to generate pnp.pdf
+# PDF page size is specified by the renderer, A4 by default.
 # 
-cards:
-
+pnp:
+  
+  # Card font family name. One font is used for all cards.
+  # Default: Times New Roman
+  font: Times New Roman
+  
+  # Optional font file in the package root.
+  # If not specified, the font file is searched by the family name.
+  # If no package font is found, the system font is used.
+  fontFile: ''
+  
+  # Bleed margin around card trim area, millimeters.
+  # Cut lines are drawn along the trim area.
+  # Default: 1
+  bleedMm: 1.0
+  
+  # Page margin, millimeters
+  # Default: 5
+  pageMarginMm: 5.0
+  
   # 
-  # Detective cards
-  # Size: Mini Euro 44 x 68 mm, 300 DPI, 520 x 803 px
+  # Detective cards layout
+  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Backgrounds: D/D-FRONT.png and D/D-BACK.png
   # 
   detectives:
+    
+    # Card physical size and resolution
     size:
-      widthMm: 44
-      heightMm: 68
+      
+      # Card trim width, millimeters
+      widthMm: 44.0
+      
+      # Card trim height, millimeters
+      heightMm: 68.0
+      
+      # Card template resolution, dots per inch
+      # Template size in pixels is calculated from the card size and this resolution
       dpi: 300
-      widthPx: 520
-      heightPx: 803
-    front: D/D-FRONT.png
-    back: D/D-BACK.png
+    
+    # Card face content areas
     face:
-      name: {x: 40, y: 30, width: 440, height: 110, fontSize: 13, align: CENTER, bold: true, lineSpacing: 1.0}
-      image: {x: 40, y: 150, width: 440, height: 370}
-      id: {x: 40, y: 540, width: 440, height: 34, fontSize: 9, align: CENTER}
-      description: {x: 40, y: 596, width: 440, height: 150, fontSize: 8}
-    reverse:
-      id: {x: 40, y: 700, width: 440, height: 60, fontSize: 12, align: CENTER, bold: true}
-
+      
+      # Entity image area
+      image:
+        
+        # Area left position in template pixels
+        x: 40.0
+        
+        # Area top position in template pixels
+        y: 150.0
+        
+        # Area width in template pixels
+        width: 440.0
+        
+        # Area height in template pixels
+        height: 370.0
+      
+      # Entity name area
+      name:
+        x: 40.0
+        y: 30.0
+        width: 440.0
+        height: 110.0
+        
+        # Font size, points
+        fontSize: 13.0
+        
+        # Text alignment: LEFT, CENTER or RIGHT
+        align: CENTER
+        
+        # Line spacing multiplier
+        lineSpacing: 1.0
+        
+        # Use bold font
+        bold: true
+      
+      # Entity ID area
+      id:
+        x: 40.0
+        y: 540.0
+        width: 440.0
+        height: 34.0
+        fontSize: 9.0
+        align: CENTER
+        lineSpacing: 1.2
+      
+      # Entity description area
+      description:
+        x: 40.0
+        y: 596.0
+        width: 440.0
+        height: 150.0
+        fontSize: 8.0
+        align: LEFT
+        lineSpacing: 1.2
+    
+    # Card back content areas.
+    # Entity ID is printed in this area.
+    back:
+      id:
+        x: 40.0
+        y: 700.0
+        width: 440.0
+        height: 60.0
+        fontSize: 12.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true
+  
   # 
-  # Personage cards
-  # Size: Mini Euro 44 x 68 mm, 300 DPI, 520 x 803 px
+  # Personage cards layout
+  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Backgrounds: P/P-FRONT.png and P/P-BACK.png
   # 
   personages:
     size:
-      widthMm: 44
-      heightMm: 68
+      widthMm: 44.0
+      heightMm: 68.0
       dpi: 300
-      widthPx: 520
-      heightPx: 803
-    front: P/P-FRONT.png
-    back: P/P-BACK.png
     face:
-      name: {x: 40, y: 30, width: 440, height: 110, fontSize: 13, align: CENTER, bold: true, lineSpacing: 1.0}
-      image: {x: 40, y: 150, width: 440, height: 370}
-      id: {x: 40, y: 540, width: 440, height: 34, fontSize: 9, align: CENTER}
-      description: {x: 40, y: 596, width: 440, height: 150, fontSize: 8}
-    reverse:
-      id: {x: 40, y: 700, width: 440, height: 60, fontSize: 12, align: CENTER, bold: true}
-
+      image:
+        x: 40.0
+        y: 150.0
+        width: 440.0
+        height: 370.0
+      name:
+        x: 40.0
+        y: 30.0
+        width: 440.0
+        height: 110.0
+        fontSize: 13.0
+        align: CENTER
+        lineSpacing: 1.0
+        bold: true
+      id:
+        x: 40.0
+        y: 540.0
+        width: 440.0
+        height: 34.0
+        fontSize: 9.0
+        align: CENTER
+        lineSpacing: 1.2
+      description:
+        x: 40.0
+        y: 596.0
+        width: 440.0
+        height: 150.0
+        fontSize: 8.0
+        align: LEFT
+        lineSpacing: 1.2
+    back:
+      id:
+        x: 40.0
+        y: 700.0
+        width: 440.0
+        height: 60.0
+        fontSize: 12.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true
+  
   # 
-  # Clue cards
-  # Size: Mini Euro 44 x 68 mm, 300 DPI, 520 x 803 px
+  # Clue cards layout
+  # Size: Mini Euro 44 x 68 mm, 300 DPI
+  # Backgrounds: C/C-FRONT.png and C/C-BACK.png
   # 
   clues:
     size:
-      widthMm: 44
-      heightMm: 68
+      widthMm: 44.0
+      heightMm: 68.0
       dpi: 300
-      widthPx: 520
-      heightPx: 803
-    front: C/C-FRONT.png
-    back: C/C-BACK.png
     face:
-      name: {x: 40, y: 30, width: 440, height: 110, fontSize: 13, align: CENTER, bold: true, lineSpacing: 1.0}
-      image: {x: 40, y: 150, width: 440, height: 370}
-      id: {x: 40, y: 540, width: 440, height: 34, fontSize: 9, align: CENTER}
-      description: {x: 40, y: 596, width: 440, height: 150, fontSize: 8}
-    reverse:
-      id: {x: 40, y: 700, width: 440, height: 60, fontSize: 12, align: CENTER, bold: true}
-
+      image:
+        x: 40.0
+        y: 150.0
+        width: 440.0
+        height: 370.0
+      name:
+        x: 40.0
+        y: 30.0
+        width: 440.0
+        height: 110.0
+        fontSize: 13.0
+        align: CENTER
+        lineSpacing: 1.0
+        bold: true
+      id:
+        x: 40.0
+        y: 540.0
+        width: 440.0
+        height: 34.0
+        fontSize: 9.0
+        align: CENTER
+        lineSpacing: 1.2
+      description:
+        x: 40.0
+        y: 596.0
+        width: 440.0
+        height: 150.0
+        fontSize: 8.0
+        align: LEFT
+        lineSpacing: 1.2
+    back:
+      id:
+        x: 40.0
+        y: 700.0
+        width: 440.0
+        height: 60.0
+        fontSize: 12.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true
+  
   # 
-  # Location cards
-  # Size: 80 x 80 mm, 300 DPI, 945 x 945 px
+  # Location cards layout
+  # Size: 80 x 80 mm, 300 DPI
+  # Backgrounds: L/L-FRONT.png and L/L-BACK.png
   # 
   locations:
     size:
-      widthMm: 80
-      heightMm: 80
+      widthMm: 80.0
+      heightMm: 80.0
       dpi: 300
-      widthPx: 945
-      heightPx: 945
-    front: L/L-FRONT.png
-    back: L/L-BACK.png
     face:
-      name: {x: 60, y: 56, width: 825, height: 140, fontSize: 16, align: CENTER, bold: true, lineSpacing: 1.0}
-      image: {x: 60, y: 210, width: 825, height: 430}
-      id: {x: 60, y: 660, width: 825, height: 44, fontSize: 11, align: CENTER}
-      description: {x: 60, y: 720, width: 825, height: 170, fontSize: 10}
-    reverse:
-      id: {x: 60, y: 840, width: 825, height: 70, fontSize: 14, align: CENTER, bold: true}
-
+      image:
+        x: 60.0
+        y: 210.0
+        width: 825.0
+        height: 430.0
+      name:
+        x: 60.0
+        y: 56.0
+        width: 825.0
+        height: 140.0
+        fontSize: 16.0
+        align: CENTER
+        lineSpacing: 1.0
+        bold: true
+      id:
+        x: 60.0
+        y: 660.0
+        width: 825.0
+        height: 44.0
+        fontSize: 11.0
+        align: CENTER
+        lineSpacing: 1.2
+      description:
+        x: 60.0
+        y: 720.0
+        width: 825.0
+        height: 170.0
+        fontSize: 10.0
+        align: LEFT
+        lineSpacing: 1.2
+    back:
+      id:
+        x: 60.0
+        y: 840.0
+        width: 825.0
+        height: 70.0
+        fontSize: 14.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true
+  
   # 
-  # Way cards
-  # Size: quarter of the personage card 22 x 34 mm, 300 DPI, 260 x 402 px
+  # Way cards layout
+  # Size: quarter of the personage card 22 x 34 mm, 300 DPI
+  # Backgrounds: W/W-FRONT.png and W/W-BACK.png
   # 
   ways:
     size:
-      widthMm: 22
-      heightMm: 34
+      widthMm: 22.0
+      heightMm: 34.0
       dpi: 300
-      widthPx: 260
-      heightPx: 402
-    front: W/W-FRONT.png
-    back: W/W-BACK.png
     face:
-      name: {x: 20, y: 18, width: 220, height: 36, fontSize: 9, align: CENTER, bold: true}
-      image: {x: 20, y: 66, width: 220, height: 160}
-      id: {x: 20, y: 238, width: 220, height: 24, fontSize: 7, align: CENTER}
-      description: {x: 20, y: 272, width: 220, height: 84, fontSize: 6}
-    reverse:
-      id: {x: 20, y: 330, width: 220, height: 44, fontSize: 8, align: CENTER, bold: true}
+      image:
+        x: 20.0
+        y: 66.0
+        width: 220.0
+        height: 160.0
+      name:
+        x: 20.0
+        y: 18.0
+        width: 220.0
+        height: 36.0
+        fontSize: 9.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true
+      id:
+        x: 20.0
+        y: 238.0
+        width: 220.0
+        height: 24.0
+        fontSize: 7.0
+        align: CENTER
+        lineSpacing: 1.2
+      description:
+        x: 20.0
+        y: 272.0
+        width: 220.0
+        height: 84.0
+        fontSize: 6.0
+        align: LEFT
+        lineSpacing: 1.2
+    back:
+      id:
+        x: 20.0
+        y: 330.0
+        width: 220.0
+        height: 44.0
+        fontSize: 8.0
+        align: CENTER
+        lineSpacing: 1.2
+        bold: true

@@ -9,16 +9,16 @@ import colesico.zacepco.script.yaml.YamlComment;
  */
 public class AreaSpec {
 
-    @YamlComment(text = "Area left position, pixels")
+    @YamlComment(text = "Area left position in template pixels")
     public float x = 0f;
 
-    @YamlComment(text = "Area top position, pixels")
+    @YamlComment(text = "Area top position in template pixels")
     public float y = 0f;
 
-    @YamlComment(text = "Area width, pixels")
+    @YamlComment(text = "Area width in template pixels")
     public float width = 0f;
 
-    @YamlComment(text = "Area height, pixels")
+    @YamlComment(text = "Area height in template pixels")
     public float height = 0f;
 
 }

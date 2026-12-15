@@ -10,7 +10,7 @@ public final class TextAreaSpec extends AreaSpec {
     @YamlComment(text = "Font size, points")
     public float fontSize = 10f;
 
-    @YamlComment(text = "Text alignment")
+    @YamlComment(text = "Text alignment: LEFT, CENTER or RIGHT")
     public TextAlign align = TextAlign.LEFT;
 
     @YamlComment(text = "Line spacing multiplier")
