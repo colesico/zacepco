@@ -65,7 +65,7 @@ public final class PnpPdfGenerator {
         Set<ResourcePath> resources = new HashSet<>(scriptPackage.driver().listResources());
 
         try (PDDocument pdf = new PDDocument()) {
-            PDFont font = FontResolver.load(pdf, scriptPackage, resources, pnp);
+            PDFont font = FontResolver.load(pdf, scriptPackage, pnp);
 
             for (List<CardJob> jobs : groupCards(script, pnp, options.printRefs()).values()) {
                 renderGroup(pdf, font, scriptPackage, resources, pnp, options.pageSize(), jobs);

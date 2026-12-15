@@ -1,7 +1,6 @@
 package colesico.zacepco.pnp;
 
 import colesico.zacepco.script.model.pnpdoc.PnpSpec;
-import colesico.zacepco.script.pkg.ResourcePath;
 import colesico.zacepco.script.pkg.ScriptPackage;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDFont;
@@ -15,15 +14,13 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
- * Resolves card font from the package root, system fonts or bundled fallback.
+ * Resolves card font from the package font.ttf, system fonts or bundled fallback.
  */
 final class FontResolver {
 
@@ -33,10 +30,10 @@ final class FontResolver {
 
     private static volatile List<Path> systemFontFiles;
 
-    static PDFont load(PDDocument pdf, ScriptPackage scriptPackage, Set<ResourcePath> resources, PnpSpec pnp) {
+    static PDFont load(PDDocument pdf, ScriptPackage scriptPackage, PnpSpec pnp) {
         String family = pnp.font == null || pnp.font.isBlank() ? "Times New Roman" : pnp.font;
 
-        PDFont font = loadPackageFont(pdf, scriptPackage, resources, pnp, family);
+        PDFont font = loadPackageFont(pdf, scriptPackage);
         if (font != null) {
             return font;
         }
@@ -54,45 +51,12 @@ final class FontResolver {
         return PDType1Font.TIMES_ROMAN;
     }
 
-    private static PDFont loadPackageFont(PDDocument pdf,
-                                          ScriptPackage scriptPackage,
-                                          Set<ResourcePath> resources,
-                                          PnpSpec pnp,
-                                          String family) {
-
-        if (pnp.fontFile != null && !pnp.fontFile.isBlank()) {
-            ResourcePath path = ResourcePath.of(pnp.fontFile);
-            if (resources.contains(path)) {
-                PDFont font = tryLoad(pdf, read(scriptPackage, path));
-                if (font != null) {
-                    return font;
-                }
-            }
+    private static PDFont loadPackageFont(PDDocument pdf, ScriptPackage scriptPackage) {
+        try (InputStream is = scriptPackage.font().inputStream()) {
+            return PDType0Font.load(pdf, is, true);
+        } catch (IOException | RuntimeException e) {
+            return null;
         }
-
-        List<ResourcePath> candidates = resources.stream()
-                .filter(FontResolver::isRootFont)
-                .sorted(Comparator.comparing(ResourcePath::asString))
-                .toList();
-
-        String normalizedFamily = normalize(family);
-
-        for (ResourcePath path : candidates) {
-            String normalizedFile = normalize(baseName(path));
-            if (!normalizedFile.contains(normalizedFamily) && !normalizedFamily.contains(normalizedFile)) {
-                continue;
-            }
-            PDFont font = tryLoad(pdf, read(scriptPackage, path));
-            if (font != null) {
-                return font;
-            }
-        }
-
-        if (candidates.size() == 1) {
-            return tryLoad(pdf, read(scriptPackage, candidates.get(0)));
-        }
-
-        return null;
     }
 
     private static PDFont loadSystemFont(PDDocument pdf, String family) {
@@ -131,25 +95,6 @@ final class FontResolver {
         } catch (IOException | RuntimeException e) {
             return null;
         }
-    }
-
-    private static byte[] read(ScriptPackage scriptPackage, ResourcePath path) {
-        try (InputStream is = scriptPackage.resource(path).inputStream()) {
-            return is.readAllBytes();
-        } catch (IOException e) {
-            return null;
-        }
-    }
-
-    private static boolean isRootFont(ResourcePath path) {
-        String value = path.asString().toLowerCase(Locale.ROOT);
-        return !value.contains("/") && (value.endsWith(".ttf") || value.endsWith(".otf"));
-    }
-
-    private static String baseName(ResourcePath path) {
-        String value = path.asString();
-        int slash = value.lastIndexOf('/');
-        return slash >= 0 ? value.substring(slash + 1) : value;
     }
 
     private static List<String> familyCandidates(String family) {

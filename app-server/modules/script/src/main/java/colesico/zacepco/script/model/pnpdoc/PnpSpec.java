@@ -10,16 +10,11 @@ public final class PnpSpec {
 
     @YamlComment(text = {
             "Card font family name. One font is used for all cards.",
+            "If the package contains font.ttf, it is used first.",
+            "Otherwise the system font with this family name is used.",
             "Default: Times New Roman"
     })
     public String font = "Times New Roman";
-
-    @YamlComment(text = {
-            "Optional font file in the package root.",
-            "If not specified, the font file is searched by the family name.",
-            "If no package font is found, the system font is used."
-    })
-    public String fontFile = "";
 
     @YamlComment(text = {
             "Bleed margin around card trim area, millimeters.",

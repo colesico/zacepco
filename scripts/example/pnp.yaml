@@ -8,13 +8,10 @@
 pnp:
   
   # Card font family name. One font is used for all cards.
+  # If the package contains font.ttf, it is used first.
+  # Otherwise the system font with this family name is used.
   # Default: Times New Roman
   font: Times New Roman
-  
-  # Optional font file in the package root.
-  # If not specified, the font file is searched by the family name.
-  # If no package font is found, the system font is used.
-  fontFile: ''
   
   # Bleed margin around card trim area, millimeters.
   # Cut lines are drawn along the trim area.
