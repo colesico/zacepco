@@ -35,6 +35,11 @@ public class ScriptPackage implements Closeable {
      */
     public static final String SCRIPT_IMAGE = "script.png";
 
+    /**
+     * Utility tokens directory
+     */
+    public static final String TOKENS_DIRECTORY = "TOKENS";
+
     static final String ENTITY_IMAGE_SUFFIX = ".png";
 
     static final String CARD_FRONT_SUFFIX = "-FRONT.png";
@@ -49,6 +54,7 @@ public class ScriptPackage implements Closeable {
             Pattern.compile("^pnp\\.(yaml)$"),
             Pattern.compile("^([PCLDW])/\\1[A-Z0-9]{1,3}(\\.png)$"),
             Pattern.compile("^([PCLDW])/\\1-(FRONT|BACK)\\.png$"),
+            Pattern.compile("^TOKENS/[A-Z0-9]{1,8}-(FRONT|BACK)\\.png$"),
             Pattern.compile("^font\\.(ttf)$"),
     };
 
@@ -130,6 +136,14 @@ public class ScriptPackage implements Closeable {
 
     public Resource cardBack(TId.Type type) {
         return new Resource(ResourcePath.of(type.code + "/" + type.code + CARD_BACK_SUFFIX), packageDriver);
+    }
+
+    public Resource tokenFront(TokenKind token) {
+        return new Resource(ResourcePath.of(TOKENS_DIRECTORY + "/" + token.code() + CARD_FRONT_SUFFIX), packageDriver);
+    }
+
+    public Resource tokenBack(TokenKind token) {
+        return new Resource(ResourcePath.of(TOKENS_DIRECTORY + "/" + token.code() + CARD_BACK_SUFFIX), packageDriver);
     }
 
     /**

@@ -5,34 +5,25 @@ import colesico.zacepco.script.model.pnpdoc.CardBackSpec;
 import colesico.zacepco.script.model.pnpdoc.CardFaceSpec;
 import colesico.zacepco.script.model.pnpdoc.TextAreaSpec;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
-import colesico.zacepco.script.model.scriptdoc.TId;
 import colesico.zacepco.script.pkg.ResourcePath;
-import colesico.zacepco.script.pkg.ScriptPackage;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 import java.io.IOException;
-import java.util.Set;
 
 final class CardRenderer {
 
     private final PDDocument pdf;
-    private final ScriptPackage scriptPackage;
-    private final Set<ResourcePath> resources;
     private final PnpGeometry geometry;
     private final PnpResources pnpResources;
     private final TextRenderer textRenderer;
 
     CardRenderer(PDDocument pdf,
-                 ScriptPackage scriptPackage,
-                 Set<ResourcePath> resources,
                  PnpGeometry geometry,
                  PnpResources pnpResources,
                  TextRenderer textRenderer) {
         this.pdf = pdf;
-        this.scriptPackage = scriptPackage;
-        this.resources = resources;
         this.geometry = geometry;
         this.pnpResources = pnpResources;
         this.textRenderer = textRenderer;
@@ -49,14 +40,15 @@ final class CardRenderer {
 
         CardFaceSpec face = job.layout().face;
 
-        drawTemplate(cs, scriptPackage.cardFront(job.type()).path(),
-                pageSize, cardX, cardTop, footprintWidth, footprintHeight);
+        drawTemplate(cs, job.assets().front(), pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
-        drawEntityImage(cs, pageSize, cardX, cardTop, scale, face.image, job.entity());
+        if (!job.token()) {
+            drawEntityImage(cs, pageSize, cardX, cardTop, scale, face.image, job.assets().image());
 
-        drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, scale);
-        drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
-        drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+            drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+            drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+            drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+        }
     }
 
     void drawBack(PDPageContentStream cs,
@@ -70,10 +62,11 @@ final class CardRenderer {
 
         CardBackSpec back = job.layout().back;
 
-        drawTemplate(cs, scriptPackage.cardBack(job.type()).path(),
-                pageSize, cardX, cardTop, footprintWidth, footprintHeight);
+        drawTemplate(cs, job.assets().back(), pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
-        drawText(cs, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+        if (!job.token()) {
+            drawText(cs, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+        }
     }
 
     private void drawText(PDPageContentStream cs,
@@ -96,11 +89,11 @@ final class CardRenderer {
                               float footprintWidth,
                               float footprintHeight) throws IOException {
 
-        if (templatePath == null || !resources.contains(templatePath)) {
+        if (templatePath == null || !pnpResources.contains(templatePath)) {
             return;
         }
 
-        PDImageXObject image = pnpResources.loadImage(pdf, scriptPackage, templatePath);
+        PDImageXObject image = pnpResources.loadImage(pdf, templatePath);
         cs.drawImage(image,
                 geometry.mmToPt(cardX),
                 geometry.pageY(pageSize, cardTop, footprintHeight),
@@ -114,14 +107,13 @@ final class CardRenderer {
                                  float cardTop,
                                  PnpGeometry.AreaScale scale,
                                  AreaSpec area,
-                                 EntitySpec<?> entity) throws IOException {
+                                 ResourcePath path) throws IOException {
 
         if (area.width <= 0f || area.height <= 0f) {
             return;
         }
 
-        ResourcePath path = entityImagePath(entity);
-        if (!resources.contains(path)) {
+        if (path == null || !pnpResources.contains(path)) {
             return;
         }
 
@@ -129,7 +121,7 @@ final class CardRenderer {
         float areaWidth = geometry.mmToPt(rect.width());
         float areaHeight = geometry.mmToPt(rect.height());
 
-        PDImageXObject image = pnpResources.loadImage(pdf, scriptPackage, path);
+        PDImageXObject image = pnpResources.loadImage(pdf, path);
         float imageScale = Math.min(areaWidth / image.getWidth(), areaHeight / image.getHeight());
         float imageWidth = image.getWidth() * imageScale;
         float imageHeight = image.getHeight() * imageScale;
@@ -137,11 +129,6 @@ final class CardRenderer {
         float y = geometry.pageY(pageSize, rect.top(), rect.height()) + (areaHeight - imageHeight) / 2f;
 
         cs.drawImage(image, x, y, imageWidth, imageHeight);
-    }
-
-    private ResourcePath entityImagePath(EntitySpec<?> entity) {
-        TId imageId = entity.asset != null ? entity.asset : entity.id;
-        return ResourcePath.of(imageId.type().code + "/" + imageId + ".png");
     }
 
     private String entityName(EntitySpec<?> entity) {

@@ -8,7 +8,10 @@ import colesico.zacepco.pnp.PnpPdfGenerator;
 import colesico.zacepco.pnp.PnpPrintOptions;
 import colesico.zacepco.script.pkg.DirectoryPackageDriver;
 import colesico.zacepco.script.pkg.ScriptPackage;
+import colesico.zacepco.script.pkg.TokenKind;
 import colesico.zacepco.script.pkg.YamlWriter;
+import colesico.zacepco.script.model.scriptdoc.EntitySpec;
+import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.testng.Assert;
@@ -16,10 +19,12 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
@@ -155,6 +160,66 @@ public class PnpPdfTest {
             targetPackage.importFrom(zip.toFile());
             new PnpPdfGenerator().generate(targetPackage, os);
         }
+    }
+
+    @Test
+    public void testTokenCardsCount() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-tokens");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        try (scriptPackage) {
+            var script = scriptPackage.scriptDocument().read();
+
+            Path withRefsPdf = userDir.resolve("target/pnp-tokens-with-refs.pdf");
+            try (OutputStream os = Files.newOutputStream(withRefsPdf)) {
+                new PnpPdfGenerator().generate(scriptPackage,
+                        new PnpPrintOptions(new PnpPageSize(60f, 60f), true), os);
+            }
+
+            Path withoutRefsPdf = userDir.resolve("target/pnp-tokens-without-refs.pdf");
+            try (OutputStream os = Files.newOutputStream(withoutRefsPdf)) {
+                new PnpPdfGenerator().generate(scriptPackage,
+                        new PnpPrintOptions(new PnpPageSize(60f, 60f), false), os);
+            }
+
+            try (PDDocument pdf = PDDocument.load(withRefsPdf.toFile())) {
+                Assert.assertEquals(pdf.getNumberOfPages(), expectedPages(script, true));
+            }
+            try (PDDocument pdf = PDDocument.load(withoutRefsPdf.toFile())) {
+                Assert.assertEquals(pdf.getNumberOfPages(), expectedPages(script, false));
+            }
+        }
+    }
+
+    private int expectedPages(ScriptDocument script, boolean printRefs) {
+        int detectives = printed(script.investigation.detectives.values(), printRefs);
+        int personages = printed(script.crime.personages.values(), printRefs);
+        int clues = printed(script.crime.clues.values(), printRefs);
+        int locations = printed(script.crime.scene.locations.values(), printRefs);
+        int ways = printed(script.crime.scene.ways.values(), printRefs);
+
+        int searchUnavailable = locations + personages;
+        int interrogationUnavailable = personages;
+        int examinationUnavailable = 1;
+
+        int cards = detectives + personages + clues + locations + ways
+                + searchUnavailable + interrogationUnavailable + examinationUnavailable;
+        return cards * 2;
+    }
+
+    private int printed(Collection<? extends EntitySpec<?>> entities, boolean printRefs) {
+        int count = 0;
+        for (EntitySpec<?> entity : entities) {
+            if (!printRefs && entity.ref != null && !entity.ref.isBlank()) {
+                continue;
+            }
+            count++;
+        }
+        return count;
     }
 
     private void copyDirectory(Path source, Path target) throws IOException {

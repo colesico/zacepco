@@ -33,63 +33,30 @@ final class PnpPageRenderer {
     }
 
     void renderGroup(List<CardJob> jobs) throws IOException {
-        CardSizeSpec size = jobs.get(0).layout().size;
-        float bleed = Math.max(0f, pnp.bleed);
-        float footprintWidth = Math.max(1f, size.width) + 2f * bleed;
-        float footprintHeight = Math.max(1f, size.height) + 2f * bleed;
-        float margin = Math.max(0f, pnp.pageMargin);
-        int dpi = Math.max(1, pnp.dpi);
-
-        int maxColumns = Math.max(1, (int) Math.floor((pageSize.width() - 2f * margin) / footprintWidth));
-        int maxRows = Math.max(1, (int) Math.floor((pageSize.height() - 2f * margin) / footprintHeight));
-        int capacity = maxColumns * maxRows;
+        PageLayout layout = PageLayout.of(pageSize, pnp, jobs.get(0).layout().size);
+        int capacity = layout.capacity();
 
         for (int start = 0; start < jobs.size(); start += capacity) {
             List<CardJob> chunk = jobs.subList(start, Math.min(start + capacity, jobs.size()));
-            Grid grid = chooseGrid(chunk.size(), maxColumns, maxRows, footprintWidth, footprintHeight);
-            renderPage(chunk, true, grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed, dpi);
-            renderPage(chunk, false, grid.columns(), grid.rows(), footprintWidth, footprintHeight, bleed, dpi);
+            PageLayout.Grid grid = layout.grid(chunk.size());
+            renderPage(chunk, true, grid, layout);
+            renderPage(chunk, false, grid, layout);
         }
-    }
-
-    private Grid chooseGrid(int count,
-                            int maxColumns,
-                            int maxRows,
-                            float footprintWidth,
-                            float footprintHeight) {
-
-        double pageAspect = (double) pageSize.width() / pageSize.height();
-        Grid best = new Grid(1, 1);
-        double bestScore = Double.MAX_VALUE;
-
-        for (int columns = 1; columns <= maxColumns; columns++) {
-            int rows = (int) Math.ceil((double) count / columns);
-            if (rows > maxRows) {
-                continue;
-            }
-            double blockAspect = (double) columns * footprintWidth / (rows * footprintHeight);
-            double score = Math.abs(Math.log(blockAspect / pageAspect));
-            if (score < bestScore) {
-                bestScore = score;
-                best = new Grid(columns, rows);
-            }
-        }
-
-        return best;
     }
 
     private void renderPage(List<CardJob> jobs,
                             boolean face,
-                            int columns,
-                            int rows,
-                            float footprintWidth,
-                            float footprintHeight,
-                            float bleed,
-                            int dpi) throws IOException {
+                            PageLayout.Grid grid,
+                            PageLayout layout) throws IOException {
 
         PDPage page = new PDPage(new PDRectangle(
                 geometry.mmToPt(pageSize.width()), geometry.mmToPt(pageSize.height())));
         pdf.addPage(page);
+
+        int columns = grid.columns();
+        int rows = grid.rows();
+        float footprintWidth = layout.footprintWidth();
+        float footprintHeight = layout.footprintHeight();
 
         float gridWidth = columns * footprintWidth;
         float gridHeight = rows * footprintHeight;
@@ -102,7 +69,7 @@ final class PnpPageRenderer {
             for (int i = 0; i < jobs.size(); i++) {
                 float cardX = originX + column(face, i, columns) * footprintWidth;
                 float cardTop = originTop + (i / columns) * footprintHeight;
-                drawCutLines(cs, cardX, cardTop, jobs.get(i).layout().size, bleed);
+                drawCutLines(cs, cardX, cardTop, jobs.get(i).layout().size, layout.bleed());
             }
 
             for (int i = 0; i < jobs.size(); i++) {
@@ -110,7 +77,8 @@ final class PnpPageRenderer {
                 float cardTop = originTop + (i / columns) * footprintHeight;
 
                 CardJob job = jobs.get(i);
-                PnpGeometry.AreaScale scale = geometry.areaScale(job.layout().size, dpi, footprintWidth, footprintHeight);
+                PnpGeometry.AreaScale scale = geometry.areaScale(
+                        job.layout().size, layout.dpi(), footprintWidth, footprintHeight);
 
                 fillCardArea(cs, cardX, cardTop, footprintWidth, footprintHeight);
 
@@ -180,8 +148,5 @@ final class PnpPageRenderer {
 
         cs.stroke();
         cs.setLineDashPattern(new float[]{}, 0f);
-    }
-
-    private record Grid(int columns, int rows) {
     }
 }
