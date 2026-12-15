@@ -46,6 +46,8 @@ public final class PnpPdfGenerator {
 
     private static final float MM_TO_PT = 72f / 25.4f;
 
+    private static final float CUT_MARK_OVERHANG_MM = 5f;
+
     /**
      * Generate pnp.pdf with default print options.
      */
@@ -368,15 +370,26 @@ public final class PnpPdfGenerator {
 
         float trimX = cardX + bleed;
         float trimTop = cardTop + bleed;
+        float trimRight = trimX + size.width;
+        float trimBottom = trimTop + size.height;
+        float overhang = CUT_MARK_OVERHANG_MM;
 
         cs.setStrokingColor(128, 128, 128);
         cs.setLineWidth(0.3f);
         cs.setLineDashPattern(new float[]{2f, 2f}, 0f);
-        cs.addRect(
-                mmToPt(trimX),
-                pageY(pageSize, trimTop, size.height),
-                mmToPt(size.width),
-                mmToPt(size.height));
+
+        cs.moveTo(mmToPt(trimX - overhang), pageY(pageSize, trimTop, 0f));
+        cs.lineTo(mmToPt(trimRight + overhang), pageY(pageSize, trimTop, 0f));
+
+        cs.moveTo(mmToPt(trimX - overhang), pageY(pageSize, trimBottom, 0f));
+        cs.lineTo(mmToPt(trimRight + overhang), pageY(pageSize, trimBottom, 0f));
+
+        cs.moveTo(mmToPt(trimX), pageY(pageSize, trimTop - overhang, 0f));
+        cs.lineTo(mmToPt(trimX), pageY(pageSize, trimBottom + overhang, 0f));
+
+        cs.moveTo(mmToPt(trimRight), pageY(pageSize, trimTop - overhang, 0f));
+        cs.lineTo(mmToPt(trimRight), pageY(pageSize, trimBottom + overhang, 0f));
+
         cs.stroke();
         cs.setLineDashPattern(new float[]{}, 0f);
     }
