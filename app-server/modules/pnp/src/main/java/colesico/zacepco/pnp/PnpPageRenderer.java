@@ -77,17 +77,15 @@ final class PnpPageRenderer {
                 float cardTop = originTop + (i / columns) * footprintHeight;
 
                 CardJob job = jobs.get(i);
-                PnpGeometry.AreaScale scale = geometry.areaScale(
-                        job.layout().size, layout.dpi(), footprintWidth, footprintHeight);
 
                 fillCardArea(cs, cardX, cardTop, footprintWidth, footprintHeight);
 
                 if (face) {
                     cardRenderer.drawFace(cs, pageSize, job, cardX, cardTop,
-                            footprintWidth, footprintHeight, scale);
+                            footprintWidth, footprintHeight, layout.bleed());
                 } else {
                     cardRenderer.drawBack(cs, pageSize, job, cardX, cardTop,
-                            footprintWidth, footprintHeight, scale);
+                            footprintWidth, footprintHeight, layout.bleed());
                 }
             }
         }

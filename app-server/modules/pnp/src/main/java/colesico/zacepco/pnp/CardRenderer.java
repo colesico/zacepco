@@ -36,18 +36,18 @@ final class CardRenderer {
                   float cardTop,
                   float footprintWidth,
                   float footprintHeight,
-                  PnpGeometry.AreaScale scale) throws IOException {
+                  float bleed) throws IOException {
 
         CardFaceSpec face = job.layout().face;
 
         drawTemplate(cs, job.assets().front(), pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
         if (!job.token()) {
-            drawEntityImage(cs, pageSize, cardX, cardTop, scale, face.image, job.assets().image());
+            drawEntityImage(cs, pageSize, cardX, cardTop, bleed, face.image, job.assets().image());
 
-            drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, scale);
-            drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
-            drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+            drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+            drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+            drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
         }
     }
 
@@ -58,14 +58,14 @@ final class CardRenderer {
                   float cardTop,
                   float footprintWidth,
                   float footprintHeight,
-                  PnpGeometry.AreaScale scale) throws IOException {
+                  float bleed) throws IOException {
 
         CardBackSpec back = job.layout().back;
 
         drawTemplate(cs, job.assets().back(), pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
         if (!job.token()) {
-            drawText(cs, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+            drawText(cs, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
         }
     }
 
@@ -76,9 +76,10 @@ final class CardRenderer {
                           PnpPageSize pageSize,
                           float cardX,
                           float cardTop,
-                          PnpGeometry.AreaScale scale) throws IOException {
+                          float bleed) throws IOException {
 
-        textRenderer.draw(cs, text, area, fontColor, pageSize, geometry.areaRect(area, cardX, cardTop, scale));
+        textRenderer.draw(cs, text, area, fontColor, pageSize,
+                geometry.areaRect(area, cardX + bleed, cardTop + bleed));
     }
 
     private void drawTemplate(PDPageContentStream cs,
@@ -105,7 +106,7 @@ final class CardRenderer {
                                  PnpPageSize pageSize,
                                  float cardX,
                                  float cardTop,
-                                 PnpGeometry.AreaScale scale,
+                                 float bleed,
                                  AreaSpec area,
                                  ResourcePath path) throws IOException {
 
@@ -117,7 +118,7 @@ final class CardRenderer {
             return;
         }
 
-        PnpGeometry.MmRect rect = geometry.areaRect(area, cardX, cardTop, scale);
+        PnpGeometry.MmRect rect = geometry.areaRect(area, cardX + bleed, cardTop + bleed);
         float areaWidth = geometry.mmToPt(rect.width());
         float areaHeight = geometry.mmToPt(rect.height());
 

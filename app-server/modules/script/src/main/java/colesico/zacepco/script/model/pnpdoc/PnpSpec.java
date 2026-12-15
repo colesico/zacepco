@@ -30,8 +30,8 @@ public final class PnpSpec {
     public float pageMargin = 5f;
 
     @YamlComment(text = {
-            "Card resolution, dots per inch",
-            "Template size in pixels is calculated from the card size and this resolution",
+            "Card background image resolution, dots per inch.",
+            "Informational; PDF layout uses millimeters.",
             "Default: 300"
     })
     public int dpi = 300;

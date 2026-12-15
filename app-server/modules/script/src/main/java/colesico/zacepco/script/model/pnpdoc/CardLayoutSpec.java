@@ -9,7 +9,7 @@ import colesico.zacepco.script.yaml.YamlComment;
  */
 public final class CardLayoutSpec {
 
-    @YamlComment(text = "Card physical size and resolution")
+    @YamlComment(text = "Card physical size, millimeters")
     public CardSizeSpec size = new CardSizeSpec();
 
     @YamlComment(text = {

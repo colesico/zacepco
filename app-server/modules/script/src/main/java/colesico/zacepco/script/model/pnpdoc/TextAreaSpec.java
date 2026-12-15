@@ -3,7 +3,7 @@ package colesico.zacepco.script.model.pnpdoc;
 import colesico.zacepco.script.yaml.YamlComment;
 
 /**
- * Text area of card template
+ * Text area of a card face or back
  */
 public final class TextAreaSpec extends AreaSpec {
 
