@@ -41,13 +41,15 @@ public class ScriptPackage implements Closeable {
 
     static final String CARD_BACK_SUFFIX = "-BACK.png";
 
+    static final String FONT = "font.ttf";
+
     protected static final Pattern[] validResources = {
             Pattern.compile("^script\\.(yaml|png)$"),
             Pattern.compile("^answers\\.(yaml)$"),
             Pattern.compile("^pnp\\.(yaml)$"),
             Pattern.compile("^([PCLDW])/\\1[A-Z0-9]{1,3}(\\.png)$"),
             Pattern.compile("^([PCLDW])/\\1-(FRONT|BACK)\\.png$"),
-            Pattern.compile("^[a-zA-Z0-9]+\\.(ttf|otf)$"),
+            Pattern.compile("^font\\.(ttf)$"),
     };
 
     /**
@@ -131,10 +133,10 @@ public class ScriptPackage implements Closeable {
     }
 
     /**
-     * Returns font resource from the package root
+     * Returns font resource
      */
-    public Resource font(String fileName) {
-        return new Resource(ResourcePath.of(fileName), packageDriver);
+    public Resource font() {
+        return new Resource(ResourcePath.of(FONT), packageDriver);
     }
 
     public Resource resource(ResourcePath path) {
