@@ -48,7 +48,6 @@ personages:
   PFCE:
     
     # Personage log for each tick
-    # Used to verify the investigation's findings (answers)
     log:
       T1:
         
