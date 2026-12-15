@@ -51,6 +51,37 @@ public class PnpPdfTest {
     }
 
     @Test
+    public void testGeneratePnpPdfWithTextColors() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-colors");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        Path pdfPath = userDir.resolve("target/pnp-colors.pdf");
+        try (scriptPackage; OutputStream os = Files.newOutputStream(pdfPath)) {
+            var pnpDocument = scriptPackage.pnpDocument().read();
+            pnpDocument.pnp.detectives.fontColor = "#204080";
+            pnpDocument.pnp.detectives.face.name.background = "#FFCC00";
+            pnpDocument.pnp.detectives.face.name.backgroundOpacity = 0.5f;
+            scriptPackage.pnpDocument().write(pnpDocument);
+
+            var reread = scriptPackage.pnpDocument().read();
+            Assert.assertEquals(reread.pnp.detectives.fontColor, "#204080");
+            Assert.assertEquals(reread.pnp.detectives.face.name.background, "#FFCC00");
+            Assert.assertEquals(reread.pnp.detectives.face.name.backgroundOpacity, 0.5f, 0.0001f);
+
+            new PnpPdfGenerator().generate(scriptPackage, os);
+        }
+
+        try (PDDocument pdf = PDDocument.load(pdfPath.toFile())) {
+            String text = new PDFTextStripper().getText(pdf);
+            Assert.assertTrue(text.contains("PJOY"), "Personage card text must be printed");
+        }
+    }
+
+    @Test
     public void testGeneratePnpPdfCustomPageSize() throws IOException {
         Path packageDir = userDir.resolve("target/example-package-small");
         copyDirectory(scriptDir, packageDir);

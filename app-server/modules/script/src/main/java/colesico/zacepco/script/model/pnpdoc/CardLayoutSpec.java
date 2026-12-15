@@ -12,6 +12,12 @@ public final class CardLayoutSpec {
     @YamlComment(text = "Card physical size and resolution")
     public CardSizeSpec size = new CardSizeSpec();
 
+    @YamlComment(text = {
+            "Font color for this entity type, #RRGGBB.",
+            "Default: #000000"
+    })
+    public String fontColor = "#000000";
+
     @YamlComment(text = "Card face content areas")
     public CardFaceSpec face = new CardFaceSpec();
 

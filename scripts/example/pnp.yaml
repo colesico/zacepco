@@ -44,6 +44,10 @@ pnp:
       # Card trim height, millimeters
       height: 68.0
     
+    # Font color for this entity type, #RRGGBB.
+    # Default: #000000
+    fontColor: '#000000'
+    
     # Card face content areas
     face:
       
@@ -80,6 +84,15 @@ pnp:
         
         # Use bold font
         bold: true
+        
+        # Text background color, #RRGGBB.
+        # Default: #FFFFFF
+        background: '#FFFFFF'
+        
+        # Text background opacity, 0..1.
+        # 0 - transparent, 1 - opaque.
+        # Default: 0
+        backgroundOpacity: 0.0
       
       # Entity ID area
       id:
@@ -124,6 +137,10 @@ pnp:
     size:
       width: 44.0
       height: 68.0
+    
+    # Font color for this entity type, #RRGGBB.
+    # Default: #000000
+    fontColor: '#000000'
     face:
       image:
         x: 60.0
@@ -176,6 +193,10 @@ pnp:
     size:
       width: 44.0
       height: 68.0
+    
+    # Font color for this entity type, #RRGGBB.
+    # Default: #000000
+    fontColor: '#000000'
     face:
       image:
         x: 60.0
@@ -228,6 +249,10 @@ pnp:
     size:
       width: 80.0
       height: 80.0
+    
+    # Font color for this entity type, #RRGGBB.
+    # Default: #000000
+    fontColor: '#000000'
     face:
       image:
         x: 70.0
@@ -280,6 +305,10 @@ pnp:
     size:
       width: 25.0
       height: 25.0
+    
+    # Font color for this entity type, #RRGGBB.
+    # Default: #000000
+    fontColor: '#000000'
     face:
       image:
         x: 62.0

@@ -19,4 +19,17 @@ public final class TextAreaSpec extends AreaSpec {
     @YamlComment(text = "Use bold font")
     public boolean bold = false;
 
+    @YamlComment(text = {
+            "Text background color, #RRGGBB.",
+            "Default: #FFFFFF"
+    })
+    public String background = "#FFFFFF";
+
+    @YamlComment(text = {
+            "Text background opacity, 0..1.",
+            "0 - transparent, 1 - opaque.",
+            "Default: 0"
+    })
+    public float backgroundOpacity = 0f;
+
 }

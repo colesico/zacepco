@@ -24,6 +24,7 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 
 import java.io.IOException;
@@ -47,6 +48,10 @@ public final class PnpPdfGenerator {
     private static final float MM_TO_PT = 72f / 25.4f;
 
     private static final float CUT_MARK_OVERHANG_MM = 5f;
+
+    private static final int[] BLACK = {0, 0, 0};
+
+    private static final int[] WHITE = {255, 255, 255};
 
     /**
      * Generate pnp.pdf with default print options.
@@ -247,9 +252,9 @@ public final class PnpPdfGenerator {
         drawEntityImage(cs, pdf, scriptPackage, resources, pageSize, cardX, cardTop, scale,
                 face.image, job.entity());
 
-        drawText(cs, font, entityName(job.entity()), face.name, pageSize, cardX, cardTop, scale);
-        drawText(cs, font, job.entity().id.toString(), face.id, pageSize, cardX, cardTop, scale);
-        drawText(cs, font, job.entity().description, face.description, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, scale);
     }
 
     private void drawBack(PDPageContentStream cs,
@@ -270,7 +275,7 @@ public final class PnpPdfGenerator {
         drawTemplate(cs, pdf, scriptPackage, resources, scriptPackage.cardBack(job.type()).path(),
                 pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
-        drawText(cs, font, job.entity().id.toString(), back.id, pageSize, cardX, cardTop, scale);
+        drawText(cs, font, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, scale);
     }
 
     private void initPage(PDPageContentStream cs, PnpPageSize pageSize) throws IOException {
@@ -341,6 +346,7 @@ public final class PnpPdfGenerator {
                           PDFont font,
                           String text,
                           TextAreaSpec area,
+                          String fontColor,
                           PnpPageSize pageSize,
                           float cardX,
                           float cardTop,
@@ -361,10 +367,13 @@ public final class PnpPdfGenerator {
         float x = mmToPt(rect.x);
         float y = mmToPt(pageSize.height() - rect.top);
 
+        drawTextBackground(cs, area, pageSize, rect);
+
+        int[] color = parseColor(fontColor, BLACK);
         cs.setRenderingMode(area.bold ? RenderingMode.FILL_STROKE : RenderingMode.FILL);
         cs.setLineWidth(area.fontSize / 30f);
-        cs.setNonStrokingColor(0, 0, 0);
-        cs.setStrokingColor(0, 0, 0);
+        cs.setNonStrokingColor(color[0], color[1], color[2]);
+        cs.setStrokingColor(color[0], color[1], color[2]);
 
         for (String line : lines) {
             float lineWidth = stringWidth(font, area.fontSize, line);
@@ -381,6 +390,66 @@ public final class PnpPdfGenerator {
             cs.endText();
 
             y -= lineHeight;
+        }
+    }
+
+    private void drawTextBackground(PDPageContentStream cs,
+                                    TextAreaSpec area,
+                                    PnpPageSize pageSize,
+                                    MmRect rect) throws IOException {
+
+        float opacity = Math.min(1f, Math.max(0f, area.backgroundOpacity));
+        if (opacity <= 0f) {
+            return;
+        }
+
+        int[] background = parseColor(area.background, WHITE);
+
+        PDExtendedGraphicsState state = new PDExtendedGraphicsState();
+        state.setNonStrokingAlphaConstant(opacity);
+
+        cs.saveGraphicsState();
+        cs.setGraphicsStateParameters(state);
+        cs.setNonStrokingColor(background[0], background[1], background[2]);
+        cs.addRect(
+                mmToPt(rect.x),
+                pageY(pageSize, rect.top, rect.height),
+                mmToPt(rect.width),
+                mmToPt(rect.height));
+        cs.fill();
+        cs.restoreGraphicsState();
+    }
+
+    private int[] parseColor(String value, int[] fallback) {
+        if (value == null) {
+            return fallback;
+        }
+
+        String hex = value.trim();
+        if (hex.startsWith("#")) {
+            hex = hex.substring(1);
+        } else if (hex.startsWith("0x") || hex.startsWith("0X")) {
+            hex = hex.substring(2);
+        }
+
+        if (hex.length() == 3) {
+            hex = "" + hex.charAt(0) + hex.charAt(0)
+                    + hex.charAt(1) + hex.charAt(1)
+                    + hex.charAt(2) + hex.charAt(2);
+        }
+
+        if (hex.length() != 6) {
+            return fallback;
+        }
+
+        try {
+            return new int[]{
+                    Integer.parseInt(hex.substring(0, 2), 16),
+                    Integer.parseInt(hex.substring(2, 4), 16),
+                    Integer.parseInt(hex.substring(4, 6), 16)
+            };
+        } catch (NumberFormatException e) {
+            return fallback;
         }
     }
 
