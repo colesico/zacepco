@@ -54,23 +54,23 @@ pnp:
       image:
         
         # Area left position in template pixels
-        x: 40.0
+        x: 60.0
         
         # Area top position in template pixels
-        y: 150.0
+        y: 166.0
         
         # Area width in template pixels
-        width: 440.0
+        width: 400.0
         
         # Area height in template pixels
-        height: 370.0
+        height: 336.0
       
       # Entity name area
       name:
-        x: 40.0
-        y: 30.0
-        width: 440.0
-        height: 110.0
+        x: 60.0
+        y: 58.0
+        width: 400.0
+        height: 104.0
         
         # Font size, points
         fontSize: 13.0
@@ -86,20 +86,20 @@ pnp:
       
       # Entity ID area
       id:
-        x: 40.0
-        y: 540.0
-        width: 440.0
-        height: 34.0
+        x: 60.0
+        y: 510.0
+        width: 400.0
+        height: 32.0
         fontSize: 9.0
         align: CENTER
         lineSpacing: 1.2
       
       # Entity description area
       description:
-        x: 40.0
-        y: 596.0
-        width: 440.0
-        height: 150.0
+        x: 60.0
+        y: 550.0
+        width: 400.0
+        height: 176.0
         fontSize: 8.0
         align: LEFT
         lineSpacing: 1.2
@@ -129,32 +129,32 @@ pnp:
       height: 68.0
     face:
       image:
-        x: 40.0
-        y: 150.0
-        width: 440.0
-        height: 370.0
+        x: 60.0
+        y: 166.0
+        width: 400.0
+        height: 336.0
       name:
-        x: 40.0
-        y: 30.0
-        width: 440.0
-        height: 110.0
+        x: 60.0
+        y: 58.0
+        width: 400.0
+        height: 104.0
         fontSize: 13.0
         align: CENTER
         lineSpacing: 1.0
         bold: true
       id:
-        x: 40.0
-        y: 540.0
-        width: 440.0
-        height: 34.0
+        x: 60.0
+        y: 510.0
+        width: 400.0
+        height: 32.0
         fontSize: 9.0
         align: CENTER
         lineSpacing: 1.2
       description:
-        x: 40.0
-        y: 596.0
-        width: 440.0
-        height: 150.0
+        x: 60.0
+        y: 550.0
+        width: 400.0
+        height: 176.0
         fontSize: 8.0
         align: LEFT
         lineSpacing: 1.2
@@ -181,32 +181,32 @@ pnp:
       height: 68.0
     face:
       image:
-        x: 40.0
-        y: 150.0
-        width: 440.0
-        height: 370.0
+        x: 60.0
+        y: 166.0
+        width: 400.0
+        height: 336.0
       name:
-        x: 40.0
-        y: 30.0
-        width: 440.0
-        height: 110.0
+        x: 60.0
+        y: 58.0
+        width: 400.0
+        height: 104.0
         fontSize: 13.0
         align: CENTER
         lineSpacing: 1.0
         bold: true
       id:
-        x: 40.0
-        y: 540.0
-        width: 440.0
-        height: 34.0
+        x: 60.0
+        y: 510.0
+        width: 400.0
+        height: 32.0
         fontSize: 9.0
         align: CENTER
         lineSpacing: 1.2
       description:
-        x: 40.0
-        y: 596.0
-        width: 440.0
-        height: 150.0
+        x: 60.0
+        y: 550.0
+        width: 400.0
+        height: 176.0
         fontSize: 8.0
         align: LEFT
         lineSpacing: 1.2
@@ -233,32 +233,32 @@ pnp:
       height: 80.0
     face:
       image:
-        x: 60.0
-        y: 210.0
-        width: 825.0
-        height: 430.0
+        x: 70.0
+        y: 206.0
+        width: 805.0
+        height: 422.0
       name:
-        x: 60.0
-        y: 56.0
-        width: 825.0
-        height: 140.0
+        x: 70.0
+        y: 70.0
+        width: 805.0
+        height: 132.0
         fontSize: 16.0
         align: CENTER
         lineSpacing: 1.0
         bold: true
       id:
-        x: 60.0
-        y: 660.0
-        width: 825.0
-        height: 44.0
+        x: 70.0
+        y: 640.0
+        width: 805.0
+        height: 42.0
         fontSize: 11.0
         align: CENTER
         lineSpacing: 1.2
       description:
-        x: 60.0
-        y: 720.0
-        width: 825.0
-        height: 170.0
+        x: 70.0
+        y: 690.0
+        width: 805.0
+        height: 164.0
         fontSize: 10.0
         align: LEFT
         lineSpacing: 1.2
@@ -285,33 +285,33 @@ pnp:
       height: 25.0
     face:
       image:
-        x: 20.0
-        y: 70.0
-        width: 255.0
-        height: 120.0
+        x: 62.0
+        y: 98.0
+        width: 171.0
+        height: 72.0
       name:
-        x: 20.0
-        y: 16.0
-        width: 255.0
-        height: 46.0
-        fontSize: 10.0
+        x: 62.0
+        y: 62.0
+        width: 171.0
+        height: 32.0
+        fontSize: 9.0
         align: CENTER
         lineSpacing: 1.0
         bold: true
       id:
-        x: 20.0
-        y: 198.0
-        width: 255.0
-        height: 26.0
-        fontSize: 7.0
+        x: 62.0
+        y: 172.0
+        width: 171.0
+        height: 22.0
+        fontSize: 6.5
         align: CENTER
         lineSpacing: 1.2
       description:
-        x: 20.0
-        y: 232.0
-        width: 255.0
-        height: 44.0
-        fontSize: 6.0
+        x: 62.0
+        y: 198.0
+        width: 171.0
+        height: 34.0
+        fontSize: 5.5
         align: LEFT
         lineSpacing: 1.0
     back:
