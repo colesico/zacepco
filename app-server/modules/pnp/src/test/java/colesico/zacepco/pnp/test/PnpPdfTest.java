@@ -83,6 +83,8 @@ public class PnpPdfTest {
         try (PDDocument pdf = PDDocument.load(pdfPath.toFile())) {
             String text = new PDFTextStripper().getText(pdf);
             Assert.assertTrue(text.contains("PJOY"), "Personage card text must be printed");
+            Assert.assertFalse(text.contains("WCB"), "Way cards must not contain labels");
+            Assert.assertFalse(text.contains("length 10m"), "Way cards must not contain descriptions");
         }
     }
 

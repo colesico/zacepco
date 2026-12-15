@@ -45,9 +45,11 @@ final class CardRenderer {
         if (!job.token()) {
             drawEntityImage(cs, pageSize, cardX, cardTop, bleed, face.image, job.assets().image());
 
-            drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
-            drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
-            drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+            if (job.hasText()) {
+                drawText(cs, entityName(job.entity()), face.name, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+                drawText(cs, job.entity().id.toString(), face.id, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+                drawText(cs, job.entity().description, face.description, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
+            }
         }
     }
 
@@ -64,7 +66,7 @@ final class CardRenderer {
 
         drawTemplate(cs, job.assets().back(), pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
-        if (!job.token()) {
+        if (job.hasText()) {
             drawText(cs, job.entity().id.toString(), back.id, job.layout().fontColor, pageSize, cardX, cardTop, bleed);
         }
     }

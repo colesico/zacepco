@@ -2,6 +2,7 @@ package colesico.zacepco.pnp;
 
 import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
+import colesico.zacepco.script.model.scriptdoc.TId;
 
 record CardJob(CardLayoutSpec layout, EntitySpec<?> entity, CardAssets assets) {
 
@@ -15,5 +16,9 @@ record CardJob(CardLayoutSpec layout, EntitySpec<?> entity, CardAssets assets) {
 
     boolean token() {
         return entity == null;
+    }
+
+    boolean hasText() {
+        return entity != null && entity.id.type() != TId.Type.WAY;
     }
 }
