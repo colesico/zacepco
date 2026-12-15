@@ -15,7 +15,7 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Zacepco - Docket Service</name>
+    <name>Zacepco - Casework Service</name>
     <description>
         Zacepco cases management and investigation service
     </description>

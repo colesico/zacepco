@@ -186,9 +186,19 @@ public final class PnpPdfGenerator {
                 int row = i / columns;
                 float cardX = originX + column * footprintWidth;
                 float cardTop = originTop + row * footprintHeight;
+                drawCutLines(cs, pageSize, cardX, cardTop, jobs.get(i).layout().size, bleed);
+            }
+
+            for (int i = 0; i < jobs.size(); i++) {
+                int column = face ? i % columns : columns - 1 - i % columns;
+                int row = i / columns;
+                float cardX = originX + column * footprintWidth;
+                float cardTop = originTop + row * footprintHeight;
 
                 CardJob job = jobs.get(i);
                 AreaScale scale = areaScale(job.layout().size, dpi, footprintWidth, footprintHeight);
+
+                fillCardArea(cs, pageSize, cardX, cardTop, footprintWidth, footprintHeight);
 
                 if (face) {
                     drawFace(cs, pdf, font, scriptPackage, resources, pageSize, job,
@@ -197,10 +207,23 @@ public final class PnpPdfGenerator {
                     drawBack(cs, pdf, font, scriptPackage, resources, pageSize, job,
                             cardX, cardTop, footprintWidth, footprintHeight, scale);
                 }
-
-                drawCutLines(cs, pageSize, cardX, cardTop, job.layout().size, bleed);
             }
         }
+    }
+
+    private void fillCardArea(PDPageContentStream cs,
+                              PnpPageSize pageSize,
+                              float cardX,
+                              float cardTop,
+                              float footprintWidth,
+                              float footprintHeight) throws IOException {
+        cs.setNonStrokingColor(255, 255, 255);
+        cs.addRect(
+                mmToPt(cardX),
+                pageY(pageSize, cardTop, footprintHeight),
+                mmToPt(footprintWidth),
+                mmToPt(footprintHeight));
+        cs.fill();
     }
 
     private void drawFace(PDPageContentStream cs,
@@ -372,7 +395,7 @@ public final class PnpPdfGenerator {
         float trimTop = cardTop + bleed;
         float trimRight = trimX + size.width;
         float trimBottom = trimTop + size.height;
-        float overhang = CUT_MARK_OVERHANG_MM;
+        float overhang = bleed + CUT_MARK_OVERHANG_MM;
 
         cs.setStrokingColor(128, 128, 128);
         cs.setLineWidth(0.3f);
