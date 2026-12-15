@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
- * Resolves card font from the package font.ttf, system fonts or bundled fallback.
+ * Resolves card font from the package PNP/font.ttf, system fonts or bundled fallback.
  */
 final class FontResolver {
 

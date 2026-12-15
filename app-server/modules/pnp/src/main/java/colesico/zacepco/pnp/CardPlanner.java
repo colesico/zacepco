@@ -24,7 +24,6 @@ final class CardPlanner {
         addCards(groups, script.crime.personages.values(), pnp.personages, scriptPackage, printRefs);
         addCards(groups, script.crime.clues.values(), pnp.clues, scriptPackage, printRefs);
         addCards(groups, script.crime.scene.locations.values(), pnp.locations, scriptPackage, printRefs);
-        addCards(groups, script.crime.scene.ways.values(), pnp.ways, scriptPackage, printRefs);
 
         for (TokenPlanner.TokenPlan token : new TokenPlanner().plan(script, printRefs)) {
             addTokens(groups, pnp.ways, token, scriptPackage);

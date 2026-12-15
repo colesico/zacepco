@@ -10,7 +10,7 @@ public final class PnpSpec {
 
     @YamlComment(text = {
             "Card font family name. One font is used for all cards.",
-            "If the package contains font.ttf, it is used first.",
+            "If the package contains PNP/font.ttf, it is used first.",
             "Otherwise the system font with this family name is used.",
             "Default: Times New Roman"
     })
@@ -41,7 +41,7 @@ public final class PnpSpec {
             "Detective cards layout",
             "Size: Mini Euro 44 x 68",
             "Dimensions are in millimeters",
-            "Backgrounds: D/D-FRONT.png and D/D-BACK.png",
+            "Backgrounds: PNP/D-FRONT.png and PNP/D-BACK.png",
             ""
     })
     public CardLayoutSpec detectives = new CardLayoutSpec();
@@ -51,7 +51,7 @@ public final class PnpSpec {
             "Personage cards layout",
             "Size: Mini Euro 44 x 68",
             "Dimensions are in millimeters",
-            "Backgrounds: P/P-FRONT.png and P/P-BACK.png",
+            "Backgrounds: PNP/P-FRONT.png and PNP/P-BACK.png",
             ""
     })
     public CardLayoutSpec personages = new CardLayoutSpec();
@@ -61,7 +61,7 @@ public final class PnpSpec {
             "Clue cards layout",
             "Size: Mini Euro 44 x 68",
             "Dimensions are in millimeters",
-            "Backgrounds: C/C-FRONT.png and C/C-BACK.png",
+            "Backgrounds: PNP/C-FRONT.png and PNP/C-BACK.png",
             ""
     })
     public CardLayoutSpec clues = new CardLayoutSpec();
@@ -71,7 +71,7 @@ public final class PnpSpec {
             "Location cards layout",
             "Size: 80 x 80",
             "Dimensions are in millimeters",
-            "Backgrounds: L/L-FRONT.png and L/L-BACK.png",
+            "Backgrounds: PNP/L-FRONT.png and PNP/L-BACK.png",
             ""
     })
     public CardLayoutSpec locations = new CardLayoutSpec();
@@ -81,7 +81,7 @@ public final class PnpSpec {
             "Way cards layout",
             "Size: 25 x 25",
             "Dimensions are in millimeters",
-            "Backgrounds: W/W-FRONT.png and W/W-BACK.png",
+            "Backgrounds: PNP/W-FRONT.png and PNP/W-BACK.png",
             ""
     })
     public CardLayoutSpec ways = new CardLayoutSpec();

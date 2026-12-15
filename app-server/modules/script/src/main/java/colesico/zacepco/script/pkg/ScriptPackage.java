@@ -36,9 +36,9 @@ public class ScriptPackage implements Closeable {
     public static final String SCRIPT_IMAGE = "script.png";
 
     /**
-     * Utility tokens directory
+     * Print and play assets directory
      */
-    public static final String TOKENS_DIRECTORY = "TOKENS";
+    public static final String PNP_DIRECTORY = "PNP";
 
     static final String ENTITY_IMAGE_SUFFIX = ".png";
 
@@ -46,16 +46,15 @@ public class ScriptPackage implements Closeable {
 
     static final String CARD_BACK_SUFFIX = "-BACK.png";
 
-    static final String FONT = "font.ttf";
+    static final String FONT = PNP_DIRECTORY + "/font.ttf";
 
     protected static final Pattern[] validResources = {
             Pattern.compile("^script\\.(yaml|png)$"),
             Pattern.compile("^answers\\.(yaml)$"),
             Pattern.compile("^pnp\\.(yaml)$"),
-            Pattern.compile("^([PCLDW])/\\1[A-Z0-9]{1,3}(\\.png)$"),
-            Pattern.compile("^([PCLDW])/\\1-(FRONT|BACK)\\.png$"),
-            Pattern.compile("^TOKENS/[A-Z0-9]{1,8}-(FRONT|BACK)\\.png$"),
-            Pattern.compile("^font\\.(ttf)$"),
+            Pattern.compile("^([PCLD])/\\1[A-Z0-9]{1,3}(\\.png)$"),
+            Pattern.compile("^PNP/[A-Z0-9]{1,8}-(FRONT|BACK)\\.png$"),
+            Pattern.compile("^PNP/font\\.ttf$"),
     };
 
     /**
@@ -131,19 +130,19 @@ public class ScriptPackage implements Closeable {
     }
 
     public Resource cardFront(TId.Type type) {
-        return new Resource(ResourcePath.of(type.code + "/" + type.code + CARD_FRONT_SUFFIX), packageDriver);
+        return new Resource(ResourcePath.of(PNP_DIRECTORY + "/" + type.code + CARD_FRONT_SUFFIX), packageDriver);
     }
 
     public Resource cardBack(TId.Type type) {
-        return new Resource(ResourcePath.of(type.code + "/" + type.code + CARD_BACK_SUFFIX), packageDriver);
+        return new Resource(ResourcePath.of(PNP_DIRECTORY + "/" + type.code + CARD_BACK_SUFFIX), packageDriver);
     }
 
     public Resource tokenFront(TokenKind token) {
-        return new Resource(ResourcePath.of(TOKENS_DIRECTORY + "/" + token.code() + CARD_FRONT_SUFFIX), packageDriver);
+        return new Resource(ResourcePath.of(PNP_DIRECTORY + "/" + token.code() + CARD_FRONT_SUFFIX), packageDriver);
     }
 
     public Resource tokenBack(TokenKind token) {
-        return new Resource(ResourcePath.of(TOKENS_DIRECTORY + "/" + token.code() + CARD_BACK_SUFFIX), packageDriver);
+        return new Resource(ResourcePath.of(PNP_DIRECTORY + "/" + token.code() + CARD_BACK_SUFFIX), packageDriver);
     }
 
     /**

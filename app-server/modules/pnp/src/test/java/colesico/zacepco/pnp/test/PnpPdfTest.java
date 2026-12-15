@@ -176,6 +176,12 @@ public class PnpPdfTest {
         try (scriptPackage) {
             var script = scriptPackage.scriptDocument().read();
 
+            var wayFront = scriptPackage.tokenFront(TokenKind.WAY);
+            Assert.assertEquals(wayFront.path().asString(), "PNP/W-FRONT.png");
+            try (InputStream is = wayFront.inputStream()) {
+                Assert.assertTrue(is.read() >= 0);
+            }
+
             Path withRefsPdf = userDir.resolve("target/pnp-tokens-with-refs.pdf");
             try (OutputStream os = Files.newOutputStream(withRefsPdf)) {
                 new PnpPdfGenerator().generate(scriptPackage,
@@ -202,13 +208,13 @@ public class PnpPdfTest {
         int personages = printed(script.crime.personages.values(), printRefs);
         int clues = printed(script.crime.clues.values(), printRefs);
         int locations = printed(script.crime.scene.locations.values(), printRefs);
-        int ways = printed(script.crime.scene.ways.values(), printRefs);
+        int wayTokens = script.crime.scene.ways.size();
 
         int searchUnavailable = locations + personages;
         int interrogationUnavailable = personages;
         int examinationUnavailable = 1;
 
-        int cards = detectives + personages + clues + locations + ways
+        int cards = detectives + personages + clues + locations + wayTokens
                 + searchUnavailable + interrogationUnavailable + examinationUnavailable;
         return cards * 2;
     }

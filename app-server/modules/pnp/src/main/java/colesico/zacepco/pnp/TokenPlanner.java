@@ -14,6 +14,7 @@ final class TokenPlanner {
         int personages = countPrinted(script.crime.personages.values(), printRefs);
 
         return List.of(
+                new TokenPlan(TokenKind.WAY, script.crime.scene.ways.size()),
                 new TokenPlan(TokenKind.SEARCH_UNAVAILABLE, locations + personages),
                 new TokenPlan(TokenKind.INTERROGATION_UNAVAILABLE, personages),
                 new TokenPlan(TokenKind.EXAMINATION_UNAVAILABLE, 1)

@@ -1,9 +1,11 @@
 package colesico.zacepco.script.pkg;
 
 /**
- * Utility token cards shipped inside a script package.
+ * Token card kinds shipped inside a script package.
  */
 public enum TokenKind {
+
+    WAY("W"),
 
     SEARCH_UNAVAILABLE("SNA"),
 
