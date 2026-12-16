@@ -177,7 +177,7 @@ public class PnpPdfTest {
             var script = scriptPackage.scriptDocument().read();
 
             var wayFront = scriptPackage.tokenFront(TokenKind.WAY);
-            Assert.assertEquals(wayFront.path().asString(), "PNP/W-FRONT.png");
+            Assert.assertEquals(wayFront.path().asString(), "pnp/W-FRONT.png");
             try (InputStream is = wayFront.inputStream()) {
                 Assert.assertTrue(is.read() >= 0);
             }
