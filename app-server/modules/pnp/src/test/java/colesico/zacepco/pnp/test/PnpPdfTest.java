@@ -10,6 +10,10 @@ import colesico.zacepco.script.pkg.DirectoryPackageDriver;
 import colesico.zacepco.script.pkg.ScriptPackage;
 import colesico.zacepco.script.pkg.TokenKind;
 import colesico.zacepco.script.pkg.YamlWriter;
+import colesico.zacepco.script.model.pnpdoc.BackgroundDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.ImageDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.RectangleDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.TextDrawSpec;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -67,15 +71,25 @@ public class PnpPdfTest {
         Path pdfPath = userDir.resolve("target/pnp-colors.pdf");
         try (scriptPackage; OutputStream os = Files.newOutputStream(pdfPath)) {
             var pnpDocument = scriptPackage.pnpDocument().read();
-            pnpDocument.pnp.detectives.fontColor = "#204080";
-            pnpDocument.pnp.detectives.face.name.background = "#FFCC00";
-            pnpDocument.pnp.detectives.face.name.backgroundOpacity = 0.5f;
+            var nameOp = pnpDocument.detective.face.stream()
+                    .filter(TextDrawSpec.class::isInstance)
+                    .map(TextDrawSpec.class::cast)
+                    .filter(op -> "{{entity_name}}".equals(op.text))
+                    .findFirst()
+                    .orElseThrow();
+            nameOp.font.color = "#204080";
+            nameOp.font.bold = true;
             scriptPackage.pnpDocument().write(pnpDocument);
 
             var reread = scriptPackage.pnpDocument().read();
-            Assert.assertEquals(reread.pnp.detectives.fontColor, "#204080");
-            Assert.assertEquals(reread.pnp.detectives.face.name.background, "#FFCC00");
-            Assert.assertEquals(reread.pnp.detectives.face.name.backgroundOpacity, 0.5f, 0.0001f);
+            var rereadNameOp = reread.detective.face.stream()
+                    .filter(TextDrawSpec.class::isInstance)
+                    .map(TextDrawSpec.class::cast)
+                    .filter(op -> "{{entity_name}}".equals(op.text))
+                    .findFirst()
+                    .orElseThrow();
+            Assert.assertEquals(rereadNameOp.font.color, "#204080");
+            Assert.assertTrue(rereadNameOp.font.bold);
 
             new PnpPdfGenerator().generate(scriptPackage, os);
         }
@@ -100,6 +114,24 @@ public class PnpPdfTest {
         try (scriptPackage; OutputStream os = Files.newOutputStream(userDir.resolve("target/pnp-small.pdf"))) {
             new PnpPdfGenerator().generate(scriptPackage,
                     new PnpPrintOptions(new PnpPageSize(100f, 150f)), os);
+        }
+    }
+
+    @Test
+    public void testSeparateDrawOperatorTypes() throws IOException {
+        Path packageDir = userDir.resolve("target/example-package-operators");
+        copyDirectory(scriptDir, packageDir);
+
+        var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectoryPackageDriver.class),
+                packageDir);
+
+        try (scriptPackage) {
+            var pnp = scriptPackage.pnpDocument().read();
+            Assert.assertTrue(pnp.detective.face.get(0) instanceof BackgroundDrawSpec);
+            Assert.assertTrue(pnp.detective.face.get(1) instanceof ImageDrawSpec);
+            Assert.assertTrue(pnp.detective.face.get(2) instanceof RectangleDrawSpec);
+            Assert.assertTrue(pnp.detective.face.get(3) instanceof TextDrawSpec);
         }
     }
 
@@ -208,7 +240,7 @@ public class PnpPdfTest {
         int personages = printed(script.crime.personages.values(), printRefs);
         int clues = printed(script.crime.clues.values(), printRefs);
         int locations = printed(script.crime.scene.locations.values(), printRefs);
-        int wayTokens = script.crime.scene.ways.size();
+        int wayTokens = printed(script.crime.scene.ways.values(), printRefs);
 
         int searchUnavailable = locations + personages;
         int interrogationUnavailable = personages;

@@ -1,7 +1,7 @@
 package colesico.zacepco.pnp;
 
 import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
-import colesico.zacepco.script.model.pnpdoc.PnpSpec;
+import colesico.zacepco.script.model.pnpdoc.PnpDocument;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import colesico.zacepco.script.pkg.ScriptPackage;
@@ -16,17 +16,17 @@ import java.util.Map;
 final class CardPlanner {
 
     Map<SizeKey, List<CardJob>> plan(ScriptDocument script,
-                                     PnpSpec pnp,
+                                     PnpDocument pnpDocument,
                                      ScriptPackage scriptPackage,
                                      boolean printRefs) {
         Map<SizeKey, List<CardJob>> groups = new LinkedHashMap<>();
-        addCards(groups, script.investigation.detectives.values(), pnp.detectives, scriptPackage, printRefs);
-        addCards(groups, script.crime.personages.values(), pnp.personages, scriptPackage, printRefs);
-        addCards(groups, script.crime.clues.values(), pnp.clues, scriptPackage, printRefs);
-        addCards(groups, script.crime.scene.locations.values(), pnp.locations, scriptPackage, printRefs);
+        addCards(groups, script.investigation.detectives.values(), pnpDocument.detective, scriptPackage, printRefs);
+        addCards(groups, script.crime.personages.values(), pnpDocument.personage, scriptPackage, printRefs);
+        addCards(groups, script.crime.clues.values(), pnpDocument.clue, scriptPackage, printRefs);
+        addCards(groups, script.crime.scene.locations.values(), pnpDocument.location, scriptPackage, printRefs);
 
         for (TokenPlanner.TokenPlan token : new TokenPlanner().plan(script, printRefs)) {
-            addTokens(groups, pnp.ways, token, scriptPackage);
+            addTokens(groups, tokenLayout(pnpDocument, token.kind()), token, scriptPackage);
         }
 
         return groups;
@@ -37,17 +37,14 @@ final class CardPlanner {
                           CardLayoutSpec layout,
                           ScriptPackage scriptPackage,
                           boolean printRefs) {
-        SizeKey key = new SizeKey(layout.size.width, layout.size.height);
+        SizeKey key = new SizeKey(layout.width, layout.height);
         for (EntitySpec<?> entity : entities) {
             if (!printRefs && isReference(entity)) {
                 continue;
             }
-            CardAssets assets = new CardAssets(
-                    scriptPackage.cardFront(entity.id.type()).path(),
-                    scriptPackage.cardBack(entity.id.type()).path(),
-                    scriptPackage.entityImage(entity.asset != null ? entity.asset : entity.id).path());
+            var image = scriptPackage.entityImage(entity.asset != null ? entity.asset : entity.id).path();
             groups.computeIfAbsent(key, k -> new ArrayList<>())
-                    .add(CardJob.entityCard(layout, entity, assets));
+                    .add(CardJob.entityCard(layout, entity, image));
         }
     }
 
@@ -58,15 +55,27 @@ final class CardPlanner {
         if (token.count() <= 0) {
             return;
         }
-        SizeKey key = new SizeKey(layout.size.width, layout.size.height);
-        CardAssets assets = new CardAssets(
-                scriptPackage.tokenFront(token.kind()).path(),
-                scriptPackage.tokenBack(token.kind()).path(),
-                null);
+        SizeKey key = new SizeKey(layout.width, layout.height);
         List<CardJob> cards = groups.computeIfAbsent(key, k -> new ArrayList<>());
-        for (int i = 0; i < token.count(); i++) {
-            cards.add(CardJob.tokenCard(layout, assets));
+
+        if (token.kind() == TokenKind.EXAMINATION_UNAVAILABLE) {
+            cards.add(CardJob.tokenCard(layout, null, null));
+            return;
         }
+
+        for (EntitySpec<?> entity : token.entities()) {
+            var image = scriptPackage.entityImage(entity.asset != null ? entity.asset : entity.id).path();
+            cards.add(CardJob.tokenCard(layout, entity, image));
+        }
+    }
+
+    private CardLayoutSpec tokenLayout(PnpDocument pnpDocument, TokenKind kind) {
+        return switch (kind) {
+            case WAY -> pnpDocument.way;
+            case SEARCH_UNAVAILABLE -> pnpDocument.searchNA;
+            case INTERROGATION_UNAVAILABLE -> pnpDocument.interrogationNA;
+            case EXAMINATION_UNAVAILABLE -> pnpDocument.examinationNA;
+        };
     }
 
     private boolean isReference(EntitySpec<?> entity) {

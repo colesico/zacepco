@@ -1,7 +1,5 @@
 package colesico.zacepco.pnp;
 
-import colesico.zacepco.script.model.pnpdoc.AreaSpec;
-
 final class PnpGeometry {
 
     private static final float MM_TO_PT = 72f / 25.4f;
@@ -14,8 +12,8 @@ final class PnpGeometry {
         return mmToPt(pageSize.height() - top - height);
     }
 
-    MmRect areaRect(AreaSpec area, float trimX, float trimTop) {
-        return new MmRect(trimX + area.x, trimTop + area.y, area.width, area.height);
+    MmRect areaRect(float x, float y, float width, float height, float trimX, float trimTop) {
+        return new MmRect(trimX + x, trimTop + y, width, height);
     }
 
     record MmRect(float x, float top, float width, float height) {

@@ -2,23 +2,19 @@ package colesico.zacepco.pnp;
 
 import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
-import colesico.zacepco.script.model.scriptdoc.TId;
+import colesico.zacepco.script.pkg.ResourcePath;
 
-record CardJob(CardLayoutSpec layout, EntitySpec<?> entity, CardAssets assets) {
+record CardJob(CardLayoutSpec layout, EntitySpec<?> entity, ResourcePath image) {
 
-    static CardJob entityCard(CardLayoutSpec layout, EntitySpec<?> entity, CardAssets assets) {
-        return new CardJob(layout, entity, assets);
+    static CardJob entityCard(CardLayoutSpec layout, EntitySpec<?> entity, ResourcePath image) {
+        return new CardJob(layout, entity, image);
     }
 
-    static CardJob tokenCard(CardLayoutSpec layout, CardAssets assets) {
-        return new CardJob(layout, null, assets);
+    static CardJob tokenCard(CardLayoutSpec layout, EntitySpec<?> entity, ResourcePath image) {
+        return new CardJob(layout, entity, image);
     }
 
     boolean token() {
         return entity == null;
-    }
-
-    boolean hasText() {
-        return entity != null && entity.id.type() != TId.Type.WAY;
     }
 }

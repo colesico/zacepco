@@ -2,29 +2,38 @@ package colesico.zacepco.script.model.pnpdoc;
 
 import colesico.zacepco.script.yaml.YamlComment;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Card layout.
- * Face and back backgrounds are standard package resources:
- * TYPE/TYPE-FRONT.png and TYPE/TYPE-BACK.png.
+ * Card layout
  */
 public final class CardLayoutSpec {
 
-    @YamlComment(text = "Card physical size, millimeters")
-    public CardSizeSpec size = new CardSizeSpec();
+    @YamlComment(text = {
+            "Card trim width",
+            "Distance between the vertical cut lines",
+            "Default: 44"
+    })
+    public float width = 44f;
 
     @YamlComment(text = {
-            "Font color for this entity type, #RRGGBB.",
-            "Default: #000000"
+            "Card trim height",
+            "Distance between the horizontal cut lines",
+            "Default: 68"
     })
-    public String fontColor = "#000000";
-
-    @YamlComment(text = "Card face content areas")
-    public CardFaceSpec face = new CardFaceSpec();
+    public float height = 68f;
 
     @YamlComment(text = {
-            "Card back content areas.",
-            "Entity ID is printed in this area."
+            "Card face draw operators",
+            "Operators are applied in list order"
     })
-    public CardBackSpec back = new CardBackSpec();
+    public List<DrawSpec> face = new ArrayList<>();
+
+    @YamlComment(text = {
+            "Card back draw operators",
+            "Operators are applied in list order"
+    })
+    public List<DrawSpec> back = new ArrayList<>();
 
 }

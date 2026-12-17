@@ -1,6 +1,6 @@
 package colesico.zacepco.pnp;
 
-import colesico.zacepco.script.model.pnpdoc.CardSizeSpec;
+import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
 import colesico.zacepco.script.model.pnpdoc.PnpSpec;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -33,7 +33,7 @@ final class PnpPageRenderer {
     }
 
     void renderGroup(List<CardJob> jobs) throws IOException {
-        PageLayout layout = PageLayout.of(pageSize, pnp, jobs.get(0).layout().size);
+        PageLayout layout = PageLayout.of(pageSize, pnp, jobs.get(0).layout());
         int capacity = layout.capacity();
 
         for (int start = 0; start < jobs.size(); start += capacity) {
@@ -69,7 +69,7 @@ final class PnpPageRenderer {
             for (int i = 0; i < jobs.size(); i++) {
                 float cardX = originX + column(face, i, columns) * footprintWidth;
                 float cardTop = originTop + (i / columns) * footprintHeight;
-                drawCutLines(cs, cardX, cardTop, jobs.get(i).layout().size, layout.bleed());
+                drawCutLines(cs, cardX, cardTop, jobs.get(i).layout(), layout.bleed());
             }
 
             for (int i = 0; i < jobs.size(); i++) {
@@ -119,14 +119,14 @@ final class PnpPageRenderer {
     private void drawCutLines(PDPageContentStream cs,
                               float cardX,
                               float cardTop,
-                              CardSizeSpec size,
+                              CardLayoutSpec size,
                               float bleed) throws IOException {
 
-        float trimX = cardX + bleed;
-        float trimTop = cardTop + bleed;
+        float trimX = cardX + bleed / 2f;
+        float trimTop = cardTop + bleed / 2f;
         float trimRight = trimX + size.width;
         float trimBottom = trimTop + size.height;
-        float overhang = bleed + CUT_MARK_OVERHANG_MM;
+        float overhang = bleed / 2f + CUT_MARK_OVERHANG_MM;
 
         cs.setStrokingColor(128, 128, 128);
         cs.setLineWidth(0.3f);

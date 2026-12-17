@@ -1,6 +1,6 @@
 package colesico.zacepco.pnp;
 
-import colesico.zacepco.script.model.pnpdoc.CardSizeSpec;
+import colesico.zacepco.script.model.pnpdoc.CardLayoutSpec;
 import colesico.zacepco.script.model.pnpdoc.PnpSpec;
 
 final class PageLayout {
@@ -26,11 +26,11 @@ final class PageLayout {
         this.pageAspect = pageAspect;
     }
 
-    static PageLayout of(PnpPageSize pageSize, PnpSpec pnp, CardSizeSpec size) {
+    static PageLayout of(PnpPageSize pageSize, PnpSpec pnp, CardLayoutSpec card) {
         float bleed = Math.max(0f, pnp.bleed);
-        float footprintWidth = Math.max(1f, size.width) + 2f * bleed;
-        float footprintHeight = Math.max(1f, size.height) + 2f * bleed;
-        float margin = Math.max(0f, pnp.pageMargin);
+        float footprintWidth = Math.max(1f, card.width) + bleed;
+        float footprintHeight = Math.max(1f, card.height) + bleed;
+        float margin = Math.max(0f, pnp.margin);
         int maxColumns = Math.max(1, (int) Math.floor((pageSize.width() - 2f * margin) / footprintWidth));
         int maxRows = Math.max(1, (int) Math.floor((pageSize.height() - 2f * margin) / footprintHeight));
         return new PageLayout(
@@ -75,6 +75,10 @@ final class PageLayout {
 
     float bleed() {
         return bleed;
+    }
+
+    float trimOffset() {
+        return bleed / 2f;
     }
 
     record Grid(int columns, int rows) {

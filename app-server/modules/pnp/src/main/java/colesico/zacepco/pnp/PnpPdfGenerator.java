@@ -37,12 +37,12 @@ public final class PnpPdfGenerator {
             PDFont font = FontResolver.load(pdf, scriptPackage, pnp);
 
             PnpGeometry geometry = new PnpGeometry();
-            TextRenderer textRenderer = new TextRenderer(font, geometry);
+            DrawRendererRegistry drawRenderers = DrawRenderers.defaults(font);
             CardRenderer cardRenderer = new CardRenderer(pdf, geometry,
-                    new PnpResources(scriptPackage), textRenderer);
+                    new PnpResources(scriptPackage), drawRenderers);
             PnpPageRenderer pageRenderer = new PnpPageRenderer(pdf, options.pageSize(), pnp, geometry, cardRenderer);
 
-            for (List<CardJob> jobs : new CardPlanner().plan(script, pnp, scriptPackage, options.printRefs()).values()) {
+            for (List<CardJob> jobs : new CardPlanner().plan(script, pnpDocument, scriptPackage, options.printRefs()).values()) {
                 pageRenderer.renderGroup(jobs);
             }
 

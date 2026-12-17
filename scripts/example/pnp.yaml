@@ -1,8 +1,8 @@
 
 # 
-# Print and play specification
-# Defines card sizes, content areas and print settings
-# used to generate pnp.pdf
+# Print and play common specification
+# All dimensions are in millimeters
+# Card rendering is described by draw operators
 # PDF page size is specified by the renderer, A4 by default.
 # 
 pnp:
@@ -13,366 +13,507 @@ pnp:
   # Default: Times New Roman
   font: Times New Roman
   
-  # Bleed margin around card trim area, millimeters.
-  # Cut lines are drawn along the trim area.
-  # Default: 2
-  bleed: 2.0
+  # Bleed band width.
+  # The cut line runs through the middle of the band,
+  # so the background extends bleed / 2 beyond the trim area.
+  # Default: 3
+  bleed: 3.0
   
-  # Page margin, millimeters
+  # Page margin.
   # Default: 5
-  pageMargin: 5.0
+  margin: 5.0
+
+# 
+# Detective cards layout
+# Size: Mini Euro 44 x 68
+# One card is generated for every detective entity
+# 
+detective:
   
-  # Card background image resolution, dots per inch.
-  # Informational; PDF layout uses millimeters.
-  # Default: 300
-  dpi: 300
+  # Card trim width
+  # Distance between the vertical cut lines
+  # Default: 44
+  width: 44.0
   
-  # 
-  # Detective cards layout
-  # Size: Mini Euro 44 x 68
-  # Dimensions are in millimeters
-  # Backgrounds: pnp/D-FRONT.png and pnp/D-BACK.png
-  # 
-  detectives:
+  # Card trim height
+  # Distance between the horizontal cut lines
+  # Default: 68
+  height: 68.0
+  
+  # Card face draw operators
+  # Operators are applied in list order
+  face:
+  - 
+    # Draw operator type.
+    # 
+    # Supported operators:
+    # * background - stretches an image over the whole card with bleed
+    # * image - draws an image inside an area
+    # * rectangle - draws a filled and/or bordered rectangle
+    # * text - draws wrapped text inside an area
+    draw: background
     
-    # Card physical size, millimeters
-    size:
-      
-      # Card trim width, millimeters
-      width: 44.0
-      
-      # Card trim height, millimeters
-      height: 68.0
+    # Background image file path
+    # The image is stretched over the whole card with bleed
+    image: pnp/D-FRONT.png
+  - draw: image
     
-    # Font color for this entity type, #RRGGBB.
+    # Layer opacity from 0 to 1
+    # 0 - fully transparent, 1 - fully opaque
+    # Default: 1
+    opacity: 1.0
+    
+    # Area left position
+    # Measured from the left vertical cut line
+    x: 5.08
+    
+    # Area top position
+    # Measured from the top horizontal cut line
+    y: 14.05
+    
+    # Area width
+    width: 33.87
+    
+    # Area height
+    height: 28.45
+    
+    # Image file path
+    # The placeholder {{entity_image}} is replaced with the entity image path
+    image: '{{entity_image}}'
+    
+    # Optional image mask file path
+    # The mask must be an 8-bit grayscale PNG
+    # The mask is aligned with the image according to the fit mode
+    mask: ''
+    
+    # Image fit mode:
+    # * contain - fit the whole image into the area, keep proportions
+    # * cover - fill the area, keep proportions, crop the overflow
+    # * fill - fill the whole area, proportions may be distorted
+    # Default: contain
+    fit: contain
+  - draw: rectangle
+    opacity: 0.25
+    x: 5.08
+    y: 4.91
+    width: 33.87
+    height: 8.81
+    
+    # Rectangle background color, #RRGGBB
+    # Omit to skip the fill
+    backgroundColor: '#FFFFFF'
+    
+    # Rectangle border color, #RRGGBB
     # Default: #000000
-    fontColor: '#000000'
+    borderColor: '#1F3A5F'
     
-    # Card face content areas
-    face:
-      
-      # Entity image area
-      image:
-        
-        # Area left position, millimeters
-        x: 5.08
-        
-        # Area top position, millimeters
-        y: 14.05
-        
-        # Area width, millimeters
-        width: 33.87
-        
-        # Area height, millimeters
-        height: 28.45
-      
-      # Entity name area
-      name:
-        x: 5.08
-        y: 4.91
-        width: 33.87
-        height: 8.81
-        
-        # Font size, points
-        fontSize: 13.0
-        
-        # Text alignment: LEFT, CENTER or RIGHT
-        align: CENTER
-        
-        # Line spacing multiplier
-        lineSpacing: 1.0
-        
-        # Use bold font
-        bold: true
-        
-        # Text background color, #RRGGBB.
-        # Default: #FFFFFF
-        background: '#FFFFFF'
-        
-        # Text background opacity, 0..1.
-        # 0 - transparent, 1 - opaque.
-        # Default: 0
-        backgroundOpacity: 0.0
-      
-      # Entity ID area
-      id:
-        x: 5.08
-        y: 43.18
-        width: 33.87
-        height: 2.71
-        fontSize: 9.0
-        align: CENTER
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      
-      # Entity description area
-      description:
-        x: 5.08
-        y: 46.57
-        width: 33.87
-        height: 14.9
-        fontSize: 8.0
-        align: LEFT
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
+    # Rectangle border width
+    # Default: 0
+    borderWidth: 0.1
     
-    # Card back content areas.
-    # Entity ID is printed in this area.
-    back:
-      id:
-        x: 3.39
-        y: 55.0
-        width: 37.25
-        height: 5.08
-        fontSize: 12.0
-        align: CENTER
-        lineSpacing: 1.2
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
+    # Rectangle corner radius
+    # Default: 0
+    borderRadius: 2.0
+  - draw: text
+    x: 5.08
+    y: 4.91
+    width: 33.87
+    height: 8.81
+    
+    # Text to print
+    # Placeholders:
+    # {{entity_name}} - entity name
+    # {{entity_id}} - entity ID
+    # {{entity_description}} - entity description
+    text: '{{entity_name}}'
+    
+    # Horizontal text alignment: LEFT, CENTER or RIGHT
+    # Default: LEFT
+    align: CENTER
+    
+    # Vertical text alignment: TOP, CENTER or BOTTOM
+    # Default: TOP
+    valign: CENTER
+    
+    # Line spacing multiplier
+    # Default: 1.2
+    lineSpacing: 1.0
+    
+    # Text font settings
+    font:
+      
+      # Font size, points
+      # Default: 10
+      size: 13.0
+      
+      # Font color, #RRGGBB
+      # Default: #000000
+      color: '#000000'
+      
+      # Use bold font
+      # Default: false
+      bold: true
+  - draw: text
+    x: 5.08
+    y: 43.18
+    width: 33.87
+    height: 2.71
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 9.0
+      color: '#000000'
+  - draw: text
+    x: 5.08
+    y: 46.57
+    width: 33.87
+    height: 14.9
+    text: '{{entity_description}}'
+    align: LEFT
+    valign: TOP
+    lineSpacing: 1.2
+    font:
+      size: 8.0
+      color: '#000000'
   
-  # 
-  # Personage cards layout
-  # Size: Mini Euro 44 x 68
-  # Dimensions are in millimeters
-  # Backgrounds: pnp/P-FRONT.png and pnp/P-BACK.png
-  # 
-  personages:
-    size:
-      width: 44.0
-      height: 68.0
-    fontColor: '#000000'
-    face:
-      image:
-        x: 5.08
-        y: 14.05
-        width: 33.87
-        height: 28.45
-      name:
-        x: 5.08
-        y: 4.91
-        width: 33.87
-        height: 8.81
-        fontSize: 13.0
-        align: CENTER
-        lineSpacing: 1.0
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      id:
-        x: 5.08
-        y: 43.18
-        width: 33.87
-        height: 2.71
-        fontSize: 9.0
-        align: CENTER
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      description:
-        x: 5.08
-        y: 46.57
-        width: 33.87
-        height: 14.9
-        fontSize: 8.0
-        align: LEFT
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-    back:
-      id:
-        x: 3.39
-        y: 55.0
-        width: 37.25
-        height: 5.08
-        fontSize: 12.0
-        align: CENTER
-        lineSpacing: 1.2
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-  
-  # 
-  # Clue cards layout
-  # Size: Mini Euro 44 x 68
-  # Dimensions are in millimeters
-  # Backgrounds: pnp/C-FRONT.png and pnp/C-BACK.png
-  # 
-  clues:
-    size:
-      width: 44.0
-      height: 68.0
-    fontColor: '#000000'
-    face:
-      image:
-        x: 5.08
-        y: 14.05
-        width: 33.87
-        height: 28.45
-      name:
-        x: 5.08
-        y: 4.91
-        width: 33.87
-        height: 8.81
-        fontSize: 13.0
-        align: CENTER
-        lineSpacing: 1.0
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      id:
-        x: 5.08
-        y: 43.18
-        width: 33.87
-        height: 2.71
-        fontSize: 9.0
-        align: CENTER
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      description:
-        x: 5.08
-        y: 46.57
-        width: 33.87
-        height: 14.9
-        fontSize: 8.0
-        align: LEFT
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-    back:
-      id:
-        x: 3.39
-        y: 55.0
-        width: 37.25
-        height: 5.08
-        fontSize: 12.0
-        align: CENTER
-        lineSpacing: 1.2
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-  
-  # 
-  # Location cards layout
-  # Size: 80 x 80
-  # Dimensions are in millimeters
-  # Backgrounds: pnp/L-FRONT.png and pnp/L-BACK.png
-  # 
-  locations:
-    size:
-      width: 80.0
-      height: 80.0
-    fontColor: '#000000'
-    face:
-      image:
-        x: 5.93
-        y: 17.44
-        width: 68.15
-        height: 35.72
-      name:
-        x: 5.93
-        y: 5.93
-        width: 68.15
-        height: 11.17
-        fontSize: 16.0
-        align: CENTER
-        lineSpacing: 1.0
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      id:
-        x: 5.93
-        y: 54.18
-        width: 68.15
-        height: 3.56
-        fontSize: 11.0
-        align: CENTER
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      description:
-        x: 10.0
-        y: 58.41
-        width: 68.15
-        height: 13.88
-        fontSize: 10.0
-        align: LEFT
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-    back:
-      id:
-        x: 5.08
-        y: 60.0
-        width: 69.84
-        height: 5.93
-        fontSize: 14.0
-        align: CENTER
-        lineSpacing: 1.2
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-  
-  # 
-  # Way cards layout
-  # Size: 25 x 25
-  # Dimensions are in millimeters
-  # Backgrounds: pnp/W-FRONT.png and pnp/W-BACK.png
-  # 
-  ways:
-    size:
-      width: 25.0
-      height: 25.0
-    fontColor: '#000000'
-    face:
-      image:
-        x: 5.25
-        y: 8.31
-        width: 14.49
-        height: 6.1
-      name:
-        x: 5.25
-        y: 5.25
-        width: 14.49
-        height: 2.71
-        fontSize: 9.0
-        align: CENTER
-        lineSpacing: 1.0
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      id:
-        x: 5.25
-        y: 14.58
-        width: 14.49
-        height: 1.86
-        fontSize: 6.5
-        align: CENTER
-        lineSpacing: 1.2
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-      description:
-        x: 5.25
-        y: 16.78
-        width: 14.49
-        height: 2.88
-        fontSize: 5.5
-        align: LEFT
-        lineSpacing: 1.0
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
-    back:
-      id:
-        x: 1.69
-        y: 15.64
-        width: 21.61
-        height: 4.24
-        fontSize: 8.0
-        align: CENTER
-        lineSpacing: 1.2
-        bold: true
-        background: '#FFFFFF'
-        backgroundOpacity: 0.0
+  # Card back draw operators
+  # Operators are applied in list order
+  back:
+  - draw: background
+    image: pnp/D-BACK.png
+  - draw: text
+    x: 3.39
+    y: 55.0
+    width: 37.25
+    height: 5.08
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 12.0
+      color: '#000000'
+      bold: true
+
+# 
+# Personage cards layout
+# Size: Mini Euro 44 x 68
+# One card is generated for every personage entity
+# 
+personage:
+  width: 44.0
+  height: 68.0
+  face:
+  - draw: background
+    image: pnp/P-FRONT.png
+  - draw: image
+    opacity: 1.0
+    x: 5.08
+    y: 14.05
+    width: 33.87
+    height: 28.45
+    image: '{{entity_image}}'
+    mask: ''
+    fit: contain
+  - draw: text
+    x: 5.08
+    y: 4.91
+    width: 33.87
+    height: 8.81
+    text: '{{entity_name}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 13.0
+      color: '#000000'
+      bold: true
+  - draw: text
+    x: 5.08
+    y: 43.18
+    width: 33.87
+    height: 2.71
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 9.0
+      color: '#000000'
+  - draw: text
+    x: 5.08
+    y: 46.57
+    width: 33.87
+    height: 14.9
+    text: '{{entity_description}}'
+    align: LEFT
+    valign: TOP
+    lineSpacing: 1.2
+    font:
+      size: 8.0
+      color: '#000000'
+  back:
+  - draw: background
+    image: pnp/P-BACK.png
+  - draw: text
+    x: 3.39
+    y: 55.0
+    width: 37.25
+    height: 5.08
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 12.0
+      color: '#000000'
+      bold: true
+
+# 
+# Clue cards layout
+# Default size: Mini Euro 44 x 68
+# One card is generated for every clue entity
+# 
+clue:
+  width: 44.0
+  height: 68.0
+  face:
+  - draw: background
+    image: pnp/C-FRONT.png
+  - draw: image
+    opacity: 1.0
+    x: 5.08
+    y: 14.05
+    width: 33.87
+    height: 28.45
+    image: '{{entity_image}}'
+    mask: ''
+    fit: contain
+  - draw: text
+    x: 5.08
+    y: 4.91
+    width: 33.87
+    height: 8.81
+    text: '{{entity_name}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 13.0
+      color: '#000000'
+      bold: true
+  - draw: text
+    x: 5.08
+    y: 43.18
+    width: 33.87
+    height: 2.71
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 9.0
+      color: '#000000'
+  - draw: text
+    x: 5.08
+    y: 46.57
+    width: 33.87
+    height: 14.9
+    text: '{{entity_description}}'
+    align: LEFT
+    valign: TOP
+    lineSpacing: 1.2
+    font:
+      size: 8.0
+      color: '#000000'
+  back:
+  - draw: background
+    image: pnp/C-BACK.png
+  - draw: text
+    x: 3.39
+    y: 55.0
+    width: 37.25
+    height: 5.08
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 12.0
+      color: '#000000'
+      bold: true
+
+# 
+# Location cards layout
+# Default size: 80 x 80
+# One card is generated for every location entity
+# 
+location:
+  width: 80.0
+  height: 80.0
+  face:
+  - draw: background
+    image: pnp/L-FRONT.png
+  - draw: image
+    opacity: 1.0
+    x: 5.93
+    y: 17.44
+    width: 68.15
+    height: 35.72
+    image: '{{entity_image}}'
+    mask: ''
+    fit: contain
+  - draw: text
+    x: 5.93
+    y: 5.93
+    width: 68.15
+    height: 11.17
+    text: '{{entity_name}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 16.0
+      color: '#000000'
+      bold: true
+  - draw: text
+    x: 5.93
+    y: 54.18
+    width: 68.15
+    height: 3.56
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 11.0
+      color: '#000000'
+  - draw: text
+    x: 10.0
+    y: 58.41
+    width: 68.15
+    height: 13.88
+    text: '{{entity_description}}'
+    align: LEFT
+    valign: TOP
+    lineSpacing: 1.2
+    font:
+      size: 10.0
+      color: '#000000'
+  back:
+  - draw: background
+    image: pnp/L-BACK.png
+  - draw: text
+    x: 5.08
+    y: 60.0
+    width: 69.84
+    height: 5.93
+    text: '{{entity_id}}'
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.2
+    font:
+      size: 14.0
+      color: '#000000'
+      bold: true
+
+# 
+# Way cards layout
+# Default size: 25 x 25
+# One card is generated for every way entity
+# 
+way:
+  width: 25.0
+  height: 25.0
+  face:
+  - draw: background
+    image: pnp/W-FRONT.png
+  back:
+  - draw: background
+    image: pnp/W-BACK.png
+
+# 
+# Search unavailable token layout
+# Default size: 25 x 25
+# One token is generated for every personage and location
+# 
+searchNA:
+  width: 25.0
+  height: 25.0
+  face:
+  - draw: background
+    image: pnp/SNA-FRONT.png
+  - draw: text
+    x: 2.5
+    y: 8.0
+    width: 20.0
+    height: 9.0
+    text: SEARCH UNAVAILABLE
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 5.0
+      color: '#000000'
+      bold: true
+  back:
+  - draw: background
+    image: pnp/SNA-BACK.png
+
+# 
+# Interrogation unavailable token layout
+# Default size: 25 x 25
+# One token is generated for every personage
+# 
+interrogationNA:
+  width: 25.0
+  height: 25.0
+  face:
+  - draw: background
+    image: pnp/INA-FRONT.png
+  - draw: text
+    x: 2.0
+    y: 7.5
+    width: 21.0
+    height: 10.0
+    text: INTERROGATION UNAVAILABLE
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 4.5
+      color: '#000000'
+      bold: true
+  back:
+  - draw: background
+    image: pnp/INA-BACK.png
+
+# 
+# Examination unavailable token layout
+# Default size: 25 x 25
+# A single token is generated, entity placeholders are empty
+# 
+examinationNA:
+  width: 25.0
+  height: 25.0
+  face:
+  - draw: background
+    image: pnp/ENA-FRONT.png
+  - draw: text
+    x: 2.0
+    y: 7.5
+    width: 21.0
+    height: 10.0
+    text: EXAMINATION UNAVAILABLE
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 4.5
+      color: '#000000'
+      bold: true
+  back:
+  - draw: background
+    image: pnp/ENA-BACK.png
