@@ -32,67 +32,44 @@ final class PnpPageRenderer {
         this.cardRenderer = cardRenderer;
     }
 
-    void renderGroup(List<CardJob> jobs) throws IOException {
-        PageLayout layout = PageLayout.of(pageSize, pnp, jobs.get(0).layout());
-        int capacity = layout.capacity();
-
-        for (int start = 0; start < jobs.size(); start += capacity) {
-            List<CardJob> chunk = jobs.subList(start, Math.min(start + capacity, jobs.size()));
-            PageLayout.Grid grid = layout.grid(chunk.size());
-            renderPage(chunk, true, grid, layout);
-            renderPage(chunk, false, grid, layout);
-        }
+    void renderPlan(PagePlan plan) throws IOException {
+        renderPage(plan.placements(), true);
+        renderPage(plan.placements(), false);
     }
 
-    private void renderPage(List<CardJob> jobs,
-                            boolean face,
-                            PageLayout.Grid grid,
-                            PageLayout layout) throws IOException {
-
+    private void renderPage(List<PagePlacement> placements, boolean face) throws IOException {
         PDPage page = new PDPage(new PDRectangle(
                 geometry.mmToPt(pageSize.width()), geometry.mmToPt(pageSize.height())));
         pdf.addPage(page);
 
-        int columns = grid.columns();
-        int rows = grid.rows();
-        float footprintWidth = layout.footprintWidth();
-        float footprintHeight = layout.footprintHeight();
-
-        float gridWidth = columns * footprintWidth;
-        float gridHeight = rows * footprintHeight;
-        float originX = (pageSize.width() - gridWidth) / 2f;
-        float originTop = (pageSize.height() - gridHeight) / 2f;
+        float bleed = Math.max(0f, pnp.bleed);
 
         try (PDPageContentStream cs = new PDPageContentStream(pdf, page)) {
             initPage(cs);
 
-            for (int i = 0; i < jobs.size(); i++) {
-                float cardX = originX + column(face, i, columns) * footprintWidth;
-                float cardTop = originTop + (i / columns) * footprintHeight;
-                drawCutLines(cs, cardX, cardTop, jobs.get(i).layout(), layout.bleed());
+            for (PagePlacement placement : placements) {
+                drawCutLines(cs, cardX(placement, face), placement.top(), placement.job().layout(), bleed);
             }
 
-            for (int i = 0; i < jobs.size(); i++) {
-                float cardX = originX + column(face, i, columns) * footprintWidth;
-                float cardTop = originTop + (i / columns) * footprintHeight;
+            for (PagePlacement placement : placements) {
+                float cardX = cardX(placement, face);
+                float cardTop = placement.top();
 
-                CardJob job = jobs.get(i);
-
-                fillCardArea(cs, cardX, cardTop, footprintWidth, footprintHeight);
+                fillCardArea(cs, cardX, cardTop, placement.width(), placement.height());
 
                 if (face) {
-                    cardRenderer.drawFace(cs, pageSize, job, cardX, cardTop,
-                            footprintWidth, footprintHeight, layout.bleed());
+                    cardRenderer.drawFace(cs, pageSize, placement.job(), cardX, cardTop,
+                            placement.width(), placement.height(), bleed);
                 } else {
-                    cardRenderer.drawBack(cs, pageSize, job, cardX, cardTop,
-                            footprintWidth, footprintHeight, layout.bleed());
+                    cardRenderer.drawBack(cs, pageSize, placement.job(), cardX, cardTop,
+                            placement.width(), placement.height(), bleed);
                 }
             }
         }
     }
 
-    private int column(boolean face, int index, int columns) {
-        return face ? index % columns : columns - 1 - index % columns;
+    private float cardX(PagePlacement placement, boolean face) {
+        return face ? placement.x() : pageSize.width() - placement.x() - placement.width();
     }
 
     private void initPage(PDPageContentStream cs) throws IOException {

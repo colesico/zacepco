@@ -42,8 +42,9 @@ public final class PnpPdfGenerator {
                     new PnpResources(scriptPackage), drawRenderers);
             PnpPageRenderer pageRenderer = new PnpPageRenderer(pdf, options.pageSize(), pnp, geometry, cardRenderer);
 
-            for (List<CardJob> jobs : new CardPlanner().plan(script, pnpDocument, scriptPackage, options.printRefs()).values()) {
-                pageRenderer.renderGroup(jobs);
+            List<CardJob> jobs = new CardPlanner().plan(script, pnpDocument, scriptPackage, options.printRefs());
+            for (PagePlan page : new PagePlanner(options.pageSize(), pnp).planGrouped(jobs)) {
+                pageRenderer.renderPlan(page);
             }
 
             pdf.save(out);
