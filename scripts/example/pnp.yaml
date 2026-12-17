@@ -58,52 +58,40 @@ detective:
     image: pnp/D-FRONT.png
   - draw: image
     
-    # Layer opacity from 0 to 1
-    # 0 - fully transparent, 1 - fully opaque
-    # Default: 1
-    opacity: 1.0
-    
     # Area left position
     # Measured from the left vertical cut line
-    x: 5.08
+    x: 5.0
     
     # Area top position
     # Measured from the top horizontal cut line
-    y: 14.05
+    y: 5.0
     
     # Area width
-    width: 33.87
+    width: 34.0
     
     # Area height
-    height: 28.45
+    height: 34.0
     
     # Image file path
     # The placeholder $entity_image is replaced with the entity image path
     image: $entity_image
-    
-    # Optional image mask file path
-    # The mask must be an 8-bit grayscale PNG
-    # The mask is aligned with the image according to the fit mode
-    mask: ''
     
     # Image fit mode:
     # * contain - fit the whole image into the area, keep proportions
     # * cover - fill the area, keep proportions, crop the overflow
     # * fill - fill the whole area, proportions may be distorted
     # Default: contain
-    fit: contain
+    fit: cover
   - draw: rectangle
-    opacity: 0.25
     
-    # Layer blend mode
-    # Common modes: normal, multiply, screen, overlay, darken, lighten,
-    # color_dodge, color_burn, hard_light, soft_light, difference, exclusion
-    # Default: normal
-    blend: multiply
-    x: 5.08
-    y: 4.91
-    width: 33.87
-    height: 8.81
+    # Layer opacity from 0 to 1
+    # 0 - fully transparent, 1 - fully opaque
+    # Default: 1
+    opacity: 0.5
+    x: 21.0
+    y: 7.0
+    width: 16.0
+    height: 4.5
     
     # Rectangle background color, #RRGGBB
     # Omit to skip the fill
@@ -119,19 +107,19 @@ detective:
     
     # Rectangle corner radius
     # Default: 0
-    borderRadius: 2.0
+    borderRadius: 1.2
   - draw: text
-    x: 5.08
-    y: 4.91
-    width: 33.87
-    height: 8.81
+    x: 21.0
+    y: 7.0
+    width: 16.0
+    height: 4.5
     
     # Text to print
     # Placeholders:
     # $entity_name - entity name
     # $entity_id - entity ID
     # $entity_description - entity description
-    text: $entity_name
+    text: $entity_id
     
     # Horizontal text alignment: LEFT, CENTER or RIGHT
     # Default: LEFT
@@ -143,14 +131,14 @@ detective:
     
     # Line spacing multiplier
     # Default: 1.2
-    lineSpacing: 1.0
+    lineSpacing: 1.2
     
     # Text font settings
     font:
       
       # Font size, points
       # Default: 10
-      size: 13.0
+      size: 8.0
       
       # Font color, #RRGGBB
       # Default: #000000
@@ -159,23 +147,42 @@ detective:
       # Use bold font
       # Default: false
       bold: true
+  - draw: rectangle
+    opacity: 1.0
+    x: 5.0
+    y: 34.0
+    width: 34.0
+    height: 7.0
+    backgroundColor: '#d9d7d0'
+    borderRadius: 2.0
   - draw: text
-    x: 5.08
-    y: 43.18
-    width: 33.87
-    height: 2.71
-    text: $entity_id
+    x: 5.0
+    y: 34.0
+    width: 34.0
+    height: 7.0
+    text: $entity_name
     align: CENTER
     valign: CENTER
-    lineSpacing: 1.2
+    lineSpacing: 1.0
     font:
-      size: 9.0
+      size: 13.0
       color: '#000000'
+      bold: true
+  - draw: rectangle
+    opacity: 0.5
+    x: 5.0
+    y: 42.0
+    width: 34.0
+    height: 21.0
+    backgroundColor: '#FFF3C4'
+    borderColor: '#403308'
+    borderWidth: 0.5
+    borderRadius: 3.0
   - draw: text
-    x: 5.08
-    y: 46.57
-    width: 33.87
-    height: 14.9
+    x: 7.0
+    y: 43.5
+    width: 30.0
+    height: 18.0
     text: $entity_description
     align: LEFT
     valign: TOP
@@ -215,44 +222,69 @@ personage:
   - draw: background
     image: pnp/P-FRONT.png
   - draw: image
-    opacity: 1.0
-    x: 5.08
-    y: 14.05
-    width: 33.87
-    height: 28.45
+    x: 5.0
+    y: 5.0
+    width: 34.0
+    height: 20.0
     image: $entity_image
-    mask: ''
-    fit: contain
+    fit: cover
+  - draw: rectangle
+    opacity: 0.9
+    x: 6.0
+    y: 19.0
+    width: 10.0
+    height: 4.5
+    backgroundColor: '#FFFFFF'
+    borderColor: '#2E5D3A'
+    borderWidth: 0.1
+    borderRadius: 1.2
   - draw: text
-    x: 5.08
-    y: 4.91
-    width: 33.87
-    height: 8.81
-    text: $entity_name
-    align: CENTER
-    valign: CENTER
-    lineSpacing: 1.0
-    font:
-      size: 13.0
-      color: '#000000'
-      bold: true
-  - draw: text
-    x: 5.08
-    y: 43.18
-    width: 33.87
-    height: 2.71
+    x: 6.0
+    y: 19.0
+    width: 10.0
+    height: 4.5
     text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
     font:
-      size: 9.0
+      size: 7.0
       color: '#000000'
+      bold: true
+  - draw: rectangle
+    opacity: 0.65
+    x: 5.0
+    y: 26.0
+    width: 34.0
+    height: 5.0
+    backgroundColor: '#FFFFFF'
+    borderRadius: 2.0
   - draw: text
-    x: 5.08
-    y: 46.57
-    width: 33.87
-    height: 14.9
+    x: 5.0
+    y: 26.0
+    width: 34.0
+    height: 5.0
+    text: $entity_name
+    align: CENTER
+    valign: CENTER
+    lineSpacing: 1.0
+    font:
+      size: 11.0
+      color: '#000000'
+      bold: true
+  - draw: rectangle
+    opacity: 0.65
+    x: 5.0
+    y: 32.0
+    width: 34.0
+    height: 31.0
+    backgroundColor: '#FFF3C4'
+    borderRadius: 3.0
+  - draw: text
+    x: 6.0
+    y: 33.0
+    width: 32.0
+    height: 29.0
     text: $entity_description
     align: LEFT
     valign: TOP
@@ -295,6 +327,10 @@ clue:
     width: 33.87
     height: 28.45
     image: $entity_image
+    
+    # Optional image mask file path
+    # The mask must be an 8-bit grayscale PNG
+    # The mask is aligned with the image according to the fit mode
     mask: ''
     fit: contain
   - draw: text

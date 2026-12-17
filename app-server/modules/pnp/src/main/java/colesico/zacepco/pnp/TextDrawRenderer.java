@@ -55,15 +55,29 @@ final class TextDrawRenderer implements DrawRenderer<TextDrawSpec> {
         float lineSpacing = spec.lineSpacing != null && spec.lineSpacing > 0f ? spec.lineSpacing : 1.2f;
         float areaWidth = context.geometry().mmToPt(rect.width());
         float areaHeight = context.geometry().mmToPt(rect.height());
-        float lineHeight = fontSize * lineSpacing;
-        int maxLines = Math.max(1, (int) (areaHeight / lineHeight));
+
+        float ascent = fontSize * 0.8f;
+        float descent = -fontSize * 0.2f;
+        var descriptor = font.getFontDescriptor();
+        if (descriptor != null) {
+            if (descriptor.getAscent() > 0f) {
+                ascent = descriptor.getAscent() / 1000f * fontSize;
+            }
+            if (descriptor.getDescent() < 0f) {
+                descent = descriptor.getDescent() / 1000f * fontSize;
+            }
+        }
+
+        float naturalHeight = ascent - descent;
+        float lineHeight = naturalHeight * lineSpacing;
+        int maxLines = Math.max(1, (int) ((areaHeight - naturalHeight) / lineHeight) + 1);
 
         List<String> lines = wrap(fontSize, text, areaWidth, maxLines);
         if (lines.isEmpty()) {
             return;
         }
 
-        float textHeight = lines.size() * lineHeight;
+        float textHeight = (lines.size() - 1) * lineHeight + naturalHeight;
         float topOffset = switch (spec.valign != null ? spec.valign : VerticalAlign.TOP) {
             case CENTER -> Math.max(0f, (areaHeight - textHeight) / 2f);
             case BOTTOM -> Math.max(0f, areaHeight - textHeight);
@@ -71,7 +85,7 @@ final class TextDrawRenderer implements DrawRenderer<TextDrawSpec> {
         };
 
         float x = context.geometry().mmToPt(rect.x());
-        float baseline = context.geometry().pageY(context.pageSize(), rect.top(), 0f) - topOffset - fontSize;
+        float baseline = context.geometry().pageY(context.pageSize(), rect.top(), 0f) - topOffset - ascent;
 
         int[] color = PnpColors.parse(spec.font != null ? spec.font.color : null, PnpColors.BLACK);
         boolean bold = spec.font != null && spec.font.bold;
