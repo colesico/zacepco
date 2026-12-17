@@ -1,171 +1,93 @@
-
-# 
-# Print and play common specification
-# All dimensions are in millimeters
-# Defines card sizes, content areas and print settings
-# used to generate pnp.pdf
-# PDF page size is specified by the renderer, A4 by default.
-# 
+# Architectural sample of the new pnp.yaml format.
+# Dimensions are in millimeters.
+# This file is documentation only; the working package example is scripts/example/pnp.yaml.
 pnp:
-  
-  # Card font family name. One font is used for all cards.
-  # If the package contains pnp/font.ttf, it is used first.
-  # Otherwise the system font with this family name is used.
-  # Default: Times New Roman
   font: Times New Roman
-  
-  # Запас для реза в обе стороны от линии реза, т.е. линия реза проходит посередине полосы bleed
-  # Cut lines are drawn along the trim area. 
-  # Default: 3
   bleed: 3.0
-  
-  # Page margin
-  # Default: 5
   margin: 5.0
-    
-# 
-# Конфигурация рендеринга карта сущности - Детектив
-# Size: Mini Euro 44 x 68
-# Фоновое изображение растягивается во все сторону на величину bleed/2 
-# 
+
+# Card blocks are top-level. Each block defines the trim size
+# and two ordered lists of universal draw operators.
 detective:
+  width: 44.0
+  height: 68.0
+  face:
+    # Backgrounds are never applied automatically.
+    - draw: background
+      image: pnp/D-FRONT.png
 
-  
-# Card trim width (расстояние между вертикальными линифми реза )
-width: 44.0
-  
-# Card trim height (расстояние между горизонтальными линиями реза)
-height: 68.0
+    - draw: image
+      x: 5.08
+      y: 14.05
+      width: 33.87
+      height: 28.45
+      image: $entity_image
+      fit: contain
+      opacity: 1.0
+      blend: multiply
 
+    - draw: rectangle
+      x: 5.08
+      y: 4.91
+      width: 33.87
+      height: 8.81
+      backgroundColor: '#FFFFFF'
+      borderColor: '#1F3A5F'
+      borderWidth: 0.1
+      borderRadius: 2.0
+      opacity: 0.25
 
-# Card face rendering
-# Commands to render card face site
-face:
-  # Рисует фон заданым файлом по размеру карточки с учетом bleed (т.е. растягиевает его в каждую сторону дополнительно на +bleed/2)
-  - draw: background
-    # файл изображения фона например pnp/D-FRONT.png
-    imaeg: ''
-  
-  # Draw Image
-  - draw: image
-         
-    # Area left position (отсыитывается от левой вертикальной линии реза)
-    x: 5.08
-    
-    # Area top position  (отсчитывается от верхней горизонтальной линии реза)
-    y: 14.05
-    
-    # Area width, millimeters
-    width: 33.87
-    
-    # Area height, millimeters
-    height: 28.45
-    
-    # Заполнение изображение оббласти
-    # cover — центрированно заполняет всю область, сохраняя пропорции; лишнее обрезается 
-    # contain — вписывает изображение целиком в центр области без обрезания и искажений; могут остаться пустые поля.
-    # fill - сплошное заполнение всей области с нарушением пропорций
-    fit: contain
-    
-    # Файл изображения
-    # Поддерживается плейсхолдер entity_image файл изображения соответствующей сущности (из entity/*.png)
-    image: {{entity_image}}
-    
-    #Файл маски изображения  PNG 8-bit Grayscale
-    #Файл маски автоматически применяется по области согласно fit
-    mask: ''
-         
-    # Прозрачность наложения 0-1 по умолчанию непрозрачно
-    opacity: 0.0 
-  
-  - draw: rectangle
-    # Положение и размер прямоугольника
-    x: 5.08
-    y: 4.91
-    width: 33.87
-    height: 8.81
-    backgroundColor: '#RRGGBB'
-    borderColor: '#RRGGBB'
-    borderWidth: 0.1
-    borderRadius: 3
-    
-    # Прозрачность наложения 0-1 по умолчанию непрозрачно
-    opacity: 0.0 
-  
-  # Draw Text area
-  - draw: text
-    # Текстовая область в которую выводится текст с переносом строк по словам
-    x: 5.08
-    y: 4.91
-    width: 33.87
-    height: 8.81
-   
-    # Текст для печати
-    # Возможные плейсхолдеры {{entity_name}} {{entity_id}} {{entity_description}} - вставляются оответствующие поля сущностей
-    text: {{entity_name}}
-    
-    # Text alignment: LEFT, CENTER or RIGHT
-    align: CENTER
-    # Вертикальное выравнивание - TOP CENTER BOTTOM
-    valign: CENTER
-    
-    # Line spacing multiplier
-    lineSpacing: 1.0
+    - draw: text
+      x: 5.08
+      y: 4.91
+      width: 33.87
+      height: 8.81
+      text: $entity_name
+      align: CENTER
+      valign: CENTER
+      lineSpacing: 1.0
+      font:
+        size: 13.0
+        color: '#000000'
+        bold: true
 
-    font:
-      #   Font size, points
-      size: 13.0
-      color: '#000000'
-      # Use bold font
-      bold: true
-      italic: true
-   
+    - draw: text
+      x: 5.08
+      y: 43.18
+      width: 33.87
+      height: 2.71
+      text: $entity_id
+      align: CENTER
+      valign: CENTER
+      font:
+        size: 9.0
 
-# Также как и front
-back: {}      
-   
+    - draw: text
+      x: 5.08
+      y: 46.57
+      width: 33.87
+      height: 14.9
+      text: $entity_description
+      align: LEFT
+      valign: TOP
+      font:
+        size: 8.0
 
-# 
-# Personage cards layout
-# Size: Mini Euro 44 x 68
-# Настройки теже что и для detectives
-# 
-personage: {}
+  back:
+    - draw: background
+      image: pnp/D-BACK.png
 
-# 
-# Clue cards layout
-# Size: Mini Euro 44 x 68
-# Настройки теже что и для detectives
-# 
-clue: {}
+    - draw: text
+      x: 3.39
+      y: 55.0
+      width: 37.25
+      height: 5.08
+      text: $entity_id
+      align: CENTER
+      valign: CENTER
+      font:
+        size: 12.0
+        bold: true
 
-# 
-# Location cards layout
-# Size: 80 x 80
-# Настройки теже что и для detectives
-# 
-location: {}
-
-# 
-# Way cards layout
-# Size: 25 x 25
-# Настройки теже что и для detectives
-# 
-way: {}
-
-# Search not avaliable token 
-# Генерирует по одному токену для каждого персонажа и локации
-# Аналогично detectives
-searchNA: {} 
-
-
-# Interrogation not avaliable token 
-# Генерирует по одному токену для каждого персонажа
-# Аналогично detectives
-interrogationNA: {}
-
-#
-# Examination not avaliable token
-# Генерируется в единственном экземпляре
-# Аналогично detectives (плейсхолдеры переметров сущности пустые)
-examinationNA: {}
+# Other card blocks use the same structure:
+# personage, clue, location, way, searchNA, interrogationNA, examinationNA.

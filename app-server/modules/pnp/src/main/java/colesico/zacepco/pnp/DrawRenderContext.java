@@ -24,9 +24,9 @@ record DrawRenderContext(PDPageContentStream cs,
         }
         String path = value;
         if (job.image() != null) {
-            path = path.replace("{{entity_image}}", job.image().asString());
+            path = path.replace("$entity_image", job.image().asString());
         }
-        path = path.replace("{{entity_image}}", "");
+        path = path.replace("$entity_image", "");
         return path.isBlank() ? null : ResourcePath.of(path);
     }
 
@@ -39,9 +39,9 @@ record DrawRenderContext(PDPageContentStream cs,
         String id = entity == null ? "" : entity.id.toString();
         String description = entity == null || entity.description == null ? "" : entity.description;
         return text
-                .replace("{{entity_name}}", name)
-                .replace("{{entity_id}}", id)
-                .replace("{{entity_description}}", description);
+                .replace("$entity_name", name)
+                .replace("$entity_id", id)
+                .replace("$entity_description", description);
     }
 
     float value(Float value) {

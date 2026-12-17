@@ -78,8 +78,8 @@ detective:
     height: 28.45
     
     # Image file path
-    # The placeholder {{entity_image}} is replaced with the entity image path
-    image: '{{entity_image}}'
+    # The placeholder $entity_image is replaced with the entity image path
+    image: $entity_image
     
     # Optional image mask file path
     # The mask must be an 8-bit grayscale PNG
@@ -94,6 +94,12 @@ detective:
     fit: contain
   - draw: rectangle
     opacity: 0.25
+    
+    # Layer blend mode
+    # Common modes: normal, multiply, screen, overlay, darken, lighten,
+    # color_dodge, color_burn, hard_light, soft_light, difference, exclusion
+    # Default: normal
+    blend: multiply
     x: 5.08
     y: 4.91
     width: 33.87
@@ -122,10 +128,10 @@ detective:
     
     # Text to print
     # Placeholders:
-    # {{entity_name}} - entity name
-    # {{entity_id}} - entity ID
-    # {{entity_description}} - entity description
-    text: '{{entity_name}}'
+    # $entity_name - entity name
+    # $entity_id - entity ID
+    # $entity_description - entity description
+    text: $entity_name
     
     # Horizontal text alignment: LEFT, CENTER or RIGHT
     # Default: LEFT
@@ -158,7 +164,7 @@ detective:
     y: 43.18
     width: 33.87
     height: 2.71
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -170,7 +176,7 @@ detective:
     y: 46.57
     width: 33.87
     height: 14.9
-    text: '{{entity_description}}'
+    text: $entity_description
     align: LEFT
     valign: TOP
     lineSpacing: 1.2
@@ -188,7 +194,7 @@ detective:
     y: 55.0
     width: 37.25
     height: 5.08
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -214,7 +220,7 @@ personage:
     y: 14.05
     width: 33.87
     height: 28.45
-    image: '{{entity_image}}'
+    image: $entity_image
     mask: ''
     fit: contain
   - draw: text
@@ -222,7 +228,7 @@ personage:
     y: 4.91
     width: 33.87
     height: 8.81
-    text: '{{entity_name}}'
+    text: $entity_name
     align: CENTER
     valign: CENTER
     lineSpacing: 1.0
@@ -235,7 +241,7 @@ personage:
     y: 43.18
     width: 33.87
     height: 2.71
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -247,7 +253,7 @@ personage:
     y: 46.57
     width: 33.87
     height: 14.9
-    text: '{{entity_description}}'
+    text: $entity_description
     align: LEFT
     valign: TOP
     lineSpacing: 1.2
@@ -262,7 +268,7 @@ personage:
     y: 55.0
     width: 37.25
     height: 5.08
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -288,7 +294,7 @@ clue:
     y: 14.05
     width: 33.87
     height: 28.45
-    image: '{{entity_image}}'
+    image: $entity_image
     mask: ''
     fit: contain
   - draw: text
@@ -296,7 +302,7 @@ clue:
     y: 4.91
     width: 33.87
     height: 8.81
-    text: '{{entity_name}}'
+    text: $entity_name
     align: CENTER
     valign: CENTER
     lineSpacing: 1.0
@@ -309,7 +315,7 @@ clue:
     y: 43.18
     width: 33.87
     height: 2.71
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -321,7 +327,7 @@ clue:
     y: 46.57
     width: 33.87
     height: 14.9
-    text: '{{entity_description}}'
+    text: $entity_description
     align: LEFT
     valign: TOP
     lineSpacing: 1.2
@@ -336,7 +342,7 @@ clue:
     y: 55.0
     width: 37.25
     height: 5.08
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -362,7 +368,7 @@ location:
     y: 17.44
     width: 68.15
     height: 35.72
-    image: '{{entity_image}}'
+    image: $entity_image
     mask: ''
     fit: contain
   - draw: text
@@ -370,7 +376,7 @@ location:
     y: 5.93
     width: 68.15
     height: 11.17
-    text: '{{entity_name}}'
+    text: $entity_name
     align: CENTER
     valign: CENTER
     lineSpacing: 1.0
@@ -383,7 +389,7 @@ location:
     y: 54.18
     width: 68.15
     height: 3.56
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2
@@ -395,7 +401,7 @@ location:
     y: 58.41
     width: 68.15
     height: 13.88
-    text: '{{entity_description}}'
+    text: $entity_description
     align: LEFT
     valign: TOP
     lineSpacing: 1.2
@@ -410,7 +416,7 @@ location:
     y: 60.0
     width: 69.84
     height: 5.93
-    text: '{{entity_id}}'
+    text: $entity_id
     align: CENTER
     valign: CENTER
     lineSpacing: 1.2

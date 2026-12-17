@@ -28,9 +28,9 @@ public final class TextDrawSpec extends DrawSpec {
     @YamlComment(text = {
             "Text to print",
             "Placeholders:",
-            "{{entity_name}} - entity name",
-            "{{entity_id}} - entity ID",
-            "{{entity_description}} - entity description"
+            "$entity_name - entity name",
+            "$entity_id - entity ID",
+            "$entity_description - entity description"
     })
     public String text = null;
 

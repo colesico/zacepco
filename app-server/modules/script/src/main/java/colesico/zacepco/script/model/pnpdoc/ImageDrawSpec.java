@@ -27,7 +27,7 @@ public final class ImageDrawSpec extends DrawSpec {
 
     @YamlComment(text = {
             "Image file path",
-            "The placeholder {{entity_image}} is replaced with the entity image path"
+            "The placeholder $entity_image is replaced with the entity image path"
     })
     public String image = null;
 

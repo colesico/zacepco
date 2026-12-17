@@ -74,7 +74,7 @@ public class PnpPdfTest {
             var nameOp = pnpDocument.detective.face.stream()
                     .filter(TextDrawSpec.class::isInstance)
                     .map(TextDrawSpec.class::cast)
-                    .filter(op -> "{{entity_name}}".equals(op.text))
+                    .filter(op -> "$entity_name".equals(op.text))
                     .findFirst()
                     .orElseThrow();
             nameOp.font.color = "#204080";
@@ -85,7 +85,7 @@ public class PnpPdfTest {
             var rereadNameOp = reread.detective.face.stream()
                     .filter(TextDrawSpec.class::isInstance)
                     .map(TextDrawSpec.class::cast)
-                    .filter(op -> "{{entity_name}}".equals(op.text))
+                    .filter(op -> "$entity_name".equals(op.text))
                     .findFirst()
                     .orElseThrow();
             Assert.assertEquals(rereadNameOp.font.color, "#204080");
