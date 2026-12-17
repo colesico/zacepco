@@ -5,6 +5,7 @@ module colesico.zacepco.casework.srv {
     requires colesico.zacepco.filestore;
     requires transitive colesico.zacepco.core.srv;
     requires transitive colesico.zacepco.script;
+    requires colesico.zacepco.pnp;
     requires transitive colesico.zacepco.investigation;
 
     requires com.esotericsoftware.kryo;

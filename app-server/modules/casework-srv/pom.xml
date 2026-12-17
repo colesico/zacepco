@@ -45,6 +45,12 @@
 
         <dependency>
             <groupId>net.colesico.zacepco</groupId>
+            <artifactId>zacepco-pnp</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>net.colesico.zacepco</groupId>
             <artifactId>zacepco-core-srv</artifactId>
             <version>${project.version}</version>
         </dependency>

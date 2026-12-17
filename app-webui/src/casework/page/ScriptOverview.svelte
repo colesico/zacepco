@@ -4,6 +4,8 @@
 
   import UiErrorMessage from "@core/widget/UiErrorMessage.svelte";
   import UiLoadingIndicator from "@core/widget/UiLoadingIndicator.svelte";
+  import UiLocalMenu from "@core/widget/UiLocalMenu.svelte";
+  import UiLocalMenuItem from "@core/widget/UiLocalMenuItem.svelte";
 
   let { params = {} } = $props();
   const id = $derived(params.id);
@@ -42,11 +44,21 @@
   <UiErrorMessage {error} />
 
   {#if script}
-    <h1 style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+  <UiLocalMenu>
+    <UiLocalMenuItem
+      icon="fas fa-file-pdf me-2"
+      title="Скачать PnP PDF"
+      caption="PnP PDF"
+      href="/casework/script/pnp/{id}"
+      download="pnp.pdf"
+    />
+  </UiLocalMenu>
+  
+    <h1 style="display: flex; justify-content: flex-start; align-items: center; gap: 0.75rem;">
       <span>Дело "{script.metainfo.title}"</span>
       <span
         class="badge text-bg-secondary"
-        style="font-size: 0.5em; margin-left: auto; flex-shrink: 0;"
+        style="font-size: 0.5em;"
       >
         {script.metainfo.uid}
       </span>
@@ -123,7 +135,7 @@
       </div>
     </div>
 
-    <div class="d-flex justify-content-start mt-5 mb-4">
+    <div class="d-flex justify-content-start gap-2 mt-5 mb-4">
       <a
         href="/investigation/start/{id}"
         use:link
@@ -229,7 +241,6 @@
         </div>
       {/each}
     </div>
-
   {/if}
 </div>
 
