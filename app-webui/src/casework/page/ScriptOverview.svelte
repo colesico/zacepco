@@ -37,6 +37,7 @@
       (loc) => loc.pos.row === row && loc.pos.col === col
     );
   }
+
 </script>
 
 <div class="container">
@@ -49,8 +50,9 @@
       icon="fas fa-file-pdf me-2"
       title="Скачать PnP PDF"
       caption="PnP PDF"
-      href="/casework/script/pnp/{id}"
+      href={`/casework/script/pnp/${id}`}
       download="pnp.pdf"
+      spaLink={false}
     />
   </UiLocalMenu>
   

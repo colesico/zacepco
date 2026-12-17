@@ -8,14 +8,15 @@
     iconPosition = "left",
     href = "#",
     disabled = false,
+    spaLink = true,
     download = null,
     onclick = () => {}
   } = $props();
 </script>
 
 <li class="nav-item">
-  {#if download}
-    <a class="nav-link" class:disabled {title} {href} {download} {onclick}>
+  {#if spaLink}
+    <a class="nav-link" class:disabled use:link {title} {href} {onclick}>
       {#if icon && iconPosition === "left"}
         <i class={icon} aria-hidden="true"></i>
       {/if}
@@ -25,7 +26,7 @@
       {/if}
     </a>
   {:else}
-    <a class="nav-link" class:disabled use:link {title} {href} {onclick}>
+    <a class="nav-link" class:disabled {title} {href} {download} {onclick}>
       {#if icon && iconPosition === "left"}
         <i class={icon} aria-hidden="true"></i>
       {/if}
