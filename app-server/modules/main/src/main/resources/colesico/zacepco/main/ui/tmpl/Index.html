@@ -20,11 +20,11 @@
             карточек для настольной игры.
         </p>
         <div class="d-flex flex-wrap gap-2">
-            <a href="/casework" class="btn btn-primary btn-lg">
-                <i class="fas fa-magnifying-glass me-2"></i>Начать расследование
-            </a>
             <a href="/docman/zacepco-rulebook" class="btn btn-outline-secondary btn-lg">
-                <i class="fas fa-book-open me-2"></i>Правила игры
+                <i class="fa-solid fa-book-open-reader"></i>Правила игры для игроков
+            </a>
+            <a href="/docman/zacepco-mechanics" class="btn btn-outline-secondary btn-lg">
+                <i class="fa-solid fa-gears"></i>Описание механики игры
             </a>
         </div>
     </section>
@@ -44,7 +44,7 @@
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
         {% for script in vm.scripts %}
         <div class="col">
-            <a href="/casework/script/{{script.id}}" class="card h-100 shadow-sm border-0 text-reset text-decoration-none">
+            <a href="/casework#/script/{{script.id}}" class="card h-100 shadow-sm border-0 text-reset text-decoration-none">
                 <div class="ratio ratio-16x9 overflow-hidden rounded-top bg-light">
                     <img src="/casework/script/images/thumb/{{script.id}}/S"
                          alt="{{script.summary.title}}"
