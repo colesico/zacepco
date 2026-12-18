@@ -14,6 +14,8 @@ import colesico.zacepco.investigation.manager.InvestigationStateBuilder;
 import colesico.zacepco.investigation.manager.InvestigationStateEnricher;
 import colesico.zacepco.investigation.model.DetectiveFocus;
 import colesico.zacepco.investigation.model.results.*;
+import colesico.zacepco.investigation.model.state.FocusAlter;
+import colesico.zacepco.investigation.model.state.RateAlter;
 import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.TId;
 import jakarta.inject.Provider;
@@ -71,8 +73,9 @@ public class InvestigationService {
         var stateBuilder = new InvestigationStateBuilder(scriptDoc);
         stateBuilder
                 .detectivesNum(request.detectivesNum)
-                .randFactor(request.randFactor)
-                .budgetScale(request.budgetScale);
+                .rateAlter(new RateAlter(request.rateScale, 0.0, 0.5, 0.0))
+                .focusAlter(new FocusAlter(request.focusScale, request.focusScale, request.focusScale))
+                .budgetAlter(request.budgetScale);
 
         investigation.setState(stateBuilder.build());
 

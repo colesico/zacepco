@@ -41,7 +41,7 @@
 <div class="container">
   <UiLoadingIndicator {loading} />
   <UiErrorMessage {error} />
-   <UiLocalMenu>
+  <UiLocalMenu>
     <UiLocalMenuItem
       icon="fas fa-folder-plus"
       title="Регистрация сценария в реестре"

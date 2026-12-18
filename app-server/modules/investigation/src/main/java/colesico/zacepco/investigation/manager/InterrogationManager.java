@@ -38,22 +38,21 @@ public class InterrogationManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
 
-        double rf = state.randFactor;
-
         // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
-                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0) && (d12 >= mc.focusedClue().rate * rf))
+                .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
+                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, rate asc.
+            // 5. Order: EQ desc, EQT desc, NE asc, rate desc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparingDouble((FocusedClueMatch m) -> m.focusedClue().rate)
+                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate).reversed())
             );
 
             var selectedMatch = focusedSet.getFirst();

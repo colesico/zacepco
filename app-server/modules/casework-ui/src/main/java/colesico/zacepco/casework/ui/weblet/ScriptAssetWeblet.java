@@ -26,6 +26,20 @@ public class ScriptAssetWeblet {
         this.httpResponse = httpResponse;
     }
 
+    @Route("./pnp/:scriptId")
+    @ParamOrigin(Origin.ROUTE)
+    public void pnp(Long scriptId) {
+        httpResponse.get().setContentType("application/pdf");
+        httpResponse.get().setHeader("Content-Disposition", "attachment; filename=\"pnp.pdf\"");
+
+        try (
+                var is = scriptAssetService.pnpInput(scriptId);
+        ) {
+            is.transferTo(httpResponse.get().outputStream());
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
     @Route("./images/:scaleCode/:scriptId/:asset")
     @ParamOrigin(Origin.ROUTE)
     public void image(String scaleCode, Long scriptId, String asset) {

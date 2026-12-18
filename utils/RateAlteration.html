@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RateAlteration — настройка пересчета рейтинга улик</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --point: #f43f5e;
+      --grid: #293548;
+      --diag: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .control {
+      margin-bottom: 18px;
+    }
+
+    .control:last-of-type {
+      margin-bottom: 14px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .control-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--accent);
+    }
+
+    .control-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 13px;
+      width: 68px;
+      color: var(--text);
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .control-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #162238;
+    }
+
+    .chart-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0b1220;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .table-wrap {
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #162033;
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .delta-pos { color: #f87171; }
+    .delta-neg { color: #4ade80; }
+    .delta-zero { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>RateAlteration — настройка пересчета рейтинга улик</h1>
+      <div class="subtitle">MARGIN = 0.01 &middot; MAX_CURVATURE_WEIGHT = 10 &middot; MAX_RATE = 12 &middot; D12 &gt;= eff_rate</div>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="control">
+          <div class="control-header">
+            <span class="control-name">scale</span>
+            <input class="control-val" id="scaleNum" type="number" min="0" max="1" step="0.01" value="1.00" />
+          </div>
+          <input id="scale" type="range" min="0" max="1" step="0.01" value="1" />
+          <div class="range-bounds"><span>0</span><span>1</span></div>
+          <div class="control-desc">Сжатие выхода по оси Y к 0 (1 = полный диапазон, 0 = всё в 0)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-header">
+            <span class="control-name">gain</span>
+            <input class="control-val" id="gainNum" type="number" min="-1" max="1" step="0.01" value="0.00" />
+          </div>
+          <input id="gain" type="range" min="-1" max="1" step="0.01" value="0" />
+          <div class="range-bounds"><span>-1</span><span>0</span><span>1</span></div>
+          <div class="control-desc">Перпендикулярное смещение от y = u (&gt; 0 строже, &lt; 0 мягче)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-header">
+            <span class="control-name">band</span>
+            <input class="control-val" id="bandNum" type="number" min="0" max="1" step="0.01" value="0.50" />
+          </div>
+          <input id="band" type="range" min="0" max="1" step="0.01" value="0.5" />
+          <div class="range-bounds"><span>0</span><span>0.5</span><span>1</span></div>
+          <div class="control-desc">Положение вдоль допустимого отрезка [minOffset, maxOffset]</div>
+        </div>
+
+        <div class="control">
+          <div class="control-header">
+            <span class="control-name">curvature</span>
+            <input class="control-val" id="curvatureNum" type="number" min="0" max="1" step="0.01" value="0.10" />
+          </div>
+          <input id="curvature" type="range" min="0" max="1" step="0.01" value="0.1" />
+          <div class="range-bounds"><span>0</span><span>0.1 (w=1)</span><span>1 (w=10)</span></div>
+          <div class="control-desc">Сила притяжения (0 &rarr; weight 0 прямая, 0.1 &rarr; weight 1 обычная Безье, 1 &rarr; weight 10)</div>
+        </div>
+
+        <div class="presets">
+          <button type="button" id="btnReset">Сброс</button>
+          <button type="button" id="btnStricter">Строже</button>
+          <button type="button" id="btnSofter">Мягче</button>
+        </div>
+      </div>
+
+      <div class="card chart-wrap">
+        <canvas id="chart" width="760" height="460"></canvas>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span>непрерывная кривая до округления</div>
+          <div class="legend-item"><span class="swatch" style="background:#f59e0b"></span>eff_rate (дискретный выход Java)</div>
+          <div class="legend-item"><span class="swatch-dot" style="background:#f43f5e"></span>точка притяжения (x0, y0)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>rate</th>
+            <th>adjustedRate</th>
+            <th>eff_rate</th>
+            <th>&Delta; (eff - rate)</th>
+            <th>шанс D12 &gt;= eff</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const MARGIN = 0.01;
+    const MAX_CURVATURE_WEIGHT = 10.0;
+    const MAX_RATE = 12.0;
+
+    function roundHalfUp(value) {
+      return Math.floor(value + 0.5);
+    }
+
+    function computeAttractionPoint(gain, band) {
+      const distance = (0.5 - MARGIN) * gain;
+      const absDistance = Math.abs(distance);
+      const minOffset = MARGIN + absDistance;
+      const maxOffset = 1.0 - MARGIN - absDistance;
+      const offset = minOffset + (maxOffset - minOffset) * band;
+      return {
+        x0: offset - distance,
+        y0: offset + distance
+      };
+    }
+
+    function evaluateRate(rate, params) {
+      const { scale, gain, band, curvature } = params;
+      if (rate === 0.0) {
+        return { unrounded: 0.0, effRate: 0 };
+      }
+
+      const weight = curvature * MAX_CURVATURE_WEIGHT;
+
+      if (weight === 0.0 || gain === 0.0) {
+        const unrounded = scale * rate;
+        return { unrounded, effRate: roundHalfUp(unrounded) };
+      }
+
+      const u = rate / MAX_RATE;
+      const { x0, y0 } = computeAttractionPoint(gain, band);
+
+      const b = 2.0 * weight * x0 - 2.0 * (weight - 1.0) * u;
+      const a = 1.0 - b;
+      const disc = Math.max(0.0, b * b + 4.0 * a * u);
+      const t = (2.0 * u) / (b + Math.sqrt(disc));
+
+      const oneMinusT = 1.0 - t;
+      const mid = 2.0 * weight * oneMinusT * t;
+      const t2 = t * t;
+      const denom = oneMinusT * oneMinusT + mid + t2;
+      const curved = (mid * y0 + t2) / denom;
+
+      const adjustedRate = MAX_RATE * curved;
+      const unrounded = scale * adjustedRate;
+      return {
+        unrounded,
+        effRate: roundHalfUp(unrounded)
+      };
+    }
+
+    function d12Chance(eff) {
+      if (eff <= 1) return "100.0%";
+      if (eff > 12) return "0.0%";
+      const favorable = 13 - eff;
+      return ((favorable / 12) * 100).toFixed(1) + "%";
+    }
+
+    const controls = ["scale", "gain", "band", "curvature"];
+    const state = {
+      scale: 1.0,
+      gain: 0.0,
+      band: 0.5,
+      curvature: 0.1
+    };
+
+    function syncInputs() {
+      for (const key of controls) {
+        document.getElementById(key).value = state[key];
+        document.getElementById(key + "Num").value = state[key].toFixed(2);
+      }
+      render();
+    }
+
+    for (const key of controls) {
+      const rangeEl = document.getElementById(key);
+      const numEl = document.getElementById(key + "Num");
+
+      rangeEl.addEventListener("input", () => {
+        state[key] = parseFloat(rangeEl.value);
+        numEl.value = state[key].toFixed(2);
+        render();
+      });
+
+      numEl.addEventListener("change", () => {
+        const min = parseFloat(rangeEl.min);
+        const max = parseFloat(rangeEl.max);
+        let val = parseFloat(numEl.value);
+        if (Number.isNaN(val)) val = state[key];
+        val = Math.min(max, Math.max(min, val));
+        state[key] = val;
+        rangeEl.value = val;
+        numEl.value = val.toFixed(2);
+        render();
+      });
+    }
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.scale = 1.0;
+      state.gain = 0.0;
+      state.band = 0.5;
+      state.curvature = 0.1;
+      syncInputs();
+    });
+
+    document.getElementById("btnStricter").addEventListener("click", () => {
+      state.scale = 1.0;
+      state.gain = 0.55;
+      state.band = 0.45;
+      state.curvature = 0.35;
+      syncInputs();
+    });
+
+    document.getElementById("btnSofter").addEventListener("click", () => {
+      state.scale = 0.9;
+      state.gain = -0.55;
+      state.band = 0.55;
+      state.curvature = 0.35;
+      syncInputs();
+    });
+
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+
+    function renderChart() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = { left: 48, right: 24, top: 24, bottom: 42 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const toX = (rate) => pad.left + (rate / MAX_RATE) * plotW;
+      const toY = (val) => pad.top + plotH - (val / MAX_RATE) * plotH;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid 0..12
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillStyle = "#94a3b8";
+
+      for (let i = 0; i <= 12; i++) {
+        const x = toX(i);
+        const y = toY(i);
+
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillText(String(i), x, pad.top + plotH + 18);
+
+        ctx.textAlign = "right";
+        ctx.fillText(String(i), pad.left - 8, y + 4);
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.textAlign = "center";
+      ctx.fillText("rate (входной порог)", pad.left + plotW / 2, h - 8);
+
+      ctx.save();
+      ctx.translate(14, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("eff_rate", 0, 0);
+      ctx.restore();
+
+      // Identity diagonal y = x
+      ctx.strokeStyle = "#475569";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(12), toY(12));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Continuous unrounded curve
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const steps = 240;
+      for (let s = 0; s <= steps; s++) {
+        const r = (s / steps) * MAX_RATE;
+        const { unrounded } = evaluateRate(r, state);
+        const px = toX(r);
+        const py = toY(unrounded);
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Discrete eff_rate points for integer rates 0..12
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      for (let r = 0; r <= 12; r++) {
+        const { effRate } = evaluateRate(r, state);
+        const px = toX(r);
+        const py = toY(effRate);
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Attraction point (scaled to [0, 12] space for visual reference)
+      const { x0, y0 } = computeAttractionPoint(state.gain, state.band);
+      const ax = toX(x0 * MAX_RATE);
+      const ay = toY(y0 * MAX_RATE * state.scale);
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(ax, ay, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fda4af";
+      ctx.textAlign = x0 > 0.75 ? "right" : "left";
+      const labelOffset = x0 > 0.75 ? -10 : 10;
+      ctx.fillText(`(${x0.toFixed(2)}, ${y0.toFixed(2)})`, ax + labelOffset, ay - 8);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      let html = "";
+      for (let r = 0; r <= 12; r++) {
+        const { unrounded, effRate } = evaluateRate(r, state);
+        const delta = effRate - r;
+        const deltaClass = delta > 0 ? "delta-pos" : delta < 0 ? "delta-neg" : "delta-zero";
+        const deltaText = delta > 0 ? `+${delta}` : String(delta);
+
+        html += `
+          <tr>
+            <td>${r}</td>
+            <td>${unrounded.toFixed(2)}</td>
+            <td><strong>${effRate}</strong></td>
+            <td class="${deltaClass}">${deltaText}</td>
+            <td>${d12Chance(effRate)}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function render() {
+      renderChart();
+      renderTable();
+    }
+
+    render();
+  </script>
+</body>
+</html>

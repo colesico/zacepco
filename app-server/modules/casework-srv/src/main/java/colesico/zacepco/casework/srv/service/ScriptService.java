@@ -75,6 +75,7 @@ public class ScriptService {
         try {
             scriptPackage.importFrom(scriptPackageData);
             assetsService.scaleImages(scriptId, scriptPackage);
+            assetsService.renderPnp(scriptId, scriptPackage);
             scriptDoc = scriptPackage.scriptDocument().read();
         } catch (Exception e) {
             prgDriver.removePackage();

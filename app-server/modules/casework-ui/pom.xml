@@ -15,7 +15,7 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Zacepco - Docket UI</name>
+    <name>Zacepco - Casework UI</name>
     <description>
         Zacepco cases management and investigation service UI
     </description>

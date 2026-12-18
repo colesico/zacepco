@@ -3,13 +3,23 @@ package colesico.zacepco.main.ui.weblet;
 import colesico.framework.httprouter.Route;
 import colesico.framework.weblet.Weblet;
 import colesico.framework.weblet.result.ViewResult;
+import colesico.zacepco.casework.srv.service.ScriptService;
+import colesico.zacepco.main.ui.model.IndexViewModel;
 
 @Weblet
 @Route("/")
 public class IndexWeblet {
 
+    private final ScriptService scriptService;
+
+    public IndexWeblet(ScriptService scriptService) {
+        this.scriptService = scriptService;
+    }
+
     public ViewResult index() {
-        return ViewResult.view("$main/ui/tmpl/Index.html").build();
+        var vm = new IndexViewModel();
+        vm.setScripts(scriptService.listScripts(6, 0));
+        return ViewResult.view("$main/ui/tmpl/Index.html").model(vm).build();
     }
 
     /**

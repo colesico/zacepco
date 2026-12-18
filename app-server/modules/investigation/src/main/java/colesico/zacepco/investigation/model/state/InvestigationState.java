@@ -19,7 +19,15 @@ public class InvestigationState {
      */
     public int budget = 0;
 
-    public double randFactor = 1.0;
+    /**
+     * Rate recalculation parameters
+     */
+    public RateAlter rateAlter = RateAlter.DEFAULT;
+
+    /**
+     * Focus length transformation parameters
+     */
+    public FocusAlter focusAlter = FocusAlter.DEFAULT;
 
     /**
      * Current detective

@@ -5,6 +5,7 @@ import colesico.framework.service.Service;
 import colesico.zacepco.core.srv.utils.ImageUtils;
 import colesico.zacepco.casework.srv.model.ImageScale;
 import colesico.zacepco.filestore.service.FileStorage;
+import colesico.zacepco.pnp.PnpPdfGenerator;
 import colesico.zacepco.script.model.scriptdoc.EntitySpec;
 import colesico.zacepco.script.pkg.Resource;
 import colesico.zacepco.script.pkg.ScriptPackage;
@@ -35,6 +36,28 @@ public class ScriptAssetService {
             return resource.inputStream();
         }
         return fileStorage.fileInput(scaledImagesRoot(scriptEntryId, scale).resolve(resource.path().asPath()));
+    }
+
+    protected Path pnpRoot(Long scriptEntryId) {
+        return Path.of("script-" + scriptEntryId, "pnp_");
+    }
+
+    protected Path pnpPath(Long scriptEntryId) {
+        return pnpRoot(scriptEntryId).resolve("pnp.pdf");
+    }
+
+    @PlainMethod
+    public void renderPnp(Long scriptEntryId, ScriptPackage scriptPackage) {
+        try (var os = fileStorage.fileOutput(pnpPath(scriptEntryId))) {
+            new PnpPdfGenerator().generate(scriptPackage, os);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @PlainMethod
+    public InputStream pnpInput(Long scriptEntryId) {
+        return fileStorage.fileInput(pnpPath(scriptEntryId));
     }
 
     @PlainMethod

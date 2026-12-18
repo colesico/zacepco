@@ -2,8 +2,11 @@ package colesico.zacepco.casework.srv.model.dto;
 
 public class CreateInvestigationRequest {
     public Long scriptId;
+
     public Integer detectivesNum;
-    public Double randFactor = 1.0;
+
+    public Double rateScale = 1.0;
+    public Double focusScale = 1.0;
     public Double budgetScale = 1.0;
 
     public Long getScriptId() {
@@ -22,12 +25,20 @@ public class CreateInvestigationRequest {
         this.detectivesNum = detectivesNum;
     }
 
-    public Double getRandFactor() {
-        return randFactor;
+    public Double getRateScale() {
+        return rateScale;
     }
 
-    public void setRandFactor(Double randFactor) {
-        this.randFactor = randFactor;
+    public void setRateScale(Double rateScale) {
+        this.rateScale = rateScale;
+    }
+
+    public Double getFocusScale() {
+        return focusScale;
+    }
+
+    public void setFocusScale(Double focusScale) {
+        this.focusScale = focusScale;
     }
 
     public Double getBudgetScale() {

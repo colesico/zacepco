@@ -7,6 +7,11 @@ import colesico.framework.ioc.production.Producer;
 import colesico.framework.ioc.production.Supplier;
 import colesico.framework.ioc.scope.Unscoped;
 import colesico.zacepco.script.model.answersdoc.AnswersDocument;
+import colesico.zacepco.script.model.pnpdoc.BackgroundDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.ImageDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.PnpDocument;
+import colesico.zacepco.script.model.pnpdoc.RectangleDrawSpec;
+import colesico.zacepco.script.model.pnpdoc.TextDrawSpec;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
 import colesico.zacepco.script.pkg.*;
 import colesico.zacepco.script.yaml.YamlCustomConstructor;
@@ -31,7 +36,7 @@ public class ScriptProducer {
     @Unscoped
     public Yaml yaml() {
         Constructor constructor = new YamlCustomConstructor();
-        constructor.getPropertyUtils().setBeanAccess(BeanAccess.PROPERTY);
+        constructor.getPropertyUtils().setBeanAccess(BeanAccess.FIELD);
 
         DumperOptions dumperOptions = new DumperOptions();
         dumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
@@ -45,6 +50,11 @@ public class ScriptProducer {
         Representer representer = new YamlCustomRepresenter(dumperOptions);
         representer.addClassTag(ScriptDocument.class, Tag.MAP);
         representer.addClassTag(AnswersDocument.class, Tag.MAP);
+        representer.addClassTag(PnpDocument.class, Tag.MAP);
+        representer.addClassTag(BackgroundDrawSpec.class, Tag.MAP);
+        representer.addClassTag(ImageDrawSpec.class, Tag.MAP);
+        representer.addClassTag(RectangleDrawSpec.class, Tag.MAP);
+        representer.addClassTag(TextDrawSpec.class, Tag.MAP);
 
         return new Yaml(constructor, representer, dumperOptions);
     }
@@ -74,6 +84,7 @@ public class ScriptProducer {
         return switch (documentClass) {
             case Class<?> c when c == ScriptDocument.class -> new ScriptPostprocessor();
             case Class<?> c when c == AnswersDocument.class -> new AnswersPostprocessor();
+            case Class<?> c when c == PnpDocument.class -> new PnpPostprocessor();
             default -> throw new IllegalArgumentException("Unsupported document class: " + documentClass);
         };
     }
