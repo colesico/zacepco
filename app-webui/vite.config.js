@@ -30,7 +30,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
 	
     // Cleanup dist dir
-    emptyOutDir: false,
+    emptyOutDir: true,
 
     rollupOptions: {
       // Array of inputs forces Rollup to treat them as completely separate entry points

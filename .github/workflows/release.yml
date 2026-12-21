@@ -1,0 +1,249 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  JAVA_VERSION: '25'
+  APP_NAME: Zacepco
+  MAIN_JAR: zacepco-app.jar
+  MAIN_CLASS: colesico.zacepco.main.ui.Application
+  WEB_RESOURCES_PATH: app-server/modules/casework-ui/src/main/resources/colesico/zacepco/casework/ui/webpub/app
+
+jobs:
+  build-webui:
+    name: Build SPA resources
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: app-webui
+        run: npm install --no-audit --no-fund
+
+      - name: Build SPA and copy it into Java resources
+        working-directory: app-webui
+        run: npm run build:release
+
+      - name: Upload SPA resources
+        uses: actions/upload-artifact@v4
+        with:
+          name: webui-resources
+          path: ${{ env.WEB_RESOURCES_PATH }}
+          if-no-files-found: error
+
+  build:
+    name: Build ${{ matrix.artifact_name }}
+    needs: build-webui
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: linux-x64
+          - os: windows-latest
+            artifact_name: windows-x64
+          - os: macos-latest
+            artifact_name: macos-arm64
+          - os: macos-15-intel
+            artifact_name: macos-x64
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Download SPA resources
+        uses: actions/download-artifact@v4
+        with:
+          name: webui-resources
+          path: ${{ env.WEB_RESOURCES_PATH }}
+
+      - name: Compute application version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          version="${version%%-*}"
+          echo "APP_VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Build JPMS modules
+        run: mvn -B -ntp -f app-server/pom.xml clean package -DskipTests
+
+      - name: Prepare jpackage input
+        shell: bash
+        run: |
+          rm -rf build
+          mkdir -p build/package-input/lib
+          cp app-server/modules/main/target/zacepco-app.jar build/package-input/
+          cp app-server/modules/main/target/lib/*.jar build/package-input/lib/
+
+      - name: Build trimmed runtime with jlink
+        shell: bash
+        run: |
+          jlink \
+            --add-modules java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.sql,java.xml,jdk.crypto.ec,jdk.localedata,jdk.unsupported,jdk.zipfs \
+            --include-locales=en,ru \
+            --output build/runtime \
+            --strip-debug \
+            --no-header-files \
+            --no-man-pages \
+            --compress=zip-6
+
+      - name: Build portable application image
+        shell: bash
+        run: |
+          console_option=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            console_option="--win-console"
+          fi
+
+          jpackage \
+            --type app-image \
+            ${console_option} \
+            --name "$APP_NAME" \
+            --app-version "$APP_VERSION" \
+            --input build/package-input \
+            --main-jar "$MAIN_JAR" \
+            --main-class "$MAIN_CLASS" \
+            --runtime-image build/runtime \
+            --dest build/dist \
+            --java-options "-Xmx512m" \
+            --java-options "-Dfile.encoding=UTF-8" \
+            --java-options "-Duser.language=ru" \
+            --java-options "-Duser.country=RU"
+
+      - name: Create portable archive (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p release
+          tar -C build/dist -czf "release/${APP_NAME}-${GITHUB_REF_NAME}-${{ matrix.artifact_name }}.tar.gz" "$APP_NAME"
+
+      - name: Create portable archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Compress-Archive -Path "build/dist/$env:APP_NAME" -DestinationPath "release/$env:APP_NAME-$env:GITHUB_REF_NAME-${{ matrix.artifact_name }}.zip" -Force
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+
+      - name: Build Linux installer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          jpackage \
+            --type deb \
+            --name "$APP_NAME" \
+            --app-version "$APP_VERSION" \
+            --input build/package-input \
+            --main-jar "$MAIN_JAR" \
+            --main-class "$MAIN_CLASS" \
+            --runtime-image build/runtime \
+            --dest build/installers \
+            --linux-shortcut \
+            --java-options "-Xmx512m" \
+            --java-options "-Dfile.encoding=UTF-8" \
+            --java-options "-Duser.language=ru" \
+            --java-options "-Duser.country=RU"
+          cp build/installers/*.deb release/
+
+      - name: Build macOS installer
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          jpackage \
+            --type dmg \
+            --name "$APP_NAME" \
+            --app-version "$APP_VERSION" \
+            --input build/package-input \
+            --main-jar "$MAIN_JAR" \
+            --main-class "$MAIN_CLASS" \
+            --runtime-image build/runtime \
+            --dest build/installers \
+            --mac-package-name "$APP_NAME" \
+            --java-options "-Xmx512m" \
+            --java-options "-Dfile.encoding=UTF-8" \
+            --java-options "-Duser.language=ru" \
+            --java-options "-Duser.country=RU"
+          cp build/installers/*.dmg release/
+
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          jpackage `
+            --type msi `
+            --name "$env:APP_NAME" `
+            --app-version "$env:APP_VERSION" `
+            --input build/package-input `
+            --main-jar "$env:MAIN_JAR" `
+            --main-class "$env:MAIN_CLASS" `
+            --runtime-image build/runtime `
+            --dest build/installers `
+            --win-console `
+            --win-dir-chooser `
+            --win-menu `
+            --win-shortcut `
+            --java-options "-Xmx512m" `
+            --java-options "-Dfile.encoding=UTF-8" `
+            --java-options "-Duser.language=ru" `
+            --java-options "-Duser.country=RU"
+          Copy-Item build/installers/*.msi release/
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: zacepco-${{ matrix.artifact_name }}
+          path: release/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: zacepco-*
+          path: release
+          merge-multiple: true
+
+      - name: List release files
+        run: find release -type f -printf '%P %s bytes\n' | sort
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Zacepco ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release/*
