@@ -41,6 +41,8 @@ Zacepco is an open-source project distributed under the CC BY 4.0, CC BY-NC 4.0,
 - Star the project on GitHub if the idea resonates with you.
 - Fork the repository and submit a pull request — improvements, new scenarios, and ideas are warmly welcomed.
 
----
+## Additional Information
 
-link:app-server/modules/docman/src/asciidoc/zacepco-mechanics_en.adoc[Mechanics Description]
+link:app-server/modules/docman/src/asciidoc/docs/zacepco-mechanics.adoc[Game Mechanics]
+
+link:app-server/modules/docman/src/asciidoc/docs/zacepco-rulebook.adoc[Rulebook]
