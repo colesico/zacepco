@@ -41,6 +41,10 @@ Zacepco — открытый проект и распространяется п
 - Поставьте звезду проекту на GitHub, если идея вам близка.
 - Форкните репозиторий и присылайте pull request — улучшения, новые сценарии и идеи горячо приветствуются.
 
----
+## Дополнительная информация
 
-link:app-server/modules/docman/src/asciidoc/zacepco-mechanics_ru.adoc[Описание механики]
+[Игровая механика](app-server/modules/docman/src/asciidoc/docs/zacepco-mechanics.adoc)
+
+[Правила игры](app-server/modules/docman/src/asciidoc/docs/zacepco-rulebook.adoc)
+
+

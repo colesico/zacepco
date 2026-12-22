@@ -10,7 +10,7 @@
             data-bs-target="#menuBar"
             aria-controls="menuBar"
             aria-expanded="false"
-            aria-label="Показать/Спрятять Меню">
+            aria-label="{{ 'MenuToggle'|t9n(uiStrings) }}">
         <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse justify-content-between" id="menuBar">
@@ -19,43 +19,43 @@
                 <a class="nav-link" href="/casework">{{ "ScriptRegistry"|t9n(uiStrings) }}</a>
             </li>
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="menuItemHelp" role="button"
+                <a class="nav-link dropdown-toggle" href="#" id="menuItemGame" role="button"
                    data-bs-toggle="dropdown"
                    aria-haspopup="true"
                    aria-expanded="false">
                     {{ "AboutGame"|t9n(uiStrings) }}
                 </a>
-                <div class="dropdown-menu" aria-labelledby="menuItemHelp">
-                    <a class="dropdown-item" href="/docman/zacepco-rulebook">Правила игры</a>
-                    <a class="dropdown-item" href="/docman/zacepco-mechanics">Игровая механика</a>
+                <div class="dropdown-menu" aria-labelledby="menuItemGame">
+                    <a class="dropdown-item" href="/docman/zacepco-rulebook">{{ "GameRules"|t9n(uiStrings) }}</a>
+                    <a class="dropdown-item" href="/docman/zacepco-mechanics">{{ "GameMechanics"|t9n(uiStrings) }}</a>
                 </div>
             </li>
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="menuItemHelp" role="button"
+                <a class="nav-link dropdown-toggle" href="#" id="menuItemProject" role="button"
                    data-bs-toggle="dropdown"
                    aria-haspopup="true"
                    aria-expanded="false">
                     {{ "AboutProject"|t9n(uiStrings) }}
                 </a>
-                <div class="dropdown-menu" aria-labelledby="menuItemHelp">
-                    <a class="dropdown-item" href="/docman/about">О проекте</a>
-                    <a class="dropdown-item" href="/docman/terms">Пользовательское соглашение</a>
-                    <a class="dropdown-item" href="/docman/copyright">Авторские права и лицензии</a>
-                    <a class="dropdown-item" href="/docman/contacts">Контакты</a>
+                <div class="dropdown-menu" aria-labelledby="menuItemProject">
+                    <a class="dropdown-item" href="/docman/about">{{ "AboutProject"|t9n(uiStrings) }}</a>
+                    <a class="dropdown-item" href="/docman/terms">{{ "TermsOfService"|t9n(uiStrings) }}</a>
+                    <a class="dropdown-item" href="/docman/copyright">{{ "Copyright"|t9n(uiStrings) }}</a>
+                    <a class="dropdown-item" href="/docman/contacts">{{ "Contacts"|t9n(uiStrings) }}</a>
                 </div>
             </li>
         </ul>
          <ul class="navbar-nav">
             {%if identity() is null %}
             <li class="nav-item">
-                <a class="nav-link" href="/identity/signup" title="Регистрация аккаунта">{{ "SignUp"|t9n(uiStrings) }}</a>
+                <a class="nav-link" href="/identity/signup" title="{{ 'SignUpTitle'|t9n(uiStrings) }}">{{ "SignUp"|t9n(uiStrings) }}</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/identity/login" title="Войти в аккаунт">{{ "SignIn"|t9n(uiStrings) }}</a>
+                <a class="nav-link" href="/identity/login" title="{{ 'SignInTitle'|t9n(uiStrings) }}">{{ "SignIn"|t9n(uiStrings) }}</a>
             </li>
             {% else %}
             <li class="nav-item">
-                <a class="nav-link" href="/identity/logout" title="Выход из аккаунта">Выход</a>
+                <a class="nav-link" href="/identity/logout" title="{{ 'SignOutTitle'|t9n(uiStrings) }}">{{ "SignOut"|t9n(uiStrings) }}</a>
             </li>
             {% endif %}
         </ul>
