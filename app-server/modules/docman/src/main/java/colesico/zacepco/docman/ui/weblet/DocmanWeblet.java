@@ -1,10 +1,8 @@
 package colesico.zacepco.docman.ui.weblet;
 
 
-import colesico.framework.assist.StringUtils;
 import colesico.framework.httprouter.Route;
 import colesico.framework.resource.ResourceResolver;
-import colesico.framework.service.PlainMethod;
 import colesico.framework.weblet.Weblet;
 import colesico.framework.weblet.result.ViewResult;
 
@@ -12,10 +10,16 @@ import colesico.framework.weblet.result.ViewResult;
 @Route("./")
 public class DocmanWeblet {
 
+    private final ResourceResolver resourceResolver;
+
+    public DocmanWeblet(ResourceResolver resourceResolver) {
+        this.resourceResolver = resourceResolver;
+    }
+
     @Route("*")
     public ViewResult get(String routeSuffix) {
-        routeSuffix = StringUtils.replace(routeSuffix,".","");
-        String docPath = "$docman/ui/t9n/docs/"+routeSuffix+".html";
+        routeSuffix = routeSuffix.replace(".", "");
+        String docPath = resourceResolver.resolve("$docman/ui/t9n/docs/" + routeSuffix + ".html");
         return ViewResult
                 .view("$docman/ui/tmpl/Document")
                 .model(docPath)
