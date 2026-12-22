@@ -43,8 +43,8 @@ Zacepco — открытый проект и распространяется п
 
 ## Дополнительная информация
 
-link:app-server/modules/docman/src/asciidoc/docs_ru/zacepco-mechanics.adoc[Игровая механика]
+[Игровая механика](app-server/modules/docman/src/asciidoc/docs/zacepco-mechanics.adoc)
 
-link:app-server/modules/docman/src/asciidoc/docs_ru/zacepco-rulebook.adoc[Правила игры]
+[Правила игры](app-server/modules/docman/src/asciidoc/docs/zacepco-rulebook.adoc)
 
 
