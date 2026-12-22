@@ -1,11 +1,12 @@
 package colesico.zacepco.identity.srv.service;
 
+import colesico.framework.asynctask.TaskDispatcher;
 import colesico.framework.ioc.listener.PostConstruct;
-import colesico.framework.ioc.production.Polysupplier;
 import colesico.framework.service.Service;
 import colesico.framework.validation.Validator;
 import colesico.zacepco.identity.srv.dao.UserDao;
 import colesico.zacepco.identity.srv.model.User;
+import colesico.zacepco.identity.srv.model.dto.CreateUserEvent;
 import colesico.zacepco.identity.srv.validation.UserValidatorBuilder;
 import jakarta.inject.Provider;
 
@@ -20,16 +21,17 @@ public class UserService {
     private final UserDao userDao;
     private final Validator<String> createUserV8n;
     private final Provider<Locale> locale;
-    private final Polysupplier<UserListener> listeners;
+
+    private final TaskDispatcher taskDispatcher;
 
     public UserService(UserDao userDao,
                        UserValidatorBuilder userValidatorBuilder,
                        Provider<Locale> locale,
-                       Polysupplier<UserListener> listeners) {
+                       TaskDispatcher taskDispatcher) {
         this.userDao = userDao;
-        this.listeners = listeners;
         this.locale = locale;
         this.createUserV8n = userValidatorBuilder.createUserValidator();
+        this.taskDispatcher = taskDispatcher;
     }
 
     @PostConstruct
@@ -49,7 +51,7 @@ public class UserService {
 
         final var user = userDao.createUser(u);
 
-        listeners.forEach(listener -> listener.onCreateUser(user));
+        taskDispatcher.dispatch(new CreateUserEvent(user));
 
         return user;
     }
