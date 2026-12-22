@@ -8,37 +8,30 @@
 <div class="container py-4">
 
     <section class="bg-light border rounded-4 p-4 p-md-5 mb-4 shadow-sm">
-        <h1>Детективная игра Zacepco</h1>
+        <h1>{{'HomeTitle'|t9n}}</h1>
         <p class="lead text-secondary mb-4">
-            Zacepco — это настольная кооперативная дедуктивная детективная игра с
-            элементами случайности, в которой игроки выступают в роли команды детективов.
-            Задача — раскрыть совершённое преступление, восстановив его полную
-            картину. Расследование ведется с помошью
-            сбора улик с места преступления, допроса подозреваемых, проведения экспертиз.
-            Игра использует разные сценарии сюжетов преступлений, которые можно конструировать самостоятельно.
-            Сценарии конвертируются в PnP макеты для самостоятельного изготовления
-            карточек для настольной игры.
+            {{'HomeLead'|t9n}}
         </p>
         <div class="d-flex flex-wrap gap-2">
             <a href="/docman/zacepco-rulebook" class="btn btn-outline-secondary btn-lg">
-                <i class="fa-solid fa-book-open-reader"></i>Правила игры для игроков
+                <i class="fa-solid fa-book-open-reader me-2"></i>{{'RulesForPlayers'|t9n}}
             </a>
             <a href="/docman/zacepco-mechanics" class="btn btn-outline-secondary btn-lg">
-                <i class="fa-solid fa-gears"></i>Описание механики игры
+                <i class="fa-solid fa-gears me-2"></i>{{'GameMechanics'|t9n}}
             </a>
         </div>
     </section>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Сценарии</h2>
+        <h2>{{'Scripts'|t9n}}</h2>
         <a href="/casework" class="btn btn-sm btn-outline-secondary">
-            Все сценарии <i class="fas fa-angle-right ms-1"></i>
+            {{'AllScripts'|t9n}} <i class="fas fa-angle-right ms-1"></i>
         </a>
     </div>
 
     {% if vm.scripts is empty %}
     <div class="alert alert-light border text-muted mb-0">
-        В каталоге пока нет сценариев. Добавьте первый сценарий, чтобы начать расследование.
+        {{'NoScripts'|t9n}}
     </div>
     {% else %}
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
@@ -62,7 +55,7 @@
                         {{script.summary.annotation}}
                     </p>
                     <span class="btn btn-sm btn-outline-primary align-self-start">
-                        Открыть дело
+                        {{'OpenCase'|t9n}}
                     </span>
                 </div>
             </a>
@@ -72,9 +65,9 @@
     {% endif %}
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top mt-4 pt-3">
-        <span class="text-muted">Хотите провести собственное расследование?</span>
+        <span class="text-muted">{{'CreateScenarioPrompt'|t9n}}</span>
         <a href="/casework/script/add" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-folder-plus me-2"></i>Добавить сценарий
+            <i class="fas fa-folder-plus me-2"></i>{{'AddScenario'|t9n}}
         </a>
     </div>
 </div>

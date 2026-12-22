@@ -1,4 +1,4 @@
-= Contact
+= Contacts
 :showtitle:
 :imagesdir: /resources/img
 
@@ -9,4 +9,4 @@ For any inquiries regarding:
 * Bug reports
 * Getting help with using the application
 
-please visit the link:https://github.com[Zacepco Project on GitHub].
+please use the link:https://github.com/colesico/zacepco[Zacepco project on GitHub].

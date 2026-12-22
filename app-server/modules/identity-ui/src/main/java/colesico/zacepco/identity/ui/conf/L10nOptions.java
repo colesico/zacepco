@@ -1,4 +1,4 @@
-package colesico.zacepco.identity.ui.t9n;
+package colesico.zacepco.identity.ui.conf;
 
 import colesico.framework.config.Config;
 import colesico.framework.resource.l10n.L10nOptionsPrototype;
