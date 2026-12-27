@@ -13,7 +13,7 @@ import colesico.zacepco.script.pkg.ScriptPackage;
 
 @Producer
 @Produce(FileStoragePackageDriver.class)
-public class DocketProducer {
+public class CaseworkProducer {
 
     @Classed(FileStoragePackageDriver.class)
     @Unscoped

@@ -106,7 +106,7 @@ jobs:
       - name: Prepare jpackage input
         shell: bash
         run: |
-          rm -rf build
+          rm -rf build release
           mkdir -p build/package-input/lib
           cp app-server/modules/main/target/zacepco-app.jar build/package-input/
           cp app-server/modules/main/target/lib/*.jar build/package-input/lib/
@@ -123,35 +123,58 @@ jobs:
             --no-man-pages \
             --compress=zip-6
 
-      - name: Build portable application image
+      - name: Write jpackage options
         shell: bash
         run: |
-          console_option=""
           if [ "${RUNNER_OS}" = "Windows" ]; then
-            console_option="--win-console"
+            data_dir='$LOCALAPPDATA/Zacepco'
+            storage_dir='$LOCALAPPDATA/Zacepco/storage'
+          else
+            data_dir='$HOME/.local/share/zacepco'
+            storage_dir='$HOME/.local/share/zacepco/storage'
           fi
 
-          jpackage \
-            --type app-image \
-            ${console_option} \
-            --name "$APP_NAME" \
-            --app-version "$APP_VERSION" \
-            --input build/package-input \
-            --main-jar "$MAIN_JAR" \
-            --main-class "$MAIN_CLASS" \
-            --runtime-image build/runtime \
-            --dest build/dist \
-            --java-options "-Xmx512m" \
-            --java-options "-Dfile.encoding=UTF-8" \
-            --java-options "-Duser.language=ru" \
-            --java-options "-Duser.country=RU"
+          cat > build/jpackage.options <<EOF
+          --name
+          ${APP_NAME}
+          --app-version
+          ${APP_VERSION}
+          --input
+          build/package-input
+          --main-jar
+          ${MAIN_JAR}
+          --main-class
+          ${MAIN_CLASS}
+          --runtime-image
+          build/runtime
+          --java-options
+          -Xmx512m
+          --java-options
+          -Dfile.encoding=UTF-8
+          --java-options
+          -Duser.language=en
+          --java-options
+          -Duser.country=US
+          --java-options
+          -DjdbcUrl=jdbc:sqlite:${data_dir}/zacepco.db
+          --java-options
+          -DstoragePath=${storage_dir}
+          EOF
+
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            printf '%s\n' "--win-console" >> build/jpackage.options
+          fi
+
+      - name: Build portable application image
+        shell: bash
+        run: jpackage --type app-image @build/jpackage.options --dest build/dist
 
       - name: Create portable archive (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
           mkdir -p release
-          tar -C build/dist -czf "release/${APP_NAME}-${RELEASE_TAG}-${{ matrix.artifact_name }}.tar.gz" "$APP_NAME"
+          tar -C build/dist -czf "release/${APP_NAME}-${RELEASE_TAG}-${{ matrix.artifact_name }}.tar.gz" "${APP_NAME}"
 
       - name: Create portable archive (Windows)
         if: runner.os == 'Windows'
@@ -160,52 +183,39 @@ jobs:
           New-Item -ItemType Directory -Force release | Out-Null
           Compress-Archive -Path "build/dist/$env:APP_NAME" -DestinationPath "release/$env:APP_NAME-$env:RELEASE_TAG-${{ matrix.artifact_name }}.zip" -Force
 
-      - name: Install Linux packaging tools
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y fakeroot
-
-      - name: Build Linux installer
-        if: runner.os == 'Linux'
+      - name: Build native installer
         shell: bash
         run: |
-          jpackage \
-            --type deb \
-            --name "$APP_NAME" \
-            --app-version "$APP_VERSION" \
-            --input build/package-input \
-            --main-jar "$MAIN_JAR" \
-            --main-class "$MAIN_CLASS" \
-            --runtime-image build/runtime \
-            --dest build/installers \
-            --linux-shortcut \
-            --java-options "-Xmx512m" \
-            --java-options "-Dfile.encoding=UTF-8" \
-            --java-options "-Duser.language=ru" \
-            --java-options "-Duser.country=RU"
-          cp build/installers/*.deb release/
+          mkdir -p build/installers
 
-      - name: Build Windows installer
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          jpackage `
-            --type msi `
-            --name "$env:APP_NAME" `
-            --app-version "$env:APP_VERSION" `
-            --input build/package-input `
-            --main-jar "$env:MAIN_JAR" `
-            --main-class "$env:MAIN_CLASS" `
-            --runtime-image build/runtime `
-            --dest build/installers `
-            --win-console `
-            --win-dir-chooser `
-            --win-menu `
-            --win-shortcut `
-            --java-options "-Xmx512m" `
-            --java-options "-Dfile.encoding=UTF-8" `
-            --java-options "-Duser.language=ru" `
-            --java-options "-Duser.country=RU"
-          Copy-Item build/installers/*.msi release/
+          case "${RUNNER_OS}" in
+            Linux)
+              command -v fakeroot >/dev/null 2>&1 || {
+                sudo apt-get update
+                sudo apt-get install -y fakeroot
+              }
+              jpackage \
+                --type deb \
+                --app-image "build/dist/${APP_NAME}" \
+                --name "${APP_NAME}" \
+                --app-version "${APP_VERSION}" \
+                --linux-shortcut \
+                --dest build/installers
+              cp build/installers/*.deb release/
+              ;;
+            Windows)
+              jpackage \
+                --type msi \
+                --app-image "build/dist/${APP_NAME}" \
+                --name "${APP_NAME}" \
+                --app-version "${APP_VERSION}" \
+                --win-dir-chooser \
+                --win-menu \
+                --win-shortcut \
+                --dest build/installers
+              cp build/installers/*.msi release/
+              ;;
+          esac
 
       - name: Upload release files
         uses: actions/upload-artifact@v4

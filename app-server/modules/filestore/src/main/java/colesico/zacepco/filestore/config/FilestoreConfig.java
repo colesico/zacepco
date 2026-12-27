@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 @UseFileSource(file = "filestore.properties")
 public class FilestoreConfig {
 
-    public static final String STORAGE_PATH_PARAM = "ZACEPCO_STORAGE_PATH";
+    public static final String STORAGE_PATH_PARAM = "storagePath";
 
     private String hashAlgorithm;
 
