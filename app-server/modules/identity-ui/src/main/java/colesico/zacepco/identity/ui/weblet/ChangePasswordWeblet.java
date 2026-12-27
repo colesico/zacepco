@@ -6,6 +6,8 @@ import colesico.framework.httprouter.Route;
 import colesico.framework.jjwt.WebJwt;
 import colesico.framework.security.Identity;
 import colesico.framework.security.authentication.Authentication;
+import colesico.framework.security.authentication.AuthenticationOptions;
+import colesico.zacepco.core.ui.teleapi.AuthFailureRedirectHandler;
 import colesico.framework.service.ParamsBean;
 import colesico.framework.teleapi.TeleResult;
 import colesico.framework.telehttp.result.NavigationResult;
@@ -20,6 +22,10 @@ import jakarta.inject.Provider;
 @Weblet
 @Route("./password")
 @Authentication(WebJwt.class)
+@AuthenticationOptions(
+        strategy = AuthenticationOptions.Strategy.IF_NECESSARY,
+        resultHandler = AuthFailureRedirectHandler.class
+)
 public class ChangePasswordWeblet {
 
     static final String PASSWORD_VIEW = "$identity/ui/tmpl/ChangePassword";
@@ -35,18 +41,12 @@ public class ChangePasswordWeblet {
     }
 
     public TeleResult index() {
-        if (identity.get() == null) {
-            return NavigationResult.redirect(LoginWeblet.class, "index");
-        }
         return ViewResult.view(PASSWORD_VIEW).build();
     }
 
     @RequestMethod(HttpMethod.POST)
     public TeleResult change(@ParamsBean ChangePasswordForm form) {
         var currentIdentity = identity.get();
-        if (currentIdentity == null) {
-            return NavigationResult.redirect(LoginWeblet.class, "index");
-        }
 
         if (form.getOldPassword() == null || form.getOldPassword().isBlank()
                 || form.getNewPassword() == null || form.getNewPassword().isBlank()) {
