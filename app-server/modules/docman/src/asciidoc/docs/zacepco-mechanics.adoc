@@ -85,7 +85,7 @@ To avoid revealing all information about the crime to the detectives at once, th
 
 == Element of Randomness
 
-A D12 die.
+Two D6 dice (sum).
 
 == Resource and Points
 
@@ -348,7 +348,7 @@ Search procedure:
 2. Specifies the detective focus—a set of IDs of any *visible* entities or any entity types, in an amount not exceeding the script's limit (focus limit).
 +
 For example: T4, L?, C?.
-3. Rolls a D12 die to model the probabilistic nature of discovering important clues.
+3. Rolls 2D6 to model the probabilistic nature of discovering important clues.
 4. The "Search" table determines the search result.  
    Access to the search table goes through the Master Program.
 
@@ -379,11 +379,11 @@ The detective focus can consist of one or several IDs of *visible* entities or a
 For example: "P1, C1, T?". The maximum number of elements in the detective focus is determined in the script (usually 1–3).
 
 *Rate* (rate) — a clue's rating for solving the case. In search, it models the randomness of discovering the clue.  
-A _real_ number from 0 to 12 that, after recalculation, is compared with the value rolled on the D12 die.  
-If D12 < Recalculated rate, such a clue cannot be found during this search.  
+A _real_ number from 0 to 12 that, after recalculation, is compared with the result of a 2D6 roll.  
+If 2D6 < Recalculated rate, such a clue cannot be found during this search.  
 The ability to specify fractional values allows "fine" ordering of clues by rate.
 
-To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 1.
+To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 2.
 
 *Clue* — target clue ID. The card of the discovered clue is placed face up next to the entity where it was found.
 
@@ -401,14 +401,14 @@ When base points are awarded, in addition to them, one point is awarded for each
 
 == Algorithm for Selecting a Target Clue in the Search Table
 
-Goal of the algorithm: determine the clue that best matches the detective focus and the clue's rating by D12.
+Goal of the algorithm: determine the clue that best matches the detective focus and the clue's rating by 2D6.
 
 The algorithm considers only search table rows related to the chosen entity. Rows for which the clue has already been discovered earlier are excluded from consideration.
 
 1. The investigation budget is decreased by the search cost.
 2. If the search table for the chosen entity is empty—it is reported that clues for this source are exhausted. The entity is marked as no longer available for search (for example, a "Search unavailable" token is placed on it). The algorithm terminates.
 3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Set F of search table rows is formed for which (EQ > 0 or EQT > 0) and (D12 >= Recalculated rate). 
+4. Set F of search table rows is formed for which (EQ > 0 or EQT > 0) and (2D6 >= <<rate-recalculation,"Recalculated rate">>). 
 5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order.
 6. The first row is selected from F; the search is considered to have purposefully discovered a clue.
 +
@@ -464,6 +464,7 @@ EQ = 1 (for P1), EQT = 2 (for T? ~ T4; P? ~ P2, P3), NE = 3 (for L?, C1, C2).
 ====
 
 
+[[rate-recalculation]]
 === Table Rate Recalculation
 
 Recalculation is used to change the influence of randomness on clue selection and is generally built on a quadratic Bezier curve (in rational form—with a weight of the control point).
@@ -483,7 +484,7 @@ When answering, a personage may *"lie"*—a clue opens that is actually in no wa
 The script's answers list which clues were actually false.
 
 Every personage is to some degree unwilling to share important information, and the detective applies psychological pressure to get as much useful information as possible.  
-This interaction has a random character and is modeled with a D12 roll.
+This interaction has a random character and is modeled with a 2D6 roll.
 
 Interrogating a personage costs a certain resource. The detective may be awarded points for an interrogation.
 
@@ -493,7 +494,7 @@ Interrogation procedure:
 
 1. Based on clues known from the investigation and logical conclusions, the detective chooses a personage to interrogate, for example P1.
 2. Specifies the detective focus—a set of IDs of any *visible* entities or any types, for example L1, P?. (The set must contain at least one ID.)
-3. Rolls D12 to model psychological pressure on the personage (obtaining important clues).
+3. Rolls 2D6 to model psychological pressure on the personage (obtaining important clues).
 4. The interrogation table determines the interrogation result.  
    Access to the interrogation table goes through the Master Program.
 
@@ -522,13 +523,13 @@ A restriction is imposed on the detective focus:
 ====
 
 *Rate* (rate) — a clue's rating for solving the case. In interrogation, it models the personage's resistance to the detective's psychological pressure.  
-A _real_ number from 0 to 12 that, after recalculation, is compared with the value rolled on the D12 die.  
-If D12 < Recalculated rate, such a clue cannot be opened during this interrogation.  
+A _real_ number from 0 to 12 that, after recalculation, is compared with the result of a 2D6 roll.  
+If 2D6 < Recalculated rate, such a clue cannot be opened during this interrogation.  
 The ability to specify fractional values allows "fine" ordering of clues by rate.  
 
 In the script, the rating is set so that the clues most important for the investigation have larger values. The ability to specify fractional values allows "fine" ordering of clues by rate.
 
-To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 1.
+To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 2.
 
 *Clue* — a personage's target clue, which opens on a successful interrogation.  
 The clue may be set by the script as deliberately false—an imitation of the personage lying / forgetting.
@@ -554,7 +555,7 @@ Rows for which the clue has already been opened in previous interrogations are e
 1. The investigation budget is decreased by the interrogation cost.
 2. If the interrogation table for the chosen personage is empty—it is reported that interrogation clues for this personage are exhausted. The personage is marked as no longer available for interrogation (for example, an "Interrogation unavailable" token is placed on their card). The algorithm terminates.
 3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Subset F of table rows is formed for which (EQ > 0 or EQT > 0) and (D12 >= Recalculated rate).  
+4. Subset F of table rows is formed for which (EQ > 0 or EQT > 0) and (2D6 >= Recalculated rate).  
 5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
 6. If EQ > 0 for this row, the interrogation is considered to have revealed a clue. 
 The target clue opens, and it is reported:
@@ -603,7 +604,7 @@ Examination is any procedural action to establish links between *visible* entiti
 For example: determine whether the ash found in a location matches the cigarettes found on a personage; run a ballistics examination; crack a digital storage medium, and so on.
 
 During an examination, there are random factors that affect its result.  
-This influence is modeled by a D12 roll.
+This influence is modeled by a 2D6 roll.
 
 An examination costs a certain resource. The detective may be awarded points for an examination.
 
@@ -612,7 +613,7 @@ The script defines an *"Examination"* link table, which determines the link betw
 Examination procedure:
 
 1. The detective specifies the detective focus—a set of IDs of any *visible* entities or any types, for example C1, P?. The set must contain at least one ID.
-2. Rolls a D12 die to model the influence of random factors.
+2. Rolls 2D6 to model the influence of random factors.
 3. The "Examination" table determines the examination result.  
    This table is accessible only through the Master Program.
 4. Upon completion of the examination, an "Examination Report" card is filled out, in which the examination results are indicated.
@@ -638,14 +639,14 @@ A restriction is imposed on the detective focus:
 ====
 
 *Rate* (rate) — a clue's rating for solving the case. In examination, it models the influence of random factors on the examination. 
-A _real_ number from 0 to 12 that, after recalculation, is compared with the value rolled on the D12 die.
-If D12 < Recalculated rate, such a clue cannot be opened by this examination. 
+A _real_ number from 0 to 12 that, after recalculation, is compared with the result of a 2D6 roll.
+If 2D6 < Recalculated rate, such a clue cannot be opened by this examination. 
 The ability to specify fractional values allows "fine" ordering of clues by rate. 
 
 In the script, the rating is set so that the clues most important for the investigation have larger rating values. 
 The ability to specify fractional values allows "fine" ordering of clues by rate.
 
-To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 1.
+To reduce the influence of randomness, small rate values should be specified; to eliminate randomness—values below 2.
 
 *Clue* — the target clue, in essence—an examination report detailing the link.  
 For example: "The discovered fingerprints match."
@@ -662,14 +663,14 @@ When base points are awarded (on clue discovery), in addition, one point is awar
 
 == Algorithm for Matching a Link Row in the Examination Table
 
-The link determination algorithm pursues the following goal: determine the presence of a link and additional data for the entities that best match the detective focus and the D12 roll.
+The link determination algorithm pursues the following goal: determine the presence of a link and additional data for the entities that best match the detective focus and the 2D6 roll.
 
 Rows for which the target clue was opened in previous examinations are excluded from consideration.
 
 1. The investigation budget is decreased by the examination cost.
 2. If the examination table is empty—it is reported that examination clues are exhausted. Examination is marked as a source no longer available for obtaining clues (for example, an "Examination unavailable" token is placed). The algorithm terminates. 
 3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Set F of examination table rows is formed for which (EQ > 0) and (D12 >= Recalculated rate). 
+4. Set F of examination table rows is formed for which (EQ > 0) and (2D6 >= Recalculated rate). 
 5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
 6. If for this row "EQ = Number of IDs in the table focus", the examination is considered to have revealed a clue. 
 The target clue opens, and it is reported:
@@ -748,10 +749,10 @@ Before conducting an examination, a detective can request current examination st
 
 == Adjusting the Probability of Clue Discovery
 
-To regulate the influence of randomness (D12) on clue discovery, when starting a script
+To regulate the influence of randomness (2D6) on clue discovery, when starting a script
 in the Master Program, players can specify parameters for recalculating clue rates.
 Recalculation turns the original rate (rate) into an effective rate (eff_rate)
-for the D12 >= eff_rate check.
+for the 2D6 >= eff_rate check.
  
 == Balancing Search, Interrogation, and Examination
 
@@ -760,7 +761,7 @@ Search always yields a clue: on a failed roll, "Accidental discovery" triggers a
 === Setting a Clue's Table Rate
 
 For a script author, Rate is not an abstract "story coolness" but a measure of how strongly a clue advances the investigation. 
-The higher the rate, the harder it is for the clue to pass the D12 check—but if the roll succeeds, on a tied focus match the Master Program will select the clue with the *lower* rate.
+The higher the rate, the harder it is for the clue to pass the 2D6 check—but if the roll succeeds, on a tied focus match the Master Program will select the clue with the *lower* rate.
 An "important" clue in this sense is not merely dramatic but precise. A vague detail like "someone visited the house at night" breeds guesswork and deserves a low rate. A high rate is justified when a clue noticeably narrows the range of versions: links specific entities (a personage, a location, a tick, an item), confirms or breaks an alibi, uncovers a hidden entity, or joins two branches of the investigation.
 At the same time, precision does not mean a head-on answer. A good high-rate clue gives solid footing for deduction—not "P1 is the killer" but a fact that, after comparison with the timeline and other clues, leaves no extra interpretations. If a high rate is given to a vague clue, the player will waste a lucky roll and budget on a weak lead; and if the rate is underestimated for a precise one, the case will be cracked too early and will devalue interrogations and examinations.
 
@@ -801,10 +802,11 @@ A script is defined as a zip archive of a specific structure.
 The main file inside the zip archive is script.yaml—a script document of a specific format that describes the script itself.
 
 
-----
-© 2026 V. Larionov.  
+====
+© 2024-2026 V. Larionov.  
+
 Licenses:
 
 * CC BY-NC 4.0 for commercial print products
 * CC BY 4.0 for everything else (custom digital scripts, PnP)
-----
+====
