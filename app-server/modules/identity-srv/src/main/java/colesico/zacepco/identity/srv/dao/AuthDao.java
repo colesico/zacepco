@@ -33,7 +33,7 @@ public class AuthDao {
     }
 
     public boolean updateAuth(Auth auth) {
-        String query = "update @table set @updates where id = :id";
+        String query = "update @table set @updates where user_id = :userId";
 
         int cnt = handle.get().createUpdate(authRk.sql(query))
                 .bindMap(authRk.map(auth))

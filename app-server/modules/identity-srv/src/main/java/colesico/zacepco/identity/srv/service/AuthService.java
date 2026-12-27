@@ -47,6 +47,28 @@ public class AuthService {
         return authDao.findAuthByUserId(userId);
     }
 
+    public boolean changePassword(Long userId, String oldPassword, String newPassword) {
+        if (oldPassword == null || oldPassword.isBlank() || newPassword == null || newPassword.isBlank()) {
+            return false;
+        }
+
+        var auth = authDao.findAuthByUserId(userId).orElse(null);
+        if (auth == null) {
+            return false;
+        }
+
+        var oldPasswordHash = HashUtils.textToHashStr(oldPassword, auth.getSalt());
+        if (!oldPasswordHash.equals(auth.getPasswordHash())) {
+            return false;
+        }
+
+        var passwordAndSalt = HashUtils.textToHashSaltStr(newPassword);
+        auth.setPasswordHash(passwordAndSalt[0]);
+        auth.setSalt(passwordAndSalt[1]);
+
+        return authDao.updateAuth(auth);
+    }
+
     public Optional<User> authenticate(AuthUser claimant) {
 
         authUserValidator.accept(claimant);
