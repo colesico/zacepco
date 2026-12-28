@@ -1,6 +1,8 @@
 package colesico.zacepco.main.ui.weblet;
 
 import colesico.framework.httprouter.Route;
+import colesico.framework.jjwt.WebJwt;
+import colesico.framework.security.authentication.Authentication;
 import colesico.framework.weblet.Weblet;
 import colesico.framework.weblet.result.ViewResult;
 import colesico.zacepco.casework.srv.service.ScriptService;
@@ -16,6 +18,7 @@ public class IndexWeblet {
         this.scriptService = scriptService;
     }
 
+    @Authentication(WebJwt.class)
     public ViewResult index() {
         var vm = new IndexViewModel();
         vm.setScripts(scriptService.listScripts(6, 0));

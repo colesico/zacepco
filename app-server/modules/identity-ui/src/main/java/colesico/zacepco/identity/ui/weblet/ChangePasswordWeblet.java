@@ -7,14 +7,14 @@ import colesico.framework.jjwt.WebJwt;
 import colesico.framework.security.Identity;
 import colesico.framework.security.authentication.Authentication;
 import colesico.framework.security.authentication.AuthenticationOptions;
-import colesico.zacepco.core.ui.teleapi.AuthFailureRedirectHandler;
+import colesico.framework.security.authorization.RequireIdentity;
 import colesico.framework.service.ParamsBean;
 import colesico.framework.teleapi.TeleResult;
-import colesico.framework.telehttp.result.NavigationResult;
 import colesico.framework.weblet.Weblet;
 import colesico.framework.weblet.result.ViewResult;
 import colesico.zacepco.core.ui.model.Notice;
 import colesico.zacepco.identity.srv.service.AuthService;
+import colesico.zacepco.identity.ui.assist.AuthFailureRedirectHandler;
 import colesico.zacepco.identity.ui.dto.ChangePasswordForm;
 import colesico.zacepco.identity.ui.t9n.ChangePasswordMessages;
 import jakarta.inject.Provider;
@@ -22,10 +22,6 @@ import jakarta.inject.Provider;
 @Weblet
 @Route("./password")
 @Authentication(WebJwt.class)
-@AuthenticationOptions(
-        strategy = AuthenticationOptions.Strategy.IF_NECESSARY,
-        resultHandler = AuthFailureRedirectHandler.class
-)
 public class ChangePasswordWeblet {
 
     static final String PASSWORD_VIEW = "$identity/ui/tmpl/ChangePassword";
@@ -40,11 +36,13 @@ public class ChangePasswordWeblet {
         this.messages = messages;
     }
 
+    @AuthenticationOptions(resultHandler = AuthFailureRedirectHandler.class)
     public TeleResult index() {
         return ViewResult.view(PASSWORD_VIEW).build();
     }
 
     @RequestMethod(HttpMethod.POST)
+    @RequireIdentity
     public TeleResult change(@ParamsBean ChangePasswordForm form) {
         var currentIdentity = identity.get();
 

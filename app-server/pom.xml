@@ -75,7 +75,7 @@
         <commons-lang3.version>3.12.0</commons-lang3.version>
 
         <!-- Colesico -->
-        <colesico.version>6.0.0</colesico.version>
+        <colesico.version>6.0.1-SNAPSHOT</colesico.version>
 
         <!-- Serializers -->
         <snakeyaml.version>2.6</snakeyaml.version>

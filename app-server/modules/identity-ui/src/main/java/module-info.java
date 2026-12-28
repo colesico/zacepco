@@ -6,4 +6,5 @@ module colesico.zacepco.identity.ui {
     requires colesico.zacepco.core.ui;
 
     exports colesico.zacepco.identity.ui.dto;
+    exports colesico.zacepco.identity.ui.ioc;
 }
