@@ -42,7 +42,7 @@
   const actionPoints = $derived(inspectionConfig.points);
   const budget = $derived(context.investigation.state.budget);
   const randFactor = $derived(context.investigation.state.randFactor ?? 1);
-  const isD12Fixed = $derived(randFactor < 1 / 12);
+  const isD12Fixed = $derived(randFactor < 1 / 36);
 
   const availableEntities = $derived.by(() => {
     const list = [];
@@ -122,7 +122,7 @@
   );
 
   const d12Valid = $derived(
-    Number.isInteger(d12) && d12 >= 1 && d12 <= 12
+    Number.isInteger(d12) && d12 >= 2 && d12 <= 12
   );
 
   const currentWordInfo = $derived.by(() => {
@@ -147,9 +147,9 @@
     selectedIndex = 0;
   });
 
-  function rollD12() {
+  function roll2D6() {
     if (isD12Fixed) return;
-    d12 = Math.floor(Math.random() * 12) + 1;
+    d12 = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
   }
 
   function handleFocusInput(e) {
@@ -336,16 +336,16 @@
     </div>
 
     <div class="mb-3 row align-items-start">
-      <label for="inspect-d12-{inspectionType}" class="col-4 col-form-label">D12:</label>
+      <label for="inspect-d12-{inspectionType}" class="col-4 col-form-label">2D6:</label>
       <div class="col-8">
         <div class="d-flex gap-2">
           <button
             type="button"
             class="btn btn-outline-secondary"
-            title={isD12Fixed ? 'Случайность отключена (randFactor < 1/12)' : 'Бросить D12'}
-            aria-label="Бросить D12"
+            title={isD12Fixed ? 'Случайность отключена (randFactor < 1/36)' : 'Бросить 2D6'}
+            aria-label="Бросить 2D6"
             disabled={isD12Fixed}
-            onclick={rollD12}
+            onclick={roll2D6}
           >
             <i class="fas fa-dice"></i>
           </button>
@@ -354,7 +354,7 @@
             type="number"
             class="form-control {d12Error ? 'is-invalid' : ''}"
             placeholder="?"
-            min="1"
+            min="2"
             max="12"
             disabled={isD12Fixed}
             bind:value={d12}
@@ -362,7 +362,7 @@
         </div>
         {#if d12Error}
           <div class="invalid-feedback d-block">
-            Введите число от 1 до 12.
+            Введите число от 2 до 12.
           </div>
         {/if}
       </div>
