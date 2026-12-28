@@ -23,7 +23,7 @@ For a game session you will need:
    * *Clues (`C`)* — clue cards: objects, witness testimony, facts and expert findings.
    * *Crime ticks* — crime tick tokens used to track the crime timeline.
    * *Detectives* — cards used to identify the players' roles.
-4. *D12 die* — a twelve-sided die used to model randomness.
+4. *2D12 dice* — two twelve-sided dice used to model randomness.
 5. *Auxiliary elements* — various tokens and markers, as well as paper for notes (detective notepads). Coins can be used as point or budget tokens.
 
 == Game setup
@@ -34,7 +34,7 @@ Before starting the investigation, complete the following steps:
 2. *Start the investigation* in the master program. Configure the investigation parameters:
    * *Number of detectives:* specify the number of detectives equal to the number of players.
    * *Investigation budget change:* changing the starting investigation budget lets the players adjust the game difficulty. Increasing the budget gives an advantage by allowing more mistakes in investigative actions, while decreasing it makes the investigation harder and requires a more careful approach to investigative actions.
-   * *Randomness influence change:* adjusts how much D12 rolls affect clue discovery, from the scenario level to completely disabling random factors.
+   * *Randomness influence change:* adjusts how much 2D12 rolls affect clue discovery, from the scenario level to completely disabling random factors.
 3. *Assemble the crime scene:* lay out a grid of *location cards* on the table and connect them with *way cards* according to the location layout shown by the master program. Place hidden locations in the indicated grid cells face down (back side up); ways leading to hidden locations are not placed.
 4. *Prepare the personages:* place the cards of known personages face up next to the scene. Place *hidden personage* cards nearby *back side up*.
 5. *Lay out the clues:* take the clue deck, whose cards are *stacked back side up, with the IDs on top*. Using the IDs, select the clue cards shown in the master program as *initially open*, and place them *face up* next to the corresponding locations or personages. Place the remaining deck nearby — it will be needed during the game.
@@ -71,7 +71,7 @@ To test the hypothesis, the detective chooses the investigative action *Search l
 
 === Random factors
 
-To simulate the effect of random factors on investigative actions, a D12 roll is used. It essentially determines the chance of discovering a particular clue during the investigative action.
+To simulate the effect of random factors on investigative actions, a 2D12 roll is used. It essentially determines the chance of discovering a particular clue during the investigative action.
 
 === Three investigative actions
 
@@ -84,7 +84,7 @@ Examining a location or personally searching a personage to find clues.
 
 1. Choose any *open* location or *open* personage.
 2. State your *focus* of attention and enter the data into the master program. The allowed number of focus elements is set by the scenario and reported by the master program.
-3. Roll the **D12** die and enter the result into the master program — this determines whether you were lucky enough to come across an important clue.
+3. Roll **2D12** and enter the result into the master program — this determines whether you were lucky enough to come across an important clue.
 4. **Result:**
    * **Targeted find:** if your hypothesis (focus) is correct and the die roll is successful, you discover the target clue. The master program reports which elements of your focus it is connected to and awards the detective points.
    * **Random discovery:** if the roll is unsuccessful or the focus does not match, the search still produces a result — you find the least important of the remaining clues in that place, but without awarding points or reporting the clue's connections to your focus.
@@ -95,7 +95,7 @@ A conversation with a personage to obtain witness testimony and establish their 
 
 1. Choose any **open** personage.
 2. State your **focus** and enter it into the master program.
-3. Roll the **D12** die to model psychological pressure on the personage.
+3. Roll **2D12** to model psychological pressure on the personage.
 4. **Result:**
    * **Success:** the personage reveals a clue connected to your focus. You receive points, but be careful: suspects may **lie** and plant false clues. The discovered clue card is placed next to the personage.
    * **Evasive answer:** if the personage knows something related to the subject of your question (partial focus match) but not about the specific object, they give only a general hint without revealing the clue itself.
@@ -105,7 +105,7 @@ A conversation with a personage to obtain witness testimony and establish their 
 Forensic analysis, breaking into media, or comparing clues that have already been found.
 
 1. State your **focus** and enter it into the master program.
-2. Roll the **D12** die to model the influence of random factors on the examination.
+2. Roll **2D12** to model the influence of random factors on the examination.
 3. **Result:**
    * **Full conclusion:** if the focus fully reveals the connection and the roll is successful, a new clue is revealed — an expert finding — and the detective receives points.
    * **Partial result:** if only part of the focus elements match, the examination confirms that a connection exists between the specified objects and hints at the types of the missing links, but does not reveal the clue.
