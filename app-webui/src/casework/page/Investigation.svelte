@@ -59,6 +59,20 @@
     context?.investigation?.status === 'CLOSED'
   );
 
+  const timelineTicks = $derived.by(() => {
+    const timeline = context?.script?.crime?.timeline;
+    if (!timeline) return [];
+    return Object.values(timeline)
+      .filter((tick) => tick)
+      .sort((a, b) => (a.timestamp ?? '').localeCompare(b.timestamp ?? ''));
+  });
+
+  function formatTimestamp(ts) {
+    if (!ts) return '';
+    const timePart = ts.split('T')[1];
+    return timePart ? timePart.slice(0, 5) : ts;
+  }
+
   function handleLocationClick(locationId) {
     investigationScrollY = window.scrollY;
     push(`/investigation/${id}/inspection/${locationId}`);
@@ -263,6 +277,22 @@
     <h2 class="mt-3 mb-2">Экспертиза</h2>
     <div class="mb-4">
       <ExaminationCard {context} onExaminationClick={handleExaminationClick} />
+    </div>
+
+    <h2 class="mt-3 mb-2">Таймлайн</h2>
+    <div class="mb-4 overflow-auto">
+      <div class="d-flex flex-nowrap gap-2 pb-2">
+        {#each timelineTicks as tick (tick.id)}
+          <div class="card flex-shrink-0 text-center" style="min-width: 72px;">
+            <div class="card-body py-1 px-2">
+              <div class="fw-semibold">{tick.id}</div>
+              <div class="text-muted small">{formatTimestamp(tick.timestamp)}</div>
+            </div>
+          </div>
+        {:else}
+          <span class="text-muted">Таймлайн не задан</span>
+        {/each}
+      </div>
     </div>
 
     <h2 class="mt-3 mb-2">Управление</h2>
