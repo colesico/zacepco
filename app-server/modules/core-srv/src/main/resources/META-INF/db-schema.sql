@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT NOT NULL UNIQUE,
     locale TEXT NOT NULL DEFAULT 'en_US',
     disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1)),
+    is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
 

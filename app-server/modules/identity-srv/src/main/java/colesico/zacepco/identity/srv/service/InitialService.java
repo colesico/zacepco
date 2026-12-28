@@ -22,7 +22,7 @@ public class InitialService {
     public void init() {
         var defaultUser = userService.findUserByName(INITIAL_USERNAME);
         if (defaultUser.isEmpty()) {
-            var user = userService.createUser(INITIAL_USERNAME);
+            var user = userService.createUser(INITIAL_USERNAME, true);
             authService.createAuth(user.id, INITIAL_PASSWORD);
         }
     }

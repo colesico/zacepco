@@ -40,12 +40,17 @@ public class UserService {
     }
 
     public User createUser(String username) {
+        return createUser(username, false);
+    }
+
+    public User createUser(String username, boolean administrator) {
 
         createUserV8n.accept(username);
 
         var u = new User();
         u.setCreatedAt(new Date());
         u.setDisabled(false);
+        u.setAdministrator(administrator);
         u.setUsername(username);
         u.setLocale(locale.get());
 

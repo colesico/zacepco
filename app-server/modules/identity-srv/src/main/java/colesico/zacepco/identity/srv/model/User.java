@@ -11,6 +11,8 @@ import java.util.Locale;
 @Record(table = "users")
 public class User {
 
+    public static final String ADMINISTRATOR_ROLE = "administrator";
+
     @Column(exportable = false, insertAs = "@nop")
     public Long id;
 
@@ -19,6 +21,9 @@ public class User {
 
     @Column
     public Boolean disabled;
+
+    @Column(name = "is_admin")
+    public Boolean administrator;
 
     @Column(mediator = LocaleTextMediator.class)
     public Locale locale;
@@ -48,6 +53,14 @@ public class User {
 
     public void setDisabled(Boolean disabled) {
         this.disabled = disabled;
+    }
+
+    public Boolean getAdministrator() {
+        return administrator;
+    }
+
+    public void setAdministrator(Boolean administrator) {
+        this.administrator = administrator;
     }
 
     public Locale getLocale() {

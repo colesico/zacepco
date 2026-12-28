@@ -5,6 +5,7 @@ import colesico.framework.httprouter.RequestMethod;
 import colesico.framework.httprouter.Route;
 import colesico.framework.jjwt.JwtLoginMessage;
 import colesico.framework.jjwt.WebJwt;
+import colesico.framework.security.Identity;
 import colesico.framework.service.ApplicationException;
 import colesico.framework.service.ParamsBean;
 import colesico.framework.teleapi.TeleResult;
@@ -12,11 +13,13 @@ import colesico.framework.telehttp.result.NavigationResult;
 import colesico.framework.weblet.Weblet;
 import colesico.framework.weblet.result.ViewResult;
 import colesico.zacepco.core.ui.model.Notice;
+import colesico.zacepco.identity.srv.model.User;
 import colesico.zacepco.identity.srv.model.dto.AuthUser;
 import colesico.zacepco.identity.srv.service.AuthService;
 import colesico.zacepco.identity.ui.dto.LoginForm;
 import colesico.zacepco.identity.ui.t9n.LoginMessages;
 
+import java.util.List;
 import java.util.Map;
 
 @Weblet
@@ -52,7 +55,10 @@ public class LoginWeblet {
                 form.setNotice(Notice.error(messages.invalidCredentials()));
                 return ViewResult.view(LOGIN_VIEW).model(form).build();
             } else {
-                jwt.authenticate(new JwtLoginMessage(user.id.toString(), Map.of()));
+                Map<String, Object> claims = Boolean.TRUE.equals(user.getAdministrator())
+                        ? Map.of(Identity.ROLES_CLAIM, List.of(User.ADMINISTRATOR_ROLE))
+                        : Map.of();
+                jwt.authenticate(new JwtLoginMessage(user.id.toString(), claims));
                 return NavigationResult.redirect(redirect);
             }
         } catch (ApplicationException e) {
