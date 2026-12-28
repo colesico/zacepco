@@ -36,6 +36,7 @@ public class ScriptRestlet {
     }
 
     @Route("./can-create")
+    @Authentication(WebJwt.class)
     public boolean canCreateScript() {
         return scriptService.canCreateScript();
     }
