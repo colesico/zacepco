@@ -41,6 +41,9 @@
   );
 
   const budget = $derived(context?.investigation?.state?.budget ?? 0);
+  const isInvestigationOpen = $derived(
+    context?.investigation?.status === 'OPEN'
+  );
 
   // Entity clues declared in the script, filtered by discovered flag
   const exposedClues = $derived(
@@ -191,7 +194,13 @@
       </p>
     </div>
 
-    {#if budget > 0 && (entityState.searchAvailable || (entityId?.startsWith('P') && entityState?.interrogationAvailable))}
+    {#if !isInvestigationOpen}
+      <div class="alert alert-danger py-2 px-3 mb-3" role="alert">
+        <i class="fas fa-lock me-2"></i>Дело закрыто. Следственные действия недоступны.
+      </div>
+    {/if}
+
+    {#if isInvestigationOpen && budget > 0 && (entityState.searchAvailable || (entityId?.startsWith('P') && entityState?.interrogationAvailable))}
       <ul class="nav nav-tabs mb-3" role="tablist">
         {#if entityState.searchAvailable}
           <li class="nav-item" role="presentation">

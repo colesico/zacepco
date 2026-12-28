@@ -118,11 +118,18 @@ public class InvestigationService {
         }
     }
 
+    private void checkInvestigationOpen(Investigation investigation) {
+        if (investigation.getStatus() == InvestigationStatus.CLOSED) {
+            throw new IllegalStateException("Investigation is closed. Id: " + investigation.getId());
+        }
+    }
+
     @RequireIdentity
     public InspectionResult search(Long investigationId, TId entityId, DetectiveFocus detectiveFocus, Integer dice) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
+        checkInvestigationOpen(investigation);
 
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
@@ -146,6 +153,7 @@ public class InvestigationService {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
+        checkInvestigationOpen(investigation);
 
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 
@@ -171,6 +179,7 @@ public class InvestigationService {
     public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer dice) {
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
+        checkInvestigationOpen(investigation);
 
         var script = scriptService.scriptPackage(investigation.getScriptId()).scriptDocument().read();
 

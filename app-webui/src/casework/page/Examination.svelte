@@ -22,6 +22,9 @@
   let inspectionResultModal = $state(null);
 
   const budget = $derived(context?.investigation?.state?.budget ?? 0);
+  const isInvestigationOpen = $derived(
+    context?.investigation?.status === 'OPEN'
+  );
 
   const examinationAvailable = $derived(
     context?.investigation?.state?.examinationAvailable ?? true
@@ -109,7 +112,13 @@
       Экспертиза
     </h1>
 
-    {#if budget > 0 && examinationAvailable}
+    {#if !isInvestigationOpen}
+      <div class="alert alert-danger py-2 px-3 mb-3" role="alert">
+        <i class="fas fa-lock me-2"></i>Дело закрыто. Следственные действия недоступны.
+      </div>
+    {/if}
+
+    {#if isInvestigationOpen && budget > 0 && examinationAvailable}
       <div class="mb-4">
         <InspectionForm {context} inspectionType="EXAMINATION" onInspect={handleExamination} />
       </div>
