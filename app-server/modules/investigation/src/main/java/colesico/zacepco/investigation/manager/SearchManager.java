@@ -19,7 +19,7 @@ public class SearchManager {
         this.state = invManager.state;
     }
 
-    private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer d12) {
+    private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer dice) {
 
         // 2. Find undiscovered clues for the entity (preserving script order)
         Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(
@@ -38,7 +38,7 @@ public class SearchManager {
         // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
-                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
+                        && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-6. If F is not empty -> order F and select the first row (successful focused search)
@@ -76,9 +76,9 @@ public class SearchManager {
      *
      * @param entityId       entity to be searched
      * @param detectiveFocus
-     * @param d12
+     * @param dice
      */
-    public InspectionResult search(TId entityId, DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult search(TId entityId, DetectiveFocus detectiveFocus, Integer dice) {
 
         Searchable entity;
         Set<ClueSpec.Id> entityClues;
@@ -106,14 +106,14 @@ public class SearchManager {
                 .inspectionTarget(entityId)
                 .activeDetective(detective)
                 .detectiveFocus(detectiveFocus)
-                .d12(d12)
+                .dice(dice)
                 .budgetSpend(0)
                 .currentBudget(state.budget);
 
         // Check inspection params
         var checkParamsResult = InvestigationUtil.checkInspectionRequest(
                 detectiveFocus,
-                d12,
+                dice,
                 script,
                 state,
                 InspectionTypeSpec.SEARCH);
@@ -130,7 +130,7 @@ public class SearchManager {
         baseValues.currentBudget = state.budget;
 
         // Perform clue search
-        var result = performSearch(entityClues, detectiveFocus, d12);
+        var result = performSearch(entityClues, detectiveFocus, dice);
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {

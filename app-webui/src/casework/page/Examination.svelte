@@ -45,11 +45,11 @@
     'EXAMINATION_CLUE'
   ]);
 
-  async function handleExamination(focus, d12) {
+  async function handleExamination(focus, dice) {
     loading = true;
     error = null;
     try {
-      const r = await investigationApi.examine(investigationId, focus, d12);
+      const r = await investigationApi.examine(investigationId, focus, dice);
       console.log('[Examination] result: ', r);
       inspectionResult = r;
       await tick();

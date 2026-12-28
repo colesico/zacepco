@@ -26,22 +26,22 @@ export async function findPersonalInvestigation(scriptId) {
     return restletUtils.restletGet(url, params);
 }
 
-export async function search(investigationId, entityId, detectiveFocus, d12) {
-    const request = { focus: detectiveFocus, d12 };
+export async function search(investigationId, entityId, detectiveFocus, dice) {
+    const request = { focus: detectiveFocus, dice };
     const url = `/casework/api/investigation/${investigationId}/search/${entityId}`;
     
     return restletUtils.restletPut(url, request);
 }
 
-export async function interrogate(investigationId, personageId, detectiveFocus, d12) {
-    const request = { focus: detectiveFocus, d12 };
+export async function interrogate(investigationId, personageId, detectiveFocus, dice) {
+    const request = { focus: detectiveFocus, dice };
     const url = `/casework/api/investigation/${investigationId}/interrogation/${personageId}`;
     
     return restletUtils.restletPut(url, request);
 }
 
-export async function examine(investigationId, detectiveFocus, d12) {
-    const request = { focus: detectiveFocus, d12 };
+export async function examine(investigationId, detectiveFocus, dice) {
+    const request = { focus: detectiveFocus, dice };
     const url = `/casework/api/investigation/${investigationId}/examination`;
     
     return restletUtils.restletPut(url, request);

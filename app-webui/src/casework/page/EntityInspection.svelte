@@ -88,11 +88,11 @@
     'SEARCH_FOCUSED_CLUE'
   ]);
 
-  async function handleSearch(focus, d12) {
+  async function handleSearch(focus, dice) {
     loading = true;
     error = null;
     try {
-      const r = await investigationApi.search(investigationId, entityId, focus, d12);
+      const r = await investigationApi.search(investigationId, entityId, focus, dice);
       console.log('[Search] result: ', r);
       inspectionResult = r;
       await tick();
@@ -104,11 +104,11 @@
     }
   }
 
-  async function handleInterrogation(focus, d12) {
+  async function handleInterrogation(focus, dice) {
     loading = true;
     error = null;
     try {
-      const r = await investigationApi.interrogate(investigationId, entityId, focus, d12);
+      const r = await investigationApi.interrogate(investigationId, entityId, focus, dice);
       console.log('[Interrogation] result: ', r);
       inspectionResult = r;
       await tick();

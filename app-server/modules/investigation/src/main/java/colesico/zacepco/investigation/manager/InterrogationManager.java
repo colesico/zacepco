@@ -21,7 +21,7 @@ public class InterrogationManager {
         this.state = invManager.state;
     }
 
-    private InspectionResult performInterrogation(Set<ClueSpec.Id> personageClues, DetectiveFocus detectiveFocus, Integer d12) {
+    private InspectionResult performInterrogation(Set<ClueSpec.Id> personageClues, DetectiveFocus detectiveFocus, Integer dice) {
 
         // 2. Undiscovered focused clues for this personage (preserving script order)
         Set<FocusedClueSpec> cluesToInterrogate = InvestigationUtil.findUndiscoveredFocusedClues(
@@ -38,10 +38,10 @@ public class InterrogationManager {
         // 3. Calculate focus match weights (EQ, EQT, NE) for each row
         var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
 
-        // 4. Build subset F where (EQ > 0 or EQT > 0) and (D12 >= rate)
+        // 4. Build subset F where (EQ > 0 or EQT > 0) and (dice >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
-                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
+                        && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(java.util.stream.Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
@@ -79,7 +79,7 @@ public class InterrogationManager {
 
     }
 
-    public InspectionResult interrogate(PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult interrogate(PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer dice) {
         PersonageState personage = state.personages.get(personageId);
 
         if (!personage.interrogationAvailable()) {
@@ -95,14 +95,14 @@ public class InterrogationManager {
                 .inspectionTarget(personageId)
                 .activeDetective(detective)
                 .detectiveFocus(detectiveFocus)
-                .d12(d12)
+                .dice(dice)
                 .budgetSpend(0)
                 .currentBudget(state.budget);
 
         // Check inspection params
         var checkParamsResult = InvestigationUtil.checkInspectionRequest(
                 detectiveFocus,
-                d12,
+                dice,
                 script,
                 state,
                 InspectionTypeSpec.INTERROGATION);
@@ -120,7 +120,7 @@ public class InterrogationManager {
 
         // Perform interrogation
         Set<ClueSpec.Id> personageClues = script.crime.personages.get(personageId).clues;
-        var result = performInterrogation(personageClues, detectiveFocus, d12);
+        var result = performInterrogation(personageClues, detectiveFocus, dice);
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {

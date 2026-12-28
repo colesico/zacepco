@@ -42,7 +42,7 @@
   const actionPoints = $derived(inspectionConfig.points);
   const budget = $derived(context.investigation.state.budget);
   const randFactor = $derived(context.investigation.state.randFactor ?? 1);
-  const isD12Fixed = $derived(randFactor < 1 / 36);
+  const isDiceFixed = $derived(randFactor < 1 / 36);
 
   const availableEntities = $derived.by(() => {
     const list = [];
@@ -94,10 +94,10 @@
   const FOCUS_TOKEN = /^(?:[CcLlPp](?:\?|[a-zA-Z0-9]{1,3})?|[Tt](?:\?|\d{1,3})?)$/;
 
   let focus = $state('');
-  let d12 = $state(null);
+  let dice = $state(null);
 
   let focusError = $state(false);
-  let d12Error = $state(false);
+  let diceError = $state(false);
 
   let focusInputEl = $state(null);
   let cursorPosition = $state(0);
@@ -105,9 +105,9 @@
   let selectedIndex = $state(0);
 
   $effect(() => {
-    if (isD12Fixed) {
-      d12 = 12;
-      d12Error = false;
+    if (isDiceFixed) {
+      dice = 12;
+      diceError = false;
     }
   });
 
@@ -121,8 +121,8 @@
       focusTokens.every((t) => FOCUS_TOKEN.test(t))
   );
 
-  const d12Valid = $derived(
-    Number.isInteger(d12) && d12 >= 2 && d12 <= 12
+  const diceValid = $derived(
+    Number.isInteger(dice) && dice >= 2 && dice <= 12
   );
 
   const currentWordInfo = $derived.by(() => {
@@ -148,8 +148,8 @@
   });
 
   function roll2D6() {
-    if (isD12Fixed) return;
-    d12 = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
+    if (isDiceFixed) return;
+    dice = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
   }
 
   function handleFocusInput(e) {
@@ -223,12 +223,12 @@
     e.preventDefault();
 
     focusError = !focusValid;
-    d12Error = !d12Valid;
+    diceError = !diceValid;
 
-    if (focusError || d12Error) return;
+    if (focusError || diceError) return;
 
     isDropdownOpen = false;
-    onInspect?.(focus, Number(d12));
+    onInspect?.(focus, Number(dice));
   }
 </script>
 
@@ -336,31 +336,31 @@
     </div>
 
     <div class="mb-3 row align-items-start">
-      <label for="inspect-d12-{inspectionType}" class="col-4 col-form-label">2D6:</label>
+      <label for="inspect-dice-{inspectionType}" class="col-4 col-form-label">2D6:</label>
       <div class="col-8">
         <div class="d-flex gap-2">
           <button
             type="button"
             class="btn btn-outline-secondary"
-            title={isD12Fixed ? 'Случайность отключена (randFactor < 1/36)' : 'Бросить 2D6'}
+            title={isDiceFixed ? 'Случайность отключена (randFactor < 1/36)' : 'Бросить 2D6'}
             aria-label="Бросить 2D6"
-            disabled={isD12Fixed}
+            disabled={isDiceFixed}
             onclick={roll2D6}
           >
             <i class="fas fa-dice"></i>
           </button>
           <input
-            id="inspect-d12-{inspectionType}"
+            id="inspect-dice-{inspectionType}"
             type="number"
-            class="form-control {d12Error ? 'is-invalid' : ''}"
+            class="form-control {diceError ? 'is-invalid' : ''}"
             placeholder="?"
             min="2"
             max="12"
-            disabled={isD12Fixed}
-            bind:value={d12}
+            disabled={isDiceFixed}
+            bind:value={dice}
           />
         </div>
-        {#if d12Error}
+        {#if diceError}
           <div class="invalid-feedback d-block">
             Введите число от 2 до 12.
           </div>

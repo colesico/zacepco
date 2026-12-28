@@ -214,9 +214,9 @@
             <span class="text-muted">·</span>
           {/if}
           <span>Фокус: <strong>{detectiveFocusText || '—'}</strong></span>
-          {#if result?.d12 != null}
+          {#if result?.dice != null}
             <span class="text-muted">·</span>
-            <span>D12: <strong>{result.d12}</strong></span>
+            <span>2D6: <strong>{result.dice}</strong></span>
           {/if}
         </div>
 
@@ -238,7 +238,7 @@
 
         {#if code === 'INVALID_D12'}
           <p class="mb-0 alert alert-danger">
-            Неверное значение D12
+            Неверное значение 2D6
           </p>
         {:else if code === 'FOCUS_LIMIT_EXCEEDED'}
           <p class="mb-0 alert alert-danger">

@@ -89,12 +89,12 @@ public class InvestigationRestlet {
             @ParamOrigin(Origin.ROUTE) Long investigationId,
             @ParamOrigin(Origin.ROUTE) String entityId,
             @BeanField String focus,
-            @BeanField Integer d12) {
+            @BeanField Integer dice) {
 
         var detectiveFocus = DetectiveFocus.parse(focus);
         TId tId = TId.parse(entityId);
         var result = investigationService
-                .search(investigationId, tId, detectiveFocus, d12);
+                .search(investigationId, tId, detectiveFocus, dice);
 
         return new InspectionResponse(result);
     }
@@ -106,12 +106,12 @@ public class InvestigationRestlet {
             @ParamOrigin(Origin.ROUTE) Long investigationId,
             @ParamOrigin(Origin.ROUTE) String personageId,
             @BeanField String focus,
-            @BeanField Integer d12) {
+            @BeanField Integer dice) {
 
         var detectiveFocus = DetectiveFocus.parse(focus);
         PersonageSpec.Id tId = TId.parse(personageId);
         var result = investigationService
-                .interrogate(investigationId, tId, detectiveFocus, d12);
+                .interrogate(investigationId, tId, detectiveFocus, dice);
 
         return new InspectionResponse(result);
     }
@@ -122,11 +122,11 @@ public class InvestigationRestlet {
     public InspectionResponse examination(
             @ParamOrigin(Origin.ROUTE) Long investigationId,
             @BeanField String focus,
-            @BeanField Integer d12) {
+            @BeanField Integer dice) {
 
         var detectiveFocus = DetectiveFocus.parse(focus);
         var result = investigationService
-                .examine(investigationId, detectiveFocus, d12);
+                .examine(investigationId, detectiveFocus, dice);
 
         return new InspectionResponse(result);
     }

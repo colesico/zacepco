@@ -63,6 +63,18 @@
     }));
   });
 
+  const detectiveScores = $derived.by(() => {
+    const states = context?.investigation?.state?.detectives ?? {};
+    const detectives = context?.script?.investigation?.detectives ?? {};
+    return Object.entries(states)
+      .map(([detId, stateInfo]) => ({
+        id: detId,
+        name: detectives[detId]?.name ?? detId,
+        points: stateInfo?.points ?? 0
+      }))
+      .sort((a, b) => b.points - a.points);
+  });
+
   $effect(() => {
     async function loadData() {
       loading = true;
@@ -217,6 +229,39 @@
           </div>
         </section>
       {/if}
+
+      <section class="mb-4">
+        <h2 class="h4 mb-2">
+          <i class="fas fa-star text-muted me-2"></i>Заработанные очки детективов
+        </h2>
+        <div class="card shadow-sm">
+          <div class="list-group list-group-flush">
+            {#each detectiveScores as detective, index (detective.id)}
+              {@const isLeader = index === 0 && detective.points > 0}
+              <div class="list-group-item d-flex align-items-center gap-3 {isLeader ? 'bg-warning bg-opacity-10' : ''}">
+                <span class="badge text-bg-secondary flex-shrink-0">#{index + 1}</span>
+                <img
+                  src="/casework/script/images/thumb/{context.investigation.scriptId}/{detective.id}"
+                  alt={detective.name}
+                  class="rounded object-fit-cover border"
+                  style="width: 40px; height: 40px;"
+                />
+                <div class="d-flex flex-column flex-grow-1">
+                  <span class="fw-semibold">{detective.name}</span>
+                  {#if isLeader}
+                    <span class="badge text-bg-warning text-dark align-self-start mt-1">
+                      Лучший детектив
+                    </span>
+                  {/if}
+                </div>
+                <div class="fw-bold text-nowrap">{detective.points} очк.</div>
+              </div>
+            {:else}
+              <div class="list-group-item text-muted">Нет данных по детективам.</div>
+            {/each}
+          </div>
+        </div>
+      </section>
     {/if}
 
     <!-- Кнопка возврата в самом низу -->

@@ -15,7 +15,7 @@ abstract public class InspectionResult {
 
     public DetectiveFocus detectiveFocus;
 
-    public Integer d12;
+    public Integer dice;
 
     public Integer budgetSpend = 0;
 
@@ -34,7 +34,7 @@ abstract public class InspectionResult {
         this.inspectionTarget = values.inspectionTarget;
         this.activeDetective = values.activeDetective;
         this.detectiveFocus = values.detectiveFocus;
-        this.d12 = values.d12;
+        this.dice = values.dice;
         this.budgetSpend = values.budgetSpend;
         this.currentBudget = values.currentBudget;
         return this;
@@ -60,8 +60,8 @@ abstract public class InspectionResult {
         return this;
     }
 
-    public InspectionResult d12(Integer d12) {
-        this.d12 = d12;
+    public InspectionResult dice(Integer dice) {
+        this.dice = dice;
         return this;
     }
 

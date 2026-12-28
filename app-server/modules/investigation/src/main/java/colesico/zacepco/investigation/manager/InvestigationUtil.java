@@ -18,12 +18,12 @@ public class InvestigationUtil {
     }
 
     public static InspectionResult checkInspectionRequest(DetectiveFocus detectiveFocus,
-                                                          Integer d12,
+                                                          Integer dice,
                                                           ScriptDocument script,
                                                           InvestigationState state,
                                                           InspectionTypeSpec inspectionType) {
         // Check D12
-        if (d12 < 0 || d12 > 12) {
+        if (dice < 0 || dice > 12) {
             return InvalidD12.of();
         }
 

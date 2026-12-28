@@ -230,21 +230,26 @@
 
     <div class="mb-2" style="flex-shrink: 0;">
       <!-- Ряд всех участвующих детективов -->
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <div class="d-flex flex-wrap align-items-stretch gap-2 mb-2">
         {#each participatingDetectives as det (det.id)}
           {@const isActive = det.id === activeDetectiveId}
           <div
-            class="d-inline-flex flex-column align-items-center"
+            class="d-inline-flex flex-column align-items-center rounded border px-2 py-1 {isActive
+              ? 'border-warning border-3 bg-warning bg-opacity-10 shadow-sm'
+              : 'border-secondary border-opacity-25 bg-light opacity-75'}"
+            style={isActive ? 'min-width: 88px;' : 'min-width: 72px;'}
             title={`${det.name} (Очки: ${det.points})`}
           >
             <img
               src="/casework/script/images/thumb/{context.investigation.scriptId}/{det.id}"
               alt={det.name}
-              class="rounded object-fit-cover {isActive
-                ? 'border border-3 border-warning shadow-sm'
-                : 'border opacity-75'}"
-              style="width: 48px; height: 48px;"
+              class="rounded object-fit-cover {isActive ? 'border border-2 border-warning' : 'border'}"
+              style="width: {isActive ? '52px' : '44px'}; height: {isActive ? '52px' : '44px'};"
             />
+            <div class="small fw-semibold text-truncate mt-1" style="max-width: 84px;">
+              {det.name}
+            </div>
+            <div class="badge text-bg-light text-dark border mt-1">Очки: {det.points}</div>
           </div>
         {/each}
       </div>

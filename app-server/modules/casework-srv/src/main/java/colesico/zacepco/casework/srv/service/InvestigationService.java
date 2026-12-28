@@ -119,7 +119,7 @@ public class InvestigationService {
     }
 
     @RequireIdentity
-    public InspectionResult search(Long investigationId, TId entityId, DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult search(Long investigationId, TId entityId, DetectiveFocus detectiveFocus, Integer dice) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
@@ -128,7 +128,7 @@ public class InvestigationService {
 
         var invManager = new InvestigationManager(script, investigation.state);
 
-        var result = invManager.searchManager().search(entityId, detectiveFocus, d12);
+        var result = invManager.searchManager().search(entityId, detectiveFocus, dice);
 
         if (result instanceof CluesExhausted
                 || result instanceof ClueResult) {
@@ -142,7 +142,7 @@ public class InvestigationService {
     }
 
     @RequireIdentity
-    public InspectionResult interrogate(Long investigationId, PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult interrogate(Long investigationId, PersonageSpec.Id personageId, DetectiveFocus detectiveFocus, Integer dice) {
 
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
@@ -151,7 +151,7 @@ public class InvestigationService {
 
         var invManager = new InvestigationManager(script, investigation.state);
 
-        var result = invManager.interrogationManager().interrogate(personageId, detectiveFocus, d12);
+        var result = invManager.interrogationManager().interrogate(personageId, detectiveFocus, dice);
 
         if (result instanceof CluesExhausted
                 || result instanceof InterrogationClue
@@ -168,7 +168,7 @@ public class InvestigationService {
     }
 
     @RequireIdentity
-    public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult examine(Long investigationId, DetectiveFocus detectiveFocus, Integer dice) {
         var investigation = investigationDao.findInvestigationById(investigationId).orElseThrow(() -> new IllegalArgumentException("Investigation not found. Id: " + investigationId));
         checkInvestigationOwner(investigation);
 
@@ -176,7 +176,7 @@ public class InvestigationService {
 
         var invManager = new InvestigationManager(script, investigation.state);
 
-        var result = invManager.examinationManager().examine(detectiveFocus, d12);
+        var result = invManager.examinationManager().examine(detectiveFocus, dice);
         if (result instanceof CluesExhausted
                 || result instanceof ExaminationClue
                 || result instanceof ExaminationSuperficial

@@ -22,7 +22,7 @@ public class ExaminationManager {
         this.state = invManager.state;
     }
 
-    private InspectionResult performExamination(DetectiveFocus detectiveFocus, Integer d12) {
+    private InspectionResult performExamination(DetectiveFocus detectiveFocus, Integer dice) {
 
         // 2. Find undiscovered clues in the examination table (preserving script order)
         Set<FocusedClueSpec> cluesToExamine = InvestigationUtil.findUndiscoveredFocusedClues(
@@ -42,7 +42,7 @@ public class ExaminationManager {
         // 4. Build subset F where (EQ > 0) and (D12 >= rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0)
-                        && (d12 >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
+                        && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(Collectors.toList());
 
         // 5-7. If F is not empty -> order F and evaluate the first row
@@ -82,7 +82,7 @@ public class ExaminationManager {
     }
 
 
-    public InspectionResult examine(DetectiveFocus detectiveFocus, Integer d12) {
+    public InspectionResult examine(DetectiveFocus detectiveFocus, Integer dice) {
 
         var examination = state.examination;
 
@@ -99,14 +99,14 @@ public class ExaminationManager {
                 .inspectionTarget(null)
                 .activeDetective(detective)
                 .detectiveFocus(detectiveFocus)
-                .d12(d12)
+                .dice(dice)
                 .budgetSpend(0)
                 .currentBudget(state.budget);
 
         // Check inspection params
         var checkParamsResult = InvestigationUtil.checkInspectionRequest(
                 detectiveFocus,
-                d12,
+                dice,
                 script,
                 state,
                 InspectionTypeSpec.EXAMINATION);
@@ -123,7 +123,7 @@ public class ExaminationManager {
         baseValues.currentBudget = state.budget;
 
         // Perform examination
-        var result = performExamination(detectiveFocus, d12);
+        var result = performExamination(detectiveFocus, dice);
         result.assign(baseValues);
 
         if (result instanceof CluesExhausted) {
