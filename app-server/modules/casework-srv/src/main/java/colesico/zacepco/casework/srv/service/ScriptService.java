@@ -3,12 +3,14 @@ package colesico.zacepco.casework.srv.service;
 import colesico.framework.ioc.production.Classed;
 import colesico.framework.ioc.production.Supplier;
 import colesico.framework.security.Identity;
+import colesico.framework.security.authorization.RequireRoles;
 import colesico.framework.security.authorization.RequireIdentity;
 import colesico.framework.service.LocalMethod;
 import colesico.framework.service.PlainMethod;
 import colesico.framework.service.Service;
 import colesico.framework.transaction.Transactional;
 import colesico.zacepco.casework.srv.dao.ScriptDao;
+import colesico.zacepco.identity.srv.model.User;
 import colesico.zacepco.casework.srv.model.Script;
 import colesico.zacepco.casework.srv.script.FileStoragePackageDriver;
 import colesico.zacepco.casework.srv.model.ScriptStatus;
@@ -56,6 +58,7 @@ public class ScriptService {
     }
 
     @RequireIdentity
+    @RequireRoles(User.ADMINISTRATOR_ROLE)
     public Script createScript(InputStream scriptPackageData) {
         Long userId = identity.get().longId();
         return createScript(userId, scriptPackageData);
@@ -64,6 +67,7 @@ public class ScriptService {
     /**
      * Add script package to registry
      */
+    @RequireRoles(User.ADMINISTRATOR_ROLE)
     public Script createScript(Long userId, InputStream scriptPackageData) {
 
         var scriptId = scriptDao.getScriptId();

@@ -4,6 +4,7 @@ module colesico.zacepco.casework.srv {
     requires colesico.framework.config;
     requires colesico.zacepco.filestore;
     requires transitive colesico.zacepco.core.srv;
+    requires colesico.zacepco.identity.srv;
     requires transitive colesico.zacepco.script;
     requires colesico.zacepco.pnp;
     requires transitive colesico.zacepco.investigation;
