@@ -35,6 +35,11 @@ public class ScriptRestlet {
         return scriptService.listScripts(limit, offset);
     }
 
+    @Route("./can-create")
+    public boolean canCreateScript() {
+        return scriptService.canCreateScript();
+    }
+
     @Route("./:scriptId/document")
     public ScriptDocument scriptDocument(Long scriptId) {
         var scriptPackage = scriptService.scriptPackage(scriptId);

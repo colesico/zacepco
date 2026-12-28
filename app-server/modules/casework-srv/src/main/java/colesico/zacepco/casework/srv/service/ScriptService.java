@@ -57,6 +57,12 @@ public class ScriptService {
         return "script-" + scriptId;
     }
 
+    @PlainMethod
+    public boolean canCreateScript() {
+        var current = identity.get();
+        return current != null && current.hasRole(User.ADMINISTRATOR_ROLE);
+    }
+
     @RequireIdentity
     @RequireRoles(User.ADMINISTRATOR_ROLE)
     public Script createScript(InputStream scriptPackageData) {

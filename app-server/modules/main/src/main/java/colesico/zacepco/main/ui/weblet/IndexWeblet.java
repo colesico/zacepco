@@ -22,6 +22,7 @@ public class IndexWeblet {
     public ViewResult index() {
         var vm = new IndexViewModel();
         vm.setScripts(scriptService.listScripts(6, 0));
+        vm.setCanCreate(scriptService.canCreateScript());
         return ViewResult.view("$main/ui/tmpl/Index.html").model(vm).build();
     }
 

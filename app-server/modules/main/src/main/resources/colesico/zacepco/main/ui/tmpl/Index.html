@@ -64,11 +64,13 @@
     </div>
     {% endif %}
 
+    {% if vm.canCreate %}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top mt-4 pt-3">
         <span class="text-muted">{{'CreateScenarioPrompt'|t9n}}</span>
         <a href="/casework/script/add" class="btn btn-sm btn-outline-secondary">
             <i class="fas fa-folder-plus me-2"></i>{{'AddScenario'|t9n}}
         </a>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

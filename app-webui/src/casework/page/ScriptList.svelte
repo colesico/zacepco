@@ -16,6 +16,7 @@
   let loading = $state(true);
   
   let scripts = $state([]);
+  let canCreate = $state(false);
   
   $inspect(error); 
   $inspect(scripts); 
@@ -25,6 +26,7 @@
     async function loadData() {
       try {
         scripts = await scriptApi.listScripts(100,0);
+        canCreate = await scriptApi.canCreateScript();
       } catch (ex) {
         error = ex.data;
       } finally {
@@ -41,16 +43,18 @@
 <div class="container">
   <UiLoadingIndicator {loading} />
   <UiErrorMessage {error} />
-  <UiLocalMenu>
-    <UiLocalMenuItem
-      icon="fas fa-folder-plus"
-      title="Регистрация сценария в реестре"
-      caption="Добавить сценарий"
-      href="/script/add"
-    />
-  </UiLocalMenu>
+  {#if canCreate}
+    <UiLocalMenu>
+      <UiLocalMenuItem
+        icon="fas fa-folder-plus"
+        title="Регистрация сценария в реестре"
+        caption="Добавить сценарий"
+        href="/script/add"
+      />
+    </UiLocalMenu>
+  {/if}
   <h1>Сценарии</h1>
-  <ScriptScroll {scripts} />
+  <ScriptScroll {scripts} {canCreate} />
 </div>
 
 <style>

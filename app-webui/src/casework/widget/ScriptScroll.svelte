@@ -4,7 +4,8 @@
 
   let {
     scripts = [],
-    addUrl = '/scripts/add'
+    addUrl = '/script/add',
+    canCreate = false
   } = $props();
 
   $effect(() => {
@@ -15,7 +16,9 @@
 {#if scripts.length === 0}
   <div>
     Сценариев не найдено.
-    <a class="link-primary" href={addUrl} use:link>Добавить сценарий</a>
+    {#if canCreate}
+      <a class="link-primary" href={addUrl} use:link>Добавить сценарий</a>
+    {/if}
   </div>
 {:else}
   <div class="script-list mt-3">
