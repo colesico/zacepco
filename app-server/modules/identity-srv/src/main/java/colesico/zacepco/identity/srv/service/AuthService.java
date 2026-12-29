@@ -93,6 +93,8 @@ public class AuthService {
             return Optional.empty();
         }
 
+        authDao.updateLastLoginAt(user.getId());
+
         return Optional.of(user);
     }
 }

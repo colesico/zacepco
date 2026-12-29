@@ -43,6 +43,16 @@ public class AuthDao {
         return cnt > 0;
     }
 
+    public boolean updateLastLoginAt(Long userId) {
+        String query = "update auth set last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where user_id = :userId";
+
+        int cnt = handle.get().createUpdate(query)
+                .bind("userId", userId)
+                .execute();
+
+        return cnt > 0;
+    }
+
     public Optional<Auth> findAuthByUserId(Long userId) {
 
         String query = "select @record from @table where user_id = :userId";
