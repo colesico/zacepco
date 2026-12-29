@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     locale TEXT NOT NULL DEFAULT 'en_US',
     disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1)),
     is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS invites (
     user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     code_hash TEXT NOT NULL,
     invitee_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     expired_at TEXT NOT NULL,
     commited_at TEXT,
     CHECK (expired_at > created_at)
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS scripts (
     id INTEGER PRIMARY KEY NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     status TEXT NOT NULL CHECK (status IN ('PUBLIC', 'RESTRICTED', 'ARCHIVED')),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     script_uid TEXT NOT NULL,
     script_version INTEGER NOT NULL,
     script_title TEXT NOT NULL,
@@ -58,8 +58,8 @@ CREATE TABLE IF NOT EXISTS investigations (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     script_id INTEGER NOT NULL REFERENCES scripts(id) ON DELETE RESTRICT,
     status TEXT NOT NULL CHECK (status IN ('OPEN', 'CLOSED')),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     state BLOB NOT NULL
 ) STRICT;
 
