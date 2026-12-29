@@ -25,9 +25,9 @@ public class InvestigationState {
     public RateAlter rateAlter = RateAlter.DEFAULT;
 
     /**
-     * Focus length transformation parameters
+     * Actual focus limits per action.
      */
-    public FocusAlter focusAlter = FocusAlter.DEFAULT;
+    public FocusLimits focusLimits = FocusLimits.DEFAULT;
 
     /**
      * Current detective

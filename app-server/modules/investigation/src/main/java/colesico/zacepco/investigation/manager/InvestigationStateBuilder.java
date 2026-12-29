@@ -15,7 +15,7 @@ public class InvestigationStateBuilder {
 
     // Difficulty alteration parameters
 
-    private FocusAlter focusAlter = FocusAlter.DEFAULT;
+    private FocusLimits focusLimits = FocusLimits.DEFAULT;
     private RateAlter rateAlter = RateAlter.DEFAULT;
 
     /**
@@ -34,8 +34,8 @@ public class InvestigationStateBuilder {
         return this;
     }
 
-    public InvestigationStateBuilder focusAlter(FocusAlter focusAlter) {
-        this.focusAlter = focusAlter;
+    public InvestigationStateBuilder focusAlter(FocusLimits focusLimits) {
+        this.focusLimits = focusLimits;
         return this;
     }
 
@@ -63,7 +63,7 @@ public class InvestigationStateBuilder {
         invState.script.version = script.metainfo.version;
 
         invState.budget = (int) Math.ceil(script.investigation.budget * budgetAlter);
-        invState.focusAlter = focusAlter;
+        invState.focusLimits = focusLimits;
         invState.rateAlter = rateAlter;
 
         invState.personages.putAll(buildPersonageStates());
