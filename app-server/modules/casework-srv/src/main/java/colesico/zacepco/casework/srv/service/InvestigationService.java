@@ -14,7 +14,7 @@ import colesico.zacepco.investigation.manager.InvestigationStateBuilder;
 import colesico.zacepco.investigation.manager.InvestigationStateEnricher;
 import colesico.zacepco.investigation.model.DetectiveFocus;
 import colesico.zacepco.investigation.model.results.*;
-import colesico.zacepco.investigation.model.state.FocusAlter;
+import colesico.zacepco.investigation.model.state.FocusLimits;
 import colesico.zacepco.investigation.model.state.RateAlter;
 import colesico.zacepco.script.model.scriptdoc.PersonageSpec;
 import colesico.zacepco.script.model.scriptdoc.TId;
@@ -72,10 +72,18 @@ public class InvestigationService {
         investigation.setUpdatedAt(new Date());
 
         var stateBuilder = new InvestigationStateBuilder(scriptDoc);
+        int focusLimitAlteration = request.focusLimitAlteration != null
+                ? Math.max(0, request.focusLimitAlteration)
+                : 0;
+        var focusLimits = new FocusLimits(
+                scriptDoc.investigation.search.focusLimit + focusLimitAlteration,
+                scriptDoc.investigation.interrogation.focusLimit + focusLimitAlteration,
+                scriptDoc.investigation.examination.focusLimit + focusLimitAlteration);
+
         stateBuilder
                 .detectivesNum(request.detectivesNum)
                 .rateAlter(new RateAlter(request.rateScale, 0.0, 0.5, 0.0))
-                .focusAlter(new FocusAlter(request.focusScale, request.focusScale, request.focusScale))
+                .focusLimits(focusLimits)
                 .budgetAlter(request.budgetScale);
 
         investigation.setState(stateBuilder.build());

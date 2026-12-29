@@ -47,4 +47,6 @@ Zacepco — открытый проект и распространяется п
 
 [Правила игры](app-server/modules/docman/src/asciidoc/docs/zacepco-rulebook.adoc)
 
+[Запуск сервера и начальная настройка](app-server/README.md)
+
 

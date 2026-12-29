@@ -15,7 +15,7 @@ public class InvestigationStateBuilder {
 
     // Difficulty alteration parameters
 
-    private FocusAlter focusAlter = FocusAlter.DEFAULT;
+    private FocusLimits focusLimits;
     private RateAlter rateAlter = RateAlter.DEFAULT;
 
     /**
@@ -25,6 +25,15 @@ public class InvestigationStateBuilder {
 
     public InvestigationStateBuilder(ScriptDocument script) {
         this.script = script;
+        this.focusLimits = new FocusLimits(
+                focusLimit(script.investigation.search.focusLimit, FocusLimits.DEFAULT.search()),
+                focusLimit(script.investigation.interrogation.focusLimit, FocusLimits.DEFAULT.interrogation()),
+                focusLimit(script.investigation.examination.focusLimit, FocusLimits.DEFAULT.examination())
+        );
+    }
+
+    private int focusLimit(Integer value, int defaultValue) {
+        return value != null ? value : defaultValue;
     }
 
     public InvestigationStateBuilder detectivesNum(Integer detectivesNum) {
@@ -34,8 +43,8 @@ public class InvestigationStateBuilder {
         return this;
     }
 
-    public InvestigationStateBuilder focusAlter(FocusAlter focusAlter) {
-        this.focusAlter = focusAlter;
+    public InvestigationStateBuilder focusLimits(FocusLimits focusLimits) {
+        this.focusLimits = focusLimits;
         return this;
     }
 
@@ -63,7 +72,7 @@ public class InvestigationStateBuilder {
         invState.script.version = script.metainfo.version;
 
         invState.budget = (int) Math.ceil(script.investigation.budget * budgetAlter);
-        invState.focusAlter = focusAlter;
+        invState.focusLimits = focusLimits;
         invState.rateAlter = rateAlter;
 
         invState.personages.putAll(buildPersonageStates());

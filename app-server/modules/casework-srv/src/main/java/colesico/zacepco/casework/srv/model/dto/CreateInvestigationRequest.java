@@ -6,7 +6,7 @@ public class CreateInvestigationRequest {
     public Integer detectivesNum;
 
     public Double rateScale = 1.0;
-    public Double focusScale = 1.0;
+    public Integer focusLimitAlteration = 0;
     public Double budgetScale = 1.0;
 
     public Long getScriptId() {
@@ -33,12 +33,12 @@ public class CreateInvestigationRequest {
         this.rateScale = rateScale;
     }
 
-    public Double getFocusScale() {
-        return focusScale;
+    public Integer getFocusLimitAlteration() {
+        return focusLimitAlteration;
     }
 
-    public void setFocusScale(Double focusScale) {
-        this.focusScale = focusScale;
+    public void setFocusLimitAlteration(Integer focusLimitAlteration) {
+        this.focusLimitAlteration = focusLimitAlteration;
     }
 
     public Double getBudgetScale() {

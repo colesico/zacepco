@@ -38,7 +38,7 @@ public class KryoFactory {
         // State classes
 
         kryo.register(RateAlter.class, new RecordSerializer<>(RateAlter.class), 201);
-        kryo.register(FocusAlter.class, new RecordSerializer<>(FocusAlter.class), 202);
+        kryo.register(FocusLimits.class, new RecordSerializer<>(FocusLimits.class), 202);
 
         registerBeanClasses(kryo,
                 InvestigationState.class,
