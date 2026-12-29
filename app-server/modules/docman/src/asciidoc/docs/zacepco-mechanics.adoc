@@ -94,7 +94,10 @@ When an action succeeds, the player earns *points*.
 The script defines the shared resource *budget* for the investigation.  
 When the budget is exhausted, the investigation stops; the detectives must draw conclusions from the data they have and compare the results with the script's answers.
 
-When initializing an investigation in the Master Program, players can increase or decrease the starting budget by a certain percentage to give themselves an additional advantage or an extra challenge.
+When initializing an investigation in the Master Program, players can adjust the difficulty of the game:
+
+* increase or decrease the starting budget by a certain percentage — an additional advantage or extra challenge;
+* increase the *focus limit* for any investigative action (search, interrogation, examination) — to make the game easier.
 
 The individual number of earned points determines the best detective of the investigation, provided the detectives solved the crime. If the detectives failed to solve the crime, earned points do not count.
 
@@ -713,14 +716,11 @@ It is reported that the examination did not reveal the needed information.
 
 
 [[focus-stat-hint]]  
-== Focus Statistics
+== Focus Statistics (Psychic's Help)
 
-Obtaining statistics of table focuses is an optional mechanic; the possibility of its use is regulated in the script.  
-Obtaining statistics may be allowed to reduce the game's difficulty for newcomers.
-
-Obtaining focus statistics may be either free or cost a certain resource (indicated in the script).
-
-Statistics are computed at the moment of the request—rows for which target clues are already open are not taken into account.
+Obtaining table focus statistics is an optional mechanic regulated by the script. As a flavor element, it is called *"Psychic's Help"*.  
+Statistics may be enabled to make the game easier for newcomers; obtaining them can be free or cost a certain resource (specified in the script).  
+Statistics are computed at the moment of the request—rows whose target clues are already open are not taken into account.
 
 [[location-glue-hint]]  
 === Search Statistics
