@@ -48,6 +48,14 @@ public class InviteDao {
         return cnt > 0;
     }
 
+    public boolean existsByCodeHash(String codeHash) {
+        return handle.get()
+                .createQuery("select count(*) from invites where code_hash = :codeHash")
+                .bind("codeHash", codeHash)
+                .mapTo(Integer.class)
+                .one() > 0;
+    }
+
     public Optional<Invite> findOpenInvite(String codeHash) {
 
         String query = """
@@ -77,7 +85,7 @@ public class InviteDao {
 
         return handle.get()
                 .select(inviteRk.sql(query))
-                .bind("iserId", userId)
+                .bind("userId", userId)
                 .map(inviteRk.mapper())
                 .list();
     }

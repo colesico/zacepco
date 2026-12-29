@@ -35,5 +35,6 @@ module colesico.zacepco.core.ui {
     opens colesico.zacepco.core.ui.webpub.fontawesome.webfonts;
 
     opens colesico.zacepco.core.ui.webpub.jquery.js;
+    opens colesico.zacepco.core.ui.webpub.altcha.js;
 
 }

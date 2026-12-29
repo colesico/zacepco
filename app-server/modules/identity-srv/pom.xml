@@ -30,6 +30,18 @@
             <version>${colesico.version}</version>
         </dependency>
 
+        <!-- ALTCHA -->
+        <dependency>
+            <groupId>org.altcha</groupId>
+            <artifactId>altcha</artifactId>
+            <version>${altcha.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>${json.version}</version>
+        </dependency>
+
         <!-- Zacepco -->
         <dependency>
             <groupId>net.colesico.zacepco</groupId>

@@ -1,6 +1,7 @@
 module colesico.zacepco.identity.srv {
 
     requires colesico.zacepco.core.srv;
+    requires org.altcha.altcha;
     requires transitive colesico.framework.asynctask;
 
     exports colesico.zacepco.identity.srv.model;

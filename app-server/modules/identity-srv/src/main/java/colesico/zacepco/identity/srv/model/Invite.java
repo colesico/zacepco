@@ -3,6 +3,7 @@ package colesico.zacepco.identity.srv.model;
 import colesico.framework.jdbirec.Column;
 import colesico.framework.jdbirec.Record;
 import colesico.framework.jdbirec.mediators.DateTextMediator;
+import colesico.zacepco.identity.srv.jdbi.NullableLongMediator;
 
 import java.util.Date;
 
@@ -18,7 +19,7 @@ public class Invite {
     /**
      * The existing user who  owns invite code.
      */
-    @Column
+    @Column(mediator = NullableLongMediator.class)
     public Long userId;
 
     /**
@@ -30,7 +31,7 @@ public class Invite {
     /**
      * The newly registered person who used the code to join
      */
-    @Column
+    @Column(mediator = NullableLongMediator.class)
     public Long inviteeId;
 
     @Column(mediator = DateTextMediator.class)
