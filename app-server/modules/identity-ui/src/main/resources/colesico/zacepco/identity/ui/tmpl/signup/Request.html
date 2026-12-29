@@ -5,6 +5,97 @@
 {{ "NewAccountRegistration" |t9n}} |
 {%endblock%}
 {% block headExtra %}
+<script src="/core/resources/altcha/js/altcha.min.js" type="module"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modalEl = document.getElementById('inviteModal');
+        const widget = document.getElementById('inviteAltcha');
+        const verifyStep = document.getElementById('inviteStepVerify');
+        const resultStep = document.getElementById('inviteStepResult');
+        const codeButton = document.getElementById('inviteCodeButton');
+        const errorEl = document.getElementById('inviteVerifyError');
+        const inviteInput = document.querySelector('input[name="inviteCode"]');
+
+        if (!modalEl || !widget || !verifyStep || !resultStep || !codeButton || !errorEl || !inviteInput) {
+            return;
+        }
+
+        let modalOpen = false;
+        let altchaReady = typeof widget.verify === 'function';
+        let verifying = false;
+
+        function showVerifyStep() {
+            verifyStep.classList.remove('d-none');
+            resultStep.classList.add('d-none');
+            errorEl.classList.add('d-none');
+            codeButton.textContent = '';
+        }
+
+        function startAltcha() {
+            if (!modalOpen || !altchaReady || verifying) {
+                return;
+            }
+            showVerifyStep();
+            widget.reset();
+            widget.verify();
+        }
+
+        widget.addEventListener('load', () => {
+            altchaReady = true;
+            if (modalOpen) {
+                startAltcha();
+            }
+        });
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+            modalOpen = true;
+            startAltcha();
+        });
+
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            modalOpen = false;
+            verifying = false;
+        });
+
+        widget.addEventListener('verified', async (ev) => {
+            if (verifying) {
+                return;
+            }
+            verifying = true;
+            try {
+                const response = await fetch('/identity/api/signup/invite/verify', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({payload: ev.detail.payload})
+                });
+                if (!response.ok) {
+                    throw new Error('Verification request failed');
+                }
+                const data = await response.json();
+                if (!data.verified || !data.inviteCode) {
+                    throw new Error('Invite verification failed');
+                }
+                verifyStep.classList.add('d-none');
+                resultStep.classList.remove('d-none');
+                codeButton.textContent = data.inviteCode;
+            } catch (e) {
+                errorEl.classList.remove('d-none');
+            } finally {
+                verifying = false;
+            }
+        });
+
+        codeButton.addEventListener('click', () => {
+            const code = codeButton.textContent.trim();
+            if (!code) {
+                return;
+            }
+            inviteInput.value = code;
+            inviteInput.dispatchEvent(new Event('input', {bubbles: true}));
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        });
+    });
+</script>
 {% endblock %}
 {% block pageContent %}
 <div style="width: 350px">
@@ -27,10 +118,22 @@
                     {{invalidFeedback(vm.notice.messages['password'])}}
                 </div>
                 <div class="row mt-3">
-                    <input type="text" name="inviteCode" value="{{ vm.inviteCode }}"
-                           placeholder="{{ 'InviteCode' |t9n}}"
-                           class="form-control {{invalidCss(vm.notice.messages['inviteCode'])}}">
-                    {{invalidFeedback(vm.notice.messages['inviteCode'])}}
+                    <div class="d-flex gap-1 align-items-start w-100 px-0">
+                        <div class="flex-grow-1">
+                            <input type="text" name="inviteCode" value="{{ vm.inviteCode }}"
+                                   placeholder="{{ 'InviteCode' |t9n}}"
+                                   class="form-control {{invalidCss(vm.notice.messages['inviteCode'])}}">
+                            {{invalidFeedback(vm.notice.messages['inviteCode'])}}
+                        </div>
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                title="{{ 'GetInvite' |t9n}}"
+                                aria-label="{{ 'GetInvite' |t9n}}"
+                                data-bs-toggle="modal"
+                                data-bs-target="#inviteModal">
+                            <i class="fa-solid fa-user-tag" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="row  mt-3">
                     <div class="col-md-12">
@@ -44,6 +147,39 @@
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="inviteModalLabel">{{ 'GetInviteTitle' |t9n}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="inviteStepVerify">
+                    <p class="text-muted small mb-3">{{ 'GetInviteHint' |t9n}}</p>
+                    <altcha-widget
+                            id="inviteAltcha"
+                            challenge="/identity/api/signup/invite/challenge"
+                            configuration='{"minDuration": 10000}'
+                            name="altcha"
+                            auto="off"
+                            display="standard">
+                    </altcha-widget>
+                    <div id="inviteVerifyError" class="text-danger small mt-2 d-none">
+                        {{ 'InviteVerificationError' |t9n}}
+                    </div>
+                </div>
+                <div id="inviteStepResult" class="d-none">
+                    <p class="mb-2">{{ 'InviteCodeReceived' |t9n}}</p>
+                    <button type="button" id="inviteCodeButton"
+                            class="btn btn-lg btn-outline-primary font-monospace"></button>
+                    <p class="small text-muted mt-2">{{ 'InviteCodeClickHint' |t9n}}</p>
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -88,6 +88,8 @@
 
         <!-- Graphics -->
         <pdfbox.version>2.0.37</pdfbox.version>
+        <altcha.version>2.1.1</altcha.version>
+        <json.version>20240303</json.version>
                 
         <!-- Code generation mode for colesico -->
         <!-- default|optimized -->
