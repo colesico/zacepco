@@ -14,21 +14,29 @@
         const resultStep = document.getElementById('inviteStepResult');
         const codeButton = document.getElementById('inviteCodeButton');
         const errorEl = document.getElementById('inviteVerifyError');
+        const registerErrorEl = document.getElementById('inviteRegisterError');
         const inviteInput = document.querySelector('input[name="inviteCode"]');
 
-        if (!modalEl || !widget || !verifyStep || !resultStep || !codeButton || !errorEl || !inviteInput) {
+        if (!modalEl || !widget || !verifyStep || !resultStep || !codeButton || !errorEl || !registerErrorEl || !inviteInput) {
             return;
         }
 
         let modalOpen = false;
         let altchaReady = typeof widget.verify === 'function';
         let verifying = false;
+        let savingInvite = false;
+        let pendingPayload = null;
+        let pendingCode = '';
 
         function showVerifyStep() {
             verifyStep.classList.remove('d-none');
             resultStep.classList.add('d-none');
             errorEl.classList.add('d-none');
+            registerErrorEl.classList.add('d-none');
             codeButton.textContent = '';
+            codeButton.disabled = false;
+            pendingPayload = null;
+            pendingCode = '';
         }
 
         function startAltcha() {
@@ -75,8 +83,12 @@
                 if (!data.verified || !data.inviteCode) {
                     throw new Error('Invite verification failed');
                 }
+                pendingPayload = ev.detail.payload;
+                pendingCode = data.inviteCode;
                 verifyStep.classList.add('d-none');
                 resultStep.classList.remove('d-none');
+                registerErrorEl.classList.add('d-none');
+                codeButton.disabled = false;
                 codeButton.textContent = data.inviteCode;
             } catch (e) {
                 errorEl.classList.remove('d-none');
@@ -85,14 +97,37 @@
             }
         });
 
-        codeButton.addEventListener('click', () => {
-            const code = codeButton.textContent.trim();
-            if (!code) {
+        codeButton.addEventListener('click', async () => {
+            if (savingInvite || !pendingPayload || !pendingCode) {
                 return;
             }
-            inviteInput.value = code;
-            inviteInput.dispatchEvent(new Event('input', {bubbles: true}));
-            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            savingInvite = true;
+            codeButton.disabled = true;
+            registerErrorEl.classList.add('d-none');
+
+            try {
+                const response = await fetch('/identity/api/signup/invite/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({payload: pendingPayload})
+                });
+                if (!response.ok) {
+                    throw new Error('Invite registration request failed');
+                }
+                const data = await response.json();
+                if (!data.registered || !data.inviteCode) {
+                    throw new Error('Invite registration failed');
+                }
+
+                inviteInput.value = data.inviteCode;
+                inviteInput.dispatchEvent(new Event('input', {bubbles: true}));
+                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            } catch (e) {
+                registerErrorEl.classList.remove('d-none');
+                codeButton.disabled = false;
+            } finally {
+                savingInvite = false;
+            }
         });
     });
 </script>
@@ -178,6 +213,9 @@
                     <button type="button" id="inviteCodeButton"
                             class="btn btn-lg btn-outline-primary font-monospace"></button>
                     <p class="small text-muted mt-2">{{ 'InviteCodeClickHint' |t9n}}</p>
+                    <div id="inviteRegisterError" class="text-danger small mt-2 d-none">
+                        {{ 'InviteSaveError' |t9n}}
+                    </div>
                 </div>
             </div>
         </div>

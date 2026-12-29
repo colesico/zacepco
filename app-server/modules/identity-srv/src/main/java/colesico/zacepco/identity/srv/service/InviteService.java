@@ -11,6 +11,7 @@ import org.altcha.altcha.v2.Altcha;
 import java.security.SecureRandom;
 import java.time.Period;
 import java.time.ZonedDateTime;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
@@ -21,18 +22,25 @@ public class InviteService {
 
     public static final int INVITE_CODE_LENGTH = 10;
 
+    private static final SecureRandom secureRandom = new SecureRandom();
+
     public static final String ALTCHA_ALGORITHM = "PBKDF2/SHA-256";
-    public static final String ALTCHA_HMAC_SECRET = "zacepco-altcha-invite-secret";
+    private static final String ALTCHA_HMAC_SECRET = generateAltchaHmacSecret();
     public static final int ALTCHA_COST = 5000;
     public static final long ALTCHA_EXPIRES_SECONDS = 600;
+    public static final long ALTCHA_MIN_SOLVE_MILLIS = 10_000L;
     public static final Period INVITE_EXPIRES_AFTER = Period.ofDays(1);
 
     private final InviteDao inviteDao;
 
-    private static final SecureRandom secureRandom = new SecureRandom();
-
     public InviteService(InviteDao inviteDao) {
         this.inviteDao = inviteDao;
+    }
+
+    private static String generateAltchaHmacSecret() {
+        byte[] secret = new byte[32];
+        secureRandom.nextBytes(secret);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
     }
 
     public byte[] createRandomCode(int length) {
@@ -73,7 +81,9 @@ public class InviteService {
                     .cost(ALTCHA_COST)
                     .hmacSignatureSecret(ALTCHA_HMAC_SECRET)
                     .expiresInSeconds(ALTCHA_EXPIRES_SECONDS)
-                    .data(Map.of("inviteCode", inviteCode));
+                    .data(Map.of(
+                            "inviteCode", inviteCode,
+                            "issuedAt", System.currentTimeMillis()));
             return Altcha.createChallenge(options).toJson();
         } catch (Exception e) {
             throw new RuntimeException("Unable to create invite challenge", e);
@@ -81,6 +91,17 @@ public class InviteService {
     }
 
     public Optional<String> verifyInviteChallenge(String payload) {
+        return extractVerifiedInviteCode(payload);
+    }
+
+    public Optional<String> registerVerifiedInvite(String payload) {
+        return extractVerifiedInviteCode(payload).map(inviteCode -> {
+            registerInvite(inviteCode, null, INVITE_EXPIRES_AFTER);
+            return inviteCode;
+        });
+    }
+
+    private Optional<String> extractVerifiedInviteCode(String payload) {
         try {
             var result = Altcha.verifySolution(payload, ALTCHA_HMAC_SECRET, Altcha.kdf(ALTCHA_ALGORITHM));
             if (!result.verified()) {
@@ -98,11 +119,33 @@ public class InviteService {
                 return Optional.empty();
             }
 
-            var inviteCode = codeValue.toString();
-            registerInvite(inviteCode, null, INVITE_EXPIRES_AFTER);
-            return Optional.of(inviteCode);
+            var issuedAt = readLong(data.get("issuedAt"));
+            if (issuedAt == null) {
+                return Optional.empty();
+            }
+
+            long elapsed = System.currentTimeMillis() - issuedAt;
+            if (elapsed < ALTCHA_MIN_SOLVE_MILLIS || elapsed > ALTCHA_EXPIRES_SECONDS * 1000L) {
+                return Optional.empty();
+            }
+
+            return Optional.of(codeValue.toString());
         } catch (Exception e) {
             return Optional.empty();
+        }
+    }
+
+    private Long readLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        try {
+            return Long.valueOf(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
