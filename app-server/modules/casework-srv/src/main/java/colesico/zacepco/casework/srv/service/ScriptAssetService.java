@@ -39,7 +39,7 @@ public class ScriptAssetService {
     }
 
     protected Path pnpRoot(Long scriptEntryId) {
-        return Path.of("script-" + scriptEntryId, "pnp_");
+        return Path.of("script-" + scriptEntryId, "_pnp");
     }
 
     protected Path pnpPath(Long scriptEntryId) {
