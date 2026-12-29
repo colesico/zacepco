@@ -29,9 +29,9 @@ public class InvestigationUtil {
 
         // Check focus limit
         int focusLimit = switch (inspectionType) {
-            case SEARCH -> script.investigation.search.focusLimit;
-            case INTERROGATION -> script.investigation.interrogation.focusLimit;
-            case EXAMINATION -> script.investigation.examination.focusLimit;
+            case SEARCH -> state.focusLimits.search();
+            case INTERROGATION -> state.focusLimits.interrogation();
+            case EXAMINATION -> state.focusLimits.examination();
         };
 
         if (detectiveFocus.size() > focusLimit) {

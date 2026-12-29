@@ -72,10 +72,18 @@ public class InvestigationService {
         investigation.setUpdatedAt(new Date());
 
         var stateBuilder = new InvestigationStateBuilder(scriptDoc);
+        int focusLimitAlteration = request.focusLimitAlteration != null
+                ? Math.max(0, request.focusLimitAlteration)
+                : 0;
+        var focusLimits = new FocusLimits(
+                scriptDoc.investigation.search.focusLimit + focusLimitAlteration,
+                scriptDoc.investigation.interrogation.focusLimit + focusLimitAlteration,
+                scriptDoc.investigation.examination.focusLimit + focusLimitAlteration);
+
         stateBuilder
                 .detectivesNum(request.detectivesNum)
                 .rateAlter(new RateAlter(request.rateScale, 0.0, 0.5, 0.0))
-                .focusAlter(new FocusLimits(request.focusScale, request.focusScale, request.focusScale))
+                .focusLimits(focusLimits)
                 .budgetAlter(request.budgetScale);
 
         investigation.setState(stateBuilder.build());

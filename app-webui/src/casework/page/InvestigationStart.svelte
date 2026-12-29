@@ -21,7 +21,7 @@
   // Состояние полей формы
   let detectivesNum = $state(1);
   let rateScale = $state(1.0);
-  let focusScale = $state(0.0);
+  let focusLimitAlteration = $state(0);
   let budgetScale = $state(1.0);
 
   const detectiveOptions = $derived.by(() => {
@@ -58,12 +58,6 @@
     loadData();
   });
 
-  function onrateScaleChange() {
-    if (rateScale === 0.0) {
-      focusScale = 0.0;
-    }
-  }
-
   async function onStart(e) {
     e?.preventDefault();
 
@@ -71,7 +65,7 @@
       scriptId: Number(id),
       detectivesNum: Number(detectivesNum),
       rateScale: Number(rateScale),
-      focusScale: Number(focusScale),
+      focusLimitAlteration: Number(focusLimitAlteration),
       budgetScale: Number(budgetScale),
     };
 
@@ -130,7 +124,6 @@
             class="form-control me-sm-2"
             id="rateScale"
             bind:value={rateScale}
-            onchange={onrateScaleChange}
           >
             <option value={1.0}>100% (По сценарию)</option>
             <option value={0.5}>50%</option>
@@ -141,18 +134,17 @@
 
       <div class="row mt-3">
         <div class="col-xl-3 col-lg-4 col-md-5">
-          <UiLabel caption="Лимит фокуса:" required={false} forId="focusScale" />
+          <UiLabel caption="Увеличение лимита фокуса:" required={false} forId="focusLimitAlteration" />
         </div>
         <div class="col-xl-9 col-lg-8 col-md-7">
           <select
             class="form-control me-sm-2"
-            id="focusScale"
-            bind:value={focusScale}
-            disabled={true}
+            id="focusLimitAlteration"
+            bind:value={focusLimitAlteration}
           >
-            <option value={0.0}>100% (По сценарию)</option>
-            <option value={0.5}>150%</option>
-            <option value={2.0}>200%</option>
+            <option value={0}>0 (По сценарию)</option>
+            <option value={1}>+1</option>
+            <option value={2}>+2</option>
           </select>
         </div>
       </div>

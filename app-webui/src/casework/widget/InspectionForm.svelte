@@ -36,7 +36,14 @@
     context.script.investigation.detectives[activeDetectiveId]
   );
 
-  const focusLimit = $derived(inspectionConfig.focusLimit);
+  const focusLimit = $derived.by(() => {
+    const limits = context.investigation.state.focusLimits;
+    if (!limits) return 0;
+    if (inspectionType === 'SEARCH') return limits.search;
+    if (inspectionType === 'INTERROGATION') return limits.interrogation;
+    if (inspectionType === 'EXAMINATION') return limits.examination;
+    return 0;
+  });
   const focusMin = $derived(currentMeta.focusMin);
   const actionCost = $derived(inspectionConfig.cost);
   const actionPoints = $derived(inspectionConfig.points);
