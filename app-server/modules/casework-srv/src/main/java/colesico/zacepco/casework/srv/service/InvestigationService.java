@@ -69,6 +69,7 @@ public class InvestigationService {
         investigation.setScriptId(request.scriptId);
         investigation.setStatus(InvestigationStatus.OPEN);
         investigation.setCreatedAt(new Date());
+        investigation.setUpdatedAt(new Date());
 
         var stateBuilder = new InvestigationStateBuilder(scriptDoc);
         stateBuilder

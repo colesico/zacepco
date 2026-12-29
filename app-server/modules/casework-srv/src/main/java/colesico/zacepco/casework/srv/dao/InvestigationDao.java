@@ -81,7 +81,7 @@ public class InvestigationDao {
     }
 
     public boolean updateInvestigationStatus(Long id, InvestigationStatus status) {
-        String sql = investigationFullRk.sql("update @table set status = :status where id = :id");
+        String sql = investigationFullRk.sql("update @table set status = :status, updated_at = CURRENT_TIMESTAMP where id = :id");
         int cnt = handle.get()
                 .createUpdate(sql)
                 .bind("id", id)

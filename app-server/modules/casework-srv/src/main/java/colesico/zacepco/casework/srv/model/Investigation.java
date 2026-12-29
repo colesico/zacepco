@@ -58,6 +58,12 @@ public class Investigation {
     @Column(mediator = DateTextMediator.class)
     public Date createdAt;
 
+    /**
+     * When the investigation status was last updated
+     */
+    @Column(mediator = DateTextMediator.class)
+    public Date updatedAt;
+
     @Column(mediator = InvestigationStateMediator.class, tags = {TAG_FULL, TAG_SATE})
     public InvestigationState state;
 
@@ -99,6 +105,14 @@ public class Investigation {
 
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Date getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Date updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public InvestigationState getState() {
