@@ -3,6 +3,7 @@ package colesico.zacepco.validator.test;
 import colesico.framework.ioc.Ioc;
 import colesico.framework.ioc.IocBuilder;
 import colesico.framework.ioc.key.ClassedKey;
+import colesico.framework.ioc.scope.TaskScope;
 import colesico.framework.validation.ValidationError;
 import colesico.framework.validation.ValidationIssue;
 import colesico.zacepco.script.pkg.DirectoryPackageDriver;
@@ -19,6 +20,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 public class ScriptValidatorTest {
@@ -40,9 +42,8 @@ public class ScriptValidatorTest {
         copyDirectory(scriptDir, packageDir);
 
         try (ScriptPackage scriptPackage = open(packageDir)) {
-            ValidationIssue issue = ioc.instance(ScriptValidator.class).validate(scriptPackage);
-            Assert.assertFalse(issue.hasErrors(), "Root issue must not contain errors");
-            Assert.assertFalse(issue.hasSubissues(), "Expected no validation errors, got: " + errors(issue));
+            ValidationIssue issue = validate(scriptPackage);
+            Assert.assertNull(issue, "Expected no validation errors");
         }
     }
 
@@ -67,7 +68,7 @@ public class ScriptValidatorTest {
         Files.writeString(scriptFile, script);
 
         try (ScriptPackage scriptPackage = open(packageDir)) {
-            ValidationIssue issue = ioc.instance(ScriptValidator.class).validate(scriptPackage);
+            ValidationIssue issue = validate(scriptPackage);
             List<String> errors = errors(issue);
             Assert.assertFalse(errors.isEmpty(), "Expected validation errors");
 
@@ -98,11 +99,11 @@ public class ScriptValidatorTest {
         Files.writeString(answersFile, answers);
 
         try (ScriptPackage scriptPackage = open(packageDir)) {
-            ValidationIssue issue = ioc.instance(ScriptValidator.class).validate(scriptPackage);
+            ValidationIssue issue = validate(scriptPackage);
             List<String> errors = errors(issue);
             Assert.assertFalse(errors.isEmpty(), "Expected validation errors");
 
-            assertContains(errors, "FABULA_REQUIRED");
+            assertContains(errors, "RequiredVerifier");
             assertContains(errors, "REFERENCE_INVALID");
             assertContains(errors, "CLUE_LEAD_UNKNOWN");
             assertContains(errors, "STRATEGY_RESULT_UNKNOWN");
@@ -119,11 +120,17 @@ public class ScriptValidatorTest {
         Files.writeString(packageDir.resolve("unexpected.txt"), "unexpected");
 
         try (ScriptPackage scriptPackage = open(packageDir)) {
-            ValidationIssue issue = ioc.instance(ScriptValidator.class).validate(scriptPackage);
+            ValidationIssue issue = validate(scriptPackage);
             List<String> errors = errors(issue);
             assertContains(errors, "RESOURCE_MISSING");
             assertContains(errors, "INVALID_RESOURCE_PATH");
         }
+    }
+
+    private ValidationIssue validate(ScriptPackage scriptPackage) {
+        AtomicReference<ValidationIssue> result = new AtomicReference<>();
+        ioc.instance(TaskScope.class).forTask(() -> result.set(ioc.instance(ScriptValidator.class).validate(scriptPackage)));
+        return result.get();
     }
 
     private ScriptPackage open(Path packageDir) {

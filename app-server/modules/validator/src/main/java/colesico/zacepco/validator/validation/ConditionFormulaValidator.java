@@ -1,4 +1,4 @@
-package colesico.zacepco.validator;
+package colesico.zacepco.validator.validation;
 
 import java.util.ArrayList;
 import java.util.Locale;
