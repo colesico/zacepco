@@ -3,8 +3,8 @@ package colesico.zacepco.casework.srv.script;
 import colesico.framework.ioc.message.IocMessage;
 import colesico.framework.ioc.scope.Unscoped;
 import colesico.zacepco.filestore.service.FileStorage;
-import colesico.zacepco.script.pkg.PackageDriver;
 import colesico.zacepco.script.pkg.ResourcePath;
+import colesico.zacepco.script.pkg.ZipPackageDriver;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * Stores package resources in FileStorage with hash-based directory structure.
  */
 @Unscoped
-public class FileStoragePackageDriver extends PackageDriver {
+public class FileStoragePackageDriver extends ZipPackageDriver {
 
     private final String packageId;
     private final FileStorage fileStorage;
