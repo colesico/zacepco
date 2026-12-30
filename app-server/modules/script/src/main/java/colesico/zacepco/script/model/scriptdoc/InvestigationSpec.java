@@ -52,6 +52,14 @@ public final class InvestigationSpec {
 
     @YamlComment(text = {
             "",
+            "Table row activity conditions dictionary",
+            "Maps condition name to description and boolean formula",
+            ""
+    })
+    public Map<String, ConditionSpec> conditions = new LinkedHashMap<>();
+
+    @YamlComment(text = {
+            "",
             "Detectives dictionary",
             "A subset of which can participate in the investigation",
             ""

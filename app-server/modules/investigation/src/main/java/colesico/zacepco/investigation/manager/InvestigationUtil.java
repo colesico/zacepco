@@ -22,7 +22,7 @@ public class InvestigationUtil {
                                                           ScriptDocument script,
                                                           InvestigationState state,
                                                           InspectionTypeSpec inspectionType) {
-        // Check D12
+        // Check 2D6
         if (dice < 0 || dice > 12) {
             return InvalidD12.of();
         }
@@ -85,24 +85,24 @@ public class InvestigationUtil {
         var detectiveTypes = detectiveFocus.types();
         var focus = clue.focus;
 
-        // 1-2. EQ: exact ID matches between detective focus and inspection table focus (set U)
+        // EQ: exact ID matches between detective focus and inspection table focus (set U)
         var matchedIds = new HashSet<TId>(detectiveIds);
         matchedIds.retainAll(focus);
         long eq = matchedIds.size();
 
-        // 3a. Detective IDs left after EQ matches are excluded
+        // Detective IDs left after EQ matches are excluded
         var unmatchedIds = new HashSet<TId>(detectiveIds);
         unmatchedIds.removeAll(matchedIds);
 
-        // 3b. Table IDs left after EQ matches are excluded
+        // Table IDs left after EQ matches are excluded
         var remainingTableIds = new HashSet<>(focus);
         remainingTableIds.removeAll(matchedIds);
 
-        // 4. Unique types of the remaining table IDs (set T)
+        // Unique types of the remaining table IDs (set T)
         var tableTypes = EnumSet.noneOf(TId.Type.class);
         remainingTableIds.forEach(id -> tableTypes.add(id.type()));
 
-        // 5-6. EQT: detective types matching types of the remaining table IDs (set V)
+        // EQT: detective types matching types of the remaining table IDs (set V)
         var matchedTypes = EnumSet.noneOf(TId.Type.class);
         matchedTypes.addAll(detectiveTypes);
         matchedTypes.retainAll(tableTypes);
@@ -112,10 +112,10 @@ public class InvestigationUtil {
         var unmatchedTypes = tableTypes.clone();
         unmatchedTypes.removeAll(matchedTypes);
 
-        // 7. Exclude table IDs whose types are present in matchedTypes (set V)
+        // Exclude table IDs whose types are present in matchedTypes (set V)
         remainingTableIds.removeIf(id -> matchedTypes.contains(id.type()));
 
-        // 8. NE: unmatched detective IDs + unmatched detective types + unmatched table IDs
+        // NE: unmatched detective IDs + unmatched detective types + unmatched table IDs
         long ne = unmatchedIds.size()
                 + (detectiveTypes.size() - eqt)
                 + remainingTableIds.size();

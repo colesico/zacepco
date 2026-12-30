@@ -410,10 +410,12 @@ The algorithm considers only search table rows related to the chosen entity. Row
 
 1. The investigation budget is decreased by the search cost.
 2. If the search table for the chosen entity is empty—it is reported that clues for this source are exhausted. The entity is marked as no longer available for search (for example, a "Search unavailable" token is placed on it). The algorithm terminates.
-3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Set F of search table rows is formed for which (EQ > 0 or EQT > 0) and (2D6 >= <<rate-recalculation,"Recalculated rate">>). 
-5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order.
-6. The first row is selected from F; the search is considered to have purposefully discovered a clue.
+3. Set `A` of table rows is formed whose <<conditions,condition>> is true or not specified.
+4. If A is empty—the search is reported unproductive, and the algorithm terminates.
+5. For each row of A, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
+6. Set F of search table rows from A is formed for which (EQ > 0 or EQT > 0) and (2D6 >= <<rate-recalculation,"Recalculated rate">>). 
+7. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order.
+8. The first row is selected from F; the search is considered to have purposefully discovered a clue.
 +
 --
 It is reported:
@@ -431,7 +433,7 @@ It is reported how many points were awarded to the detective.
 The algorithm stops.
 --
 [[accidental-discovery]]
-7. F is empty—an *"Accidental discovery"* occurs.  
+9. F is empty—an *"Accidental discovery"* occurs.  
 The clue with the lowest rate among the considered, not yet discovered clues is revealed.
 +
 --
@@ -439,6 +441,37 @@ It is reported that a suspicious clue was accidentally discovered without additi
 
 The row with the discovered clue is excluded from further investigative actions.  
 --
+
+[[conditions]]
+=== Table Row Activity Conditions (condition)
+
+In the `Search`, `Interrogation`, and `Examination` tables, a row may be marked with an *activity condition* — a logical expression over the set of discovered entities under which the row is considered to exist. A row whose condition is false does not participate in focus match weight computation, is not revealed by accidental discovery during search, and cannot be selected as a result of interrogation or examination.
+
+Conditions are defined once in the script under names, and table rows reference only the condition name.
+
+====
+
+For example:
+
+* condition: coop_butler
+* description: The butler is revealed because the vase was found but the note was not found
+* formula: `CVAS` OR NOT `CNTE`
+
+====
+
+The formula is a standard boolean expression with NOT, AND, OR operations, parentheses (), and entity identifiers whose discovered status is checked.
+
+Typical use cases:
+
+* a personage starts giving testimony or "opens up" only after a key clue is discovered;
+* searching a location or conducting an examination becomes available only after a warrant/permission is obtained, which is revealed with an important clue;
+* a clue or event appears only under a specific combination of discovered entities.
+
+When not to use:
+
+* for a simple dependency on one fact when a separate source availability condition is sufficient;
+* to hide the main investigation branch so that a deduction error leaves the players unable to continue;
+* for a large number of frequently changing conditions that make the tables hard to understand and maintain.
 
 [[focus-weights-comp]]  
 === Computing Focus Match Weights
@@ -557,10 +590,12 @@ Rows for which the clue has already been opened in previous interrogations are e
 
 1. The investigation budget is decreased by the interrogation cost.
 2. If the interrogation table for the chosen personage is empty—it is reported that interrogation clues for this personage are exhausted. The personage is marked as no longer available for interrogation (for example, an "Interrogation unavailable" token is placed on their card). The algorithm terminates.
-3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Subset F of table rows is formed for which (EQ > 0 or EQT > 0) and (2D6 >= Recalculated rate).  
-5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
-6. If EQ > 0 for this row, the interrogation is considered to have revealed a clue. 
+3. Set `A` of table rows is formed whose <<conditions,condition>> is true or not specified.
+4. If A is empty—the personage is considered either not to know what the detective is asking about or not to want to talk about it. The interrogation is considered unproductive, and the target clue does not open. It is reported that the personage did not give out the information of interest. The algorithm terminates.
+5. For each row of A, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
+6. Subset F of table rows from A is formed for which (EQ > 0 or EQT > 0) and (2D6 >= Recalculated rate).  
+7. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
+8. If EQ > 0 for this row, the interrogation is considered to have revealed a clue. 
 The target clue opens, and it is reported:
 +  
 --
@@ -577,7 +612,7 @@ The detective is awarded points, and it is reported how many were awarded.
 
 The algorithm terminates.
 --
-7. If EQ = 0 for the first row from F—the personage is considered unwilling to share details. The target clue does not open, and it is reported about:
+9. If EQ = 0 for the first row from F—the personage is considered unwilling to share details. The target clue does not open, and it is reported about:
 +
 --
    * _Types_ of entities from the _detective_ focus that matched the table focus;
@@ -590,7 +625,7 @@ For example, for the detective focus "L3, P?, T?" and the table focus "L4, P1, C
 
 The algorithm terminates.
 --
-8. If F is empty—the personage is considered either not to know what the detective is asking about or not to want to talk about it. The interrogation is considered unproductive, and the target clue does not open. 
+10. If F is empty—the personage is considered either not to know what the detective is asking about or not to want to talk about it. The interrogation is considered unproductive, and the target clue does not open. 
 +
 --
 It is reported that the personage did not give out the information of interest.
@@ -672,10 +707,12 @@ Rows for which the target clue was opened in previous examinations are excluded 
 
 1. The investigation budget is decreased by the examination cost.
 2. If the examination table is empty—it is reported that examination clues are exhausted. Examination is marked as a source no longer available for obtaining clues (for example, an "Examination unavailable" token is placed). The algorithm terminates. 
-3. For each row, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
-4. Set F of examination table rows is formed for which (EQ > 0) and (2D6 >= Recalculated rate). 
-5. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
-6. If for this row "EQ = Number of IDs in the table focus", the examination is considered to have revealed a clue. 
+3. Set `A` of table rows is formed whose <<conditions,condition>> is true or not specified.
+4. If A is empty—the examination is considered unproductive, and the target clue does not open. It is reported that the examination did not reveal the needed information. The algorithm terminates.
+5. For each row of A, focus weights EQ, EQT, NE are computed (see <<focus-weights-comp, computing focus match weights>>).
+6. Set F of examination table rows from A is formed for which (EQ > 0) and (2D6 >= Recalculated rate). 
+7. If F is non-empty—rows are sorted by descending "EQ", descending "EQT", ascending "NE", ascending *Rate*, script listing order. The first row is selected from F.
+8. If for this row "EQ = Number of IDs in the table focus", the examination is considered to have revealed a clue. 
 The target clue opens, and it is reported:
 +
 --  
@@ -692,7 +729,7 @@ It is reported how many points were awarded to the detective.
 
 The algorithm terminates.
 --
-7. If for the selected first row "EQ < Number of IDs in the table focus"—the examination is considered of poor quality and to have established only links. 
+9. If for the selected first row "EQ < Number of IDs in the table focus"—the examination is considered of poor quality and to have established only links. 
 The target clue does not open.
 +
 --
@@ -709,7 +746,7 @@ For example, for the detective focus "L2, L3, P?" and the table focus "L2, L4, P
 
 The algorithm terminates.
 --
-8. If F is empty—the examination is considered unproductive, and the target clue does not open. 
+10. If F is empty—the examination is considered unproductive, and the target clue does not open. 
 +
 It is reported that the examination did not reveal the needed information.
 
@@ -720,7 +757,7 @@ It is reported that the examination did not reveal the needed information.
 
 Obtaining table focus statistics is an optional mechanic regulated by the script. As a flavor element, it is called *"Psychic's Help"*.  
 Statistics may be enabled to make the game easier for newcomers; obtaining them can be free or cost a certain resource (specified in the script).  
-Statistics are computed at the moment of the request—rows whose target clues are already open are not taken into account.
+Statistics are computed at the moment of the request—rows whose target clues are already open are not taken into account. <<conditions, Activity conditions>> specified for rows are ignored, i.e., a row is included in statistics regardless of its condition.
 
 [[location-glue-hint]]  
 === Search Statistics
@@ -756,7 +793,7 @@ for the 2D6 >= eff_rate check.
  
 == Balancing Search, Interrogation, and Examination
 
-Search always yields a clue: on a failed roll, "Accidental discovery" triggers and the clue with the lowest rate opens. Interrogation and examination do not open a clue on failure. If search is cheaper and it is the one that hands out key clues, then it may be advantageous to search everything first, while interrogation/examination may become devalued. To avoid such a mechanic imbalance, the script parameters should be set as follows: search should not be the cheapest source of key clues; interrogation and examination should be cost-competitive; the budget should not allow searching everything with a margin left for interrogations; key IDs are distributed between actions; false clues with low rates are placed in locations so that accidental discovery yields "noise" or minor clues.
+Search always yields a clue when at least one active table row exists (condition is true or not set): on a failed roll, "Accidental discovery" triggers and the clue with the lowest rate opens. If all remaining rows are inactive by condition, the search ends as unproductive. Interrogation and examination do not open a clue on failure. If search is cheaper and it is the one that hands out key clues, then it may be advantageous to search everything first, while interrogation/examination may become devalued. To avoid such a mechanic imbalance, the script parameters should be set as follows: search should not be the cheapest source of key clues; interrogation and examination should be cost-competitive; the budget should not allow searching everything with a margin left for interrogations; key IDs are distributed between actions; false clues with low rates are placed in locations so that accidental discovery yields "noise" or minor clues.
 
 === Setting a Clue's Table Rate
 

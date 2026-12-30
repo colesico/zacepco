@@ -21,7 +21,7 @@ public class SearchManager {
 
     private InspectionResult performSearch(Set<ClueSpec.Id> entityClues, DetectiveFocus detectiveFocus, Integer dice) {
 
-        // 2. Find undiscovered clues for the entity (preserving script order)
+        // Find undiscovered clues for the entity (preserving script order)
         Set<FocusedClueSpec> cluesToSearch = InvestigationUtil.findUndiscoveredFocusedClues(
                 state,
                 entityClues,
@@ -32,27 +32,33 @@ public class SearchManager {
             return CluesExhausted.of();
         }
 
-        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
-        var allMatches = InvestigationUtil.matchClues(cluesToSearch, detectiveFocus);
+        // Filter rows by activity conditions
+        var activeClues = ConditionCalculator.filterActive(cluesToSearch, script, state);
+        if (activeClues.isEmpty()) {
+            return new SearchUnproductive();
+        }
 
-        // 4. Build set F where (EQ > 0 or EQT > 0) and (D12 >= rate)
+        // Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(activeClues, detectiveFocus);
+
+        // Build set F where (EQ > 0 or EQT > 0) and (2D6 >= recalculated rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
                         && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(java.util.stream.Collectors.toList());
 
-        // 5-6. If F is not empty -> order F and select the first row (successful focused search)
+        // If F is not empty -> order F and select the first row (successful focused search)
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, rate desc.
+            // Order: EQ desc, EQT desc, NE asc, rate asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch fw) -> fw.focusedClue().rate).reversed())
+                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch fw) -> fw.focusedClue().rate))
             );
 
-            // 6. Select the first row
+            // Select the first row
             var selectedMatch = focusedSet.getFirst();
             var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
             return SearchFocusedClue.of(
@@ -62,7 +68,7 @@ public class SearchManager {
             );
         }
 
-        // 7. If F is empty -> Accidental discovery (lowest rate among all undiscovered clues)
+        // If F is empty -> Accidental discovery (lowest rate among active, undiscovered clues)
         var accidentalMatch = allMatches.stream()
                 .min(Comparator.comparingDouble(fw -> fw.focusedClue().rate))
                 .orElseThrow();
@@ -132,6 +138,11 @@ public class SearchManager {
         // Perform clue search
         var result = performSearch(entityClues, detectiveFocus, dice);
         result.assign(baseValues);
+
+        if (result instanceof SearchUnproductive) {
+            state.nextDetective();
+            return result;
+        }
 
         if (result instanceof CluesExhausted) {
             entity.disableSearch();

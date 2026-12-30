@@ -24,7 +24,7 @@ public class ExaminationManager {
 
     private InspectionResult performExamination(DetectiveFocus detectiveFocus, Integer dice) {
 
-        // 2. Find undiscovered clues in the examination table (preserving script order)
+        // Find undiscovered clues in the examination table (preserving script order)
         Set<FocusedClueSpec> cluesToExamine = InvestigationUtil.findUndiscoveredFocusedClues(
                 state,
                 script.investigation.examination.clues.keySet(),
@@ -36,29 +36,35 @@ public class ExaminationManager {
             return CluesExhausted.of();
         }
 
-        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
-        var allMatches = InvestigationUtil.matchClues(cluesToExamine, detectiveFocus);
+        // Filter rows by activity conditions
+        var activeClues = ConditionCalculator.filterActive(cluesToExamine, script, state);
+        if (activeClues.isEmpty()) {
+            return new ExaminationUnproductive();
+        }
 
-        // 4. Build subset F where (EQ > 0) and (D12 >= rate)
+        // Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(activeClues, detectiveFocus);
+
+        // Build subset F where (EQ > 0) and (2D6 >= recalculated rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0)
                         && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(Collectors.toList());
 
-        // 5-7. If F is not empty -> order F and evaluate the first row
+        // If F is not empty -> order F and evaluate the first row
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, rate desc.
+            // Order: EQ desc, EQT desc, NE asc, rate asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate).reversed())
+                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate))
             );
 
             var selectedMatch = focusedSet.getFirst();
 
-            // 6. If EQ == count of IDs in table focus -> examination succeeded, reveal the target clue
+            // If EQ == count of IDs in table focus -> examination succeeded, reveal the target clue
             int tableFocusIdsCount = selectedMatch.focusedClue().focus.size();
             if (selectedMatch.eq() == tableFocusIdsCount) {
                 var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
@@ -69,7 +75,7 @@ public class ExaminationManager {
                 );
             }
 
-            // 7. If EQ < count of IDs in table focus -> superficial examination
+            // If EQ < count of IDs in table focus -> superficial examination
             return new ExaminationSuperficial(
                     selectedMatch.matchedIds(),
                     selectedMatch.matchedTypes(),
@@ -77,7 +83,7 @@ public class ExaminationManager {
             );
         }
 
-        // 8. If F is empty -> unproductive examination, no connections found
+        // If F is empty -> unproductive examination, no connections found
         return new ExaminationUnproductive();
     }
 

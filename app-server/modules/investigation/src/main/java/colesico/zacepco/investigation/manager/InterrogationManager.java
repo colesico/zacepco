@@ -23,7 +23,7 @@ public class InterrogationManager {
 
     private InspectionResult performInterrogation(Set<ClueSpec.Id> personageClues, DetectiveFocus detectiveFocus, Integer dice) {
 
-        // 2. Undiscovered focused clues for this personage (preserving script order)
+        // Undiscovered focused clues for this personage (preserving script order)
         Set<FocusedClueSpec> cluesToInterrogate = InvestigationUtil.findUndiscoveredFocusedClues(
                 state,
                 personageClues,
@@ -35,29 +35,35 @@ public class InterrogationManager {
             return CluesExhausted.of();
         }
 
-        // 3. Calculate focus match weights (EQ, EQT, NE) for each row
-        var allMatches = InvestigationUtil.matchClues(cluesToInterrogate, detectiveFocus);
+        // Filter rows by activity conditions
+        var activeClues = ConditionCalculator.filterActive(cluesToInterrogate, script, state);
+        if (activeClues.isEmpty()) {
+            return new InterrogationUnproductive();
+        }
 
-        // 4. Build subset F where (EQ > 0 or EQT > 0) and (dice >= rate)
+        // Calculate focus match weights (EQ, EQT, NE) for each row
+        var allMatches = InvestigationUtil.matchClues(activeClues, detectiveFocus);
+
+        // Build subset F where (EQ > 0 or EQT > 0) and (2D6 >= recalculated rate)
         List<FocusedClueMatch> focusedSet = allMatches.stream()
                 .filter(mc -> (mc.eq() > 0 || mc.eqt() > 0)
                         && (dice >= RateRecalculator.effectiveRate(mc.focusedClue().rate, state.rateAlter)))
                 .collect(java.util.stream.Collectors.toList());
 
-        // 5-7. If F is not empty -> order F and evaluate the first row
+        // If F is not empty -> order F and evaluate the first row
         if (!focusedSet.isEmpty()) {
-            // 5. Order: EQ desc, EQT desc, NE asc, rate desc.
+            // Order: EQ desc, EQT desc, NE asc, rate asc.
             // Script order is preserved automatically because List.sort() is stable.
             focusedSet.sort(
                     Comparator.comparingLong(FocusedClueMatch::eq).reversed()
                             .thenComparing(Comparator.comparingLong(FocusedClueMatch::eqt).reversed())
                             .thenComparingLong(FocusedClueMatch::ne)
-                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate).reversed())
+                            .thenComparing(Comparator.comparingDouble((FocusedClueMatch m) -> m.focusedClue().rate))
             );
 
             var selectedMatch = focusedSet.getFirst();
 
-            // 6. If EQ > 0 -> interrogation succeeded, reveal the target clue
+            // If EQ > 0 -> interrogation succeeded, reveal the target clue
             if (selectedMatch.eq() > 0) {
                 var clue = script.crime.clues.get(selectedMatch.focusedClue().clue);
                 return new InterrogationClue(
@@ -67,14 +73,14 @@ public class InterrogationManager {
                 );
             }
 
-            // 7. If EQ == 0 -> personage refuses to share details (reports matched types and unmatched table types)
+            // If EQ == 0 -> personage refuses to share details (reports matched types and unmatched table types)
             return new InterrogationSuperficial(
                     selectedMatch.matchedTypes(),
                     selectedMatch.unmatchedTypes()
             );
         }
 
-        // 8. If F is empty -> unproductive interrogation, personage say nothing about the focus
+        // If F is empty -> unproductive interrogation, personage say nothing about the focus
         return new InterrogationUnproductive();
 
     }
