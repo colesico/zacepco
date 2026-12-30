@@ -140,6 +140,7 @@
                 <module>modules/casework-ui</module>
                 <module>modules/docman</module>
                 <module>modules/pnp</module>
+                <module>modules/validator</module>
                 <module>modules/main</module>
             </modules>
         </profile>
