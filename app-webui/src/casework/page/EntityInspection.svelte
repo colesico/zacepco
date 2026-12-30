@@ -88,7 +88,8 @@
     'INTERROGATION_SUPERFICIAL',
     'INTERROGATION_CLUE',
     'SEARCH_ACCIDENTAL_CLUE',
-    'SEARCH_FOCUSED_CLUE'
+    'SEARCH_FOCUSED_CLUE',
+    'SEARCH_UNPRODUCTIVE'
   ]);
 
   async function handleSearch(focus, dice) {
