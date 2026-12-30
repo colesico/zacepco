@@ -321,13 +321,17 @@ investigation:
         
         # Entities on which investigation action is focused
         focus: [T4, PSLD, PTRN]
-        condition: glass_and_clock
         
         # Clue rate (real number from 0.0 to 12.0) compared against the 2D6 dice roll to model discovery probability.
         # Higher values mean the clue is harder to discover; values below 2.0 eliminate randomness.
         # 
         # Default: 0.0
         rate: 6.5
+        
+        # Optional condition name
+        # The row is active only when the condition is true
+        # Default: null (always active)
+        condition: glass_and_clock
       CGLS:
         focus: [T4, PTRN]
         rate: 3.5
@@ -388,17 +392,16 @@ investigation:
   # 
   conditions:
     coop_butler:
+      
       # Condition description
       description: The butler is revealed when the key is found and the pen is not found
+      
       # Boolean formula over discovered entity IDs
       # Supported operations: NOT, AND, OR and parentheses
-      formula: 'CKEY AND NOT CPEN'
+      formula: CKEY AND NOT CPEN
     glass_and_clock:
-      # Condition description
       description: The glass is found but the clock is still missing
-      # Boolean formula over discovered entity IDs
-      # Supported operations: NOT, AND, OR and parentheses
-      formula: 'CGLS AND NOT CCLK'
+      formula: CGLS AND NOT CCLK
   
   # 
   # Detectives dictionary
