@@ -842,15 +842,14 @@ In terms of mechanics, a Zacepco scenario is the investigation of an already com
 
 The investigation state is determined only by discovered entities (clues, personages, locations, ways, ticks). It grows monotonically: new entities are revealed by clues (uncover) and become available for focus and investigative actions; there is no reverting or "wave" state.
 
-Conditions (condition) are static prerequisites over already discovered entities. They only determine whether a table row can participate in the current investigative action; a condition does not change the state of entities or create new effects.
+Conditions (condition) are static prerequisites over already discovered entities and serve to control the discovery of clues by detectives. A condition does not change the state of entities or create new effects.
 
 Scenarios in which the crime continues during the investigation, clues disappear or change, or the investigation state can shrink or depend on anything other than discovered entities are outside the Zacepco mechanics.
 
+== Licenses
 
 ====
 © 2024-2026 V. Larionov.  
-
-Licenses:
 
 * CC BY-NC 4.0 for commercial print products
 * CC BY 4.0 for everything else (custom digital scripts, PnP)
