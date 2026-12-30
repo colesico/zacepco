@@ -17,10 +17,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Temporary directory based package manager.
+ * Temporary directory based package driver.
  */
 @Unscoped
-public class DirectoryPackageDriver extends PackageDriver {
+public class DirectoryPackageDriver extends ZipPackageDriver {
 
     /**
      * Temporary directory where package resource files will be stored
@@ -47,7 +47,7 @@ public class DirectoryPackageDriver extends PackageDriver {
     }
 
     /**
-     * Append working di to relative resource path
+     * Resolves a relative resource path against the working directory.
      */
     protected Path resolve(ResourcePath rp) {
         var fullPath = packageDirectory.resolve(rp.asPath());

@@ -30,6 +30,7 @@ import java.nio.file.Path;
 @Produce(YamlReader.class)
 @Produce(YamlWriter.class)
 @Produce(DirectoryPackageDriver.class)
+@Produce(DirectPackageDriver.class)
 @Produce(value = ScriptPackage.class, classed = PackageDriver.class)
 public class ScriptProducer {
 
@@ -72,9 +73,21 @@ public class ScriptProducer {
      */
     @Unscoped
     @Classed(DirectoryPackageDriver.class)
-    public ScriptPackage scriptPackageForScriptDirectory(
+    public ScriptPackage scriptPackageForDirectoryDriver(
             @Classed(PackageDriver.class) Supplier<ScriptPackage> scriptPackageFactory,
             Supplier<DirectoryPackageDriver> packageDriverFactory,
+            @IocMessage Path scriptDir) {
+        return scriptPackageFactory.get(packageDriverFactory.get(scriptDir));
+    }
+
+    /**
+     * Returns ScriptPackage instance backed by an unpacked directory on disk.
+     */
+    @Unscoped
+    @Classed(DirectPackageDriver.class)
+    public ScriptPackage scriptPackageForDirectDriver(
+            @Classed(PackageDriver.class) Supplier<ScriptPackage> scriptPackageFactory,
+            Supplier<DirectPackageDriver> packageDriverFactory,
             @IocMessage Path scriptDir) {
         return scriptPackageFactory.get(packageDriverFactory.get(scriptDir));
     }

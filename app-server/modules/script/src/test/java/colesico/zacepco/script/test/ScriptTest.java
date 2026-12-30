@@ -6,6 +6,7 @@ import colesico.framework.ioc.key.ClassedKey;
 import colesico.zacepco.script.model.answersdoc.AnswersDocument;
 import colesico.zacepco.script.pkg.*;
 import colesico.zacepco.script.model.scriptdoc.ScriptDocument;
+import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -63,6 +64,17 @@ public class ScriptTest {
         scriptPackage.exportTo(userDir.resolve("target/example-script.zip").toFile());
 
 
+    }
+
+    @Test
+    public void testUnpackedPackageDriver() throws IOException {
+        try (var scriptPackage = ioc.instance(
+                new ClassedKey<>(ScriptPackage.class, DirectPackageDriver.class),
+                scriptDir)) {
+            Assert.assertFalse(scriptPackage.driver().listResources().isEmpty());
+            Assert.assertNotNull(scriptPackage.scriptDocument().read());
+        }
+        Assert.assertTrue(Files.exists(scriptDir.resolve(ScriptPackage.SCRIPT_DOCUMENT)));
     }
 
 }
