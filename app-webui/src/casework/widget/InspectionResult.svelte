@@ -262,6 +262,13 @@
           <p class="mb-0 alert alert-info">
             Этот источник улик исчерпан
           </p>
+        {:else if code === 'SEARCH_UNPRODUCTIVE'}
+          <p class="mb-0 alert alert-warning">
+            Обыск не результативен
+          </p>
+          <p>
+            В источнике нет доступных улик по текущим условиям поиска.
+          </p>
         {:else if code === 'INTERROGATION_UNPRODUCTIVE'}
           <p class="mb-0 alert alert-warning">
             Допрос не продуктивен 
