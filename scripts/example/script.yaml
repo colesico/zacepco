@@ -321,15 +321,17 @@ investigation:
         
         # Entities on which investigation action is focused
         focus: [T4, PSLD, PTRN]
+        condition: glass_and_clock
         
-        # Clue rate (real number from 0.0 to 12.0) compared against the D12 dice roll to model discovery probability.
-        # Higher values mean the clue is harder to discover; values below 1.0 eliminate randomness.
+        # Clue rate (real number from 0.0 to 12.0) compared against the 2D6 dice roll to model discovery probability.
+        # Higher values mean the clue is harder to discover; values below 2.0 eliminate randomness.
         # 
         # Default: 0.0
         rate: 6.5
       CGLS:
         focus: [T4, PTRN]
         rate: 3.5
+        condition: coop_butler
       CCLK:
         focus: [T1, LHSE]
         rate: 4.0
@@ -354,9 +356,11 @@ investigation:
       CPEN:
         focus: [T2, LCST]
         rate: 4.5
+        condition: glass_and_clock
       CKEY:
         focus: [T5, PJOY, LHSE]
         rate: 3.5
+        condition: coop_butler
   
   # 
   # Criminal examination specification
@@ -372,9 +376,29 @@ investigation:
       CEXP:
         focus: [CFPR, CGLS]
         rate: 4.0
+        condition: coop_butler
       CEXN:
         focus: [CGUN, CKEY]
         rate: 5.0
+        condition: glass_and_clock
+  
+  # 
+  # Table row activity conditions dictionary
+  # Maps condition name to description and boolean formula
+  # 
+  conditions:
+    coop_butler:
+      # Condition description
+      description: The butler is revealed when the key is found and the pen is not found
+      # Boolean formula over discovered entity IDs
+      # Supported operations: NOT, AND, OR and parentheses
+      formula: 'CKEY AND NOT CPEN'
+    glass_and_clock:
+      # Condition description
+      description: The glass is found but the clock is still missing
+      # Boolean formula over discovered entity IDs
+      # Supported operations: NOT, AND, OR and parentheses
+      formula: 'CGLS AND NOT CCLK'
   
   # 
   # Detectives dictionary

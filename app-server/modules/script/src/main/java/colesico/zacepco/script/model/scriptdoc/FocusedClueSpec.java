@@ -25,12 +25,19 @@ public final class FocusedClueSpec {
      * Clue rate
      */
     @YamlComment(text = {
-            "Clue rate (real number from 0.0 to 12.0) compared against the D12 dice roll to model discovery probability.",
-            "Higher values mean the clue is harder to discover; values below 1.0 eliminate randomness.",
+            "Clue rate (real number from 0.0 to 12.0) compared against the 2D6 dice roll to model discovery probability.",
+            "Higher values mean the clue is harder to discover; values below 2.0 eliminate randomness.",
             "",
             "Default: 0.0"
     })
     public Double rate = 0.0;
+
+    @YamlComment(text = {
+            "Optional condition name",
+            "The row is active only when the condition is true",
+            "Default: null (always active)"
+    })
+    public String condition = null;
 
     @Override
     public boolean equals(Object o) {
