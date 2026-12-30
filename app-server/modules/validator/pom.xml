@@ -43,6 +43,12 @@
             <version>${colesico.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+            <version>${picocli.version}</version>
+        </dependency>
+
     </dependencies>
 
     <build>

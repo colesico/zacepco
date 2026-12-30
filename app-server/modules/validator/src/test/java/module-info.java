@@ -5,6 +5,7 @@ module colesico.zacepco.validator.test {
 
     requires colesico.framework.ioc;
     requires colesico.framework.validation;
+    requires info.picocli;
 
     requires org.testng;
 
