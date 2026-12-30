@@ -39,7 +39,7 @@ abstract public class PackageDriver implements Closeable {
     abstract public Collection<ResourcePath> listResources();
 
     /**
-     * Import package from zip archive
+     * Import package from input stream of zip archive
      *
      * @param is stream to read zip bytes
      */

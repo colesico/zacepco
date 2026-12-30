@@ -140,6 +140,7 @@
                 <module>modules/casework-ui</module>
                 <module>modules/docman</module>
                 <module>modules/pnp</module>
+                <module>modules/validator</module>
                 <module>modules/main</module>
             </modules>
         </profile>
@@ -155,6 +156,7 @@
                 <configuration>
                     <source>${maven.compiler.source}</source>
                     <target>${maven.compiler.target}</target>
+                    <useIncrementalCompilation>false</useIncrementalCompilation>
                     <showWarnings>true</showWarnings>
                     <showDeprecation>true</showDeprecation>
                     <annotationProcessorPaths>
